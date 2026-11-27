@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.10.0
+// @version      2.11.2
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 8 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 8 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 8 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -128,6 +128,7 @@
 // @match        *://*.nsfw.xxx/*
 // @match        *://*.thisvid.com/*
 // @match        *://*.nsfw247.to/*
+// @match        *://*.playvids.com/*
 // @match        *://*.pornhub.com/*
 // @match        *://*.pornhub.org/*
 // @include      /^https?:\/\/(?:[a-z0-9-]+\.)*xhamster[0-9]{1,3}\.(?:com|desi)\//
@@ -151,6 +152,8 @@
 // @match        *://*.xhvid1.com/videos/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM.xmlHttpRequest
+// @grant        GM_info
+// @grant        GM.info
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -260,6 +263,7 @@
     {id: "nsfwxxx", name: "NSFW.xxx", route: "/nsfwxxx-downloader", hosts: ['nsfw.xxx'], hostPatterns: [], video: /^\/post\/\d+/},
     {id: "thisvid", name: "ThisVid", route: "/thisvid-downloader", hosts: ['thisvid.com'], hostPatterns: [], video: /^\/videos\//},
     {id: "nsfw247", name: "NSFW247", route: "/nsfw247-downloader", hosts: ['nsfw247.to'], hostPatterns: [], video: /^\/(?=[^/?]*\d)[a-z0-9]+(?:-[a-z0-9]+)+\/?(?:\?.*)?$/i},
+    {id: "playvids", name: "PlayVids", route: "/playvids-downloader", hosts: ['playvids.com'], hostPatterns: [], video: /^\/(?:[a-z]{2}\/)?(?:v\/[A-Za-z0-9_-]{11}|[A-Za-z0-9_-]{11}\/[^/?#]+)\/?(?:\?.*)?$/},
     {id: "pornhub", name: "PornHub", route: "/pornhub-downloader", hosts: ['pornhub.com', 'pornhub.org'], hostPatterns: [], video: /^\/(?:view_(?:video|clip)\.php\?(?:.*&)?viewkey=|shorties\/[A-Za-z0-9]+|gif\/\d+)/},
   ];
 
@@ -394,21 +398,27 @@
     return "";
   }
 
-  function normalizeFormats(data, supporterActive) {
+  function normalizeFormats(data, supporterActive, supporterLimitBytes) {
     const formats = (data && Array.isArray(data.formats) ? data.formats : [])
       .filter((f) => f && typeof f.format_ref === "string" && f.format_ref && f.access !== "unsupported");
     const withVideo = formats.filter((f) => f.has_video !== false);
     const list = (withVideo.length ? withVideo : formats).map((f) => {
       const height = Number(f.height) || Number((String(f.quality_label || "").match(/(\d{3,4})p/) || [])[1]) || 0;
       const size = Number(f.estimated_size_bytes || f.filesize || f.filesize_approx) || 0;
+      const overPlanLimit = Boolean(supporterActive && f.size_kind === "exact" && Number.isFinite(Number(supporterLimitBytes)) && Number(supporterLimitBytes) > 0 && size > Number(supporterLimitBytes));
+      const estimatedOverPlanLimit = Boolean(supporterActive && f.size_kind !== "exact" && Number.isFinite(Number(supporterLimitBytes)) && Number(supporterLimitBytes) > 0 && size > 0 && size > Number(supporterLimitBytes));
       return {
         ref: f.format_ref,
         height,
         label: height ? height + "p" : String(f.quality_label || "Original").slice(0, 40),
         fps: Number(f.fps) > 30 ? Math.round(Number(f.fps)) : 0,
         sizeBytes: size > 0 ? size : null,
+        unknownSize: size <= 0,
+        supporterPlan: Boolean(supporterActive),
         sizeExact: f.size_kind === "exact",
         locked: f.access === "supporter" && !supporterActive,
+        overPlanLimit,
+        estimatedOverPlanLimit,
         // Why the server locks it: file_size, quality (above 1440p) or
         // hd_allowance (today's free 1080p downloads are used).
         reason: typeof f.limit_reason === "string" ? f.limit_reason : "file_size",
@@ -416,7 +426,9 @@
         badge: qualityBadge(height),
       };
     });
-    list.sort((a, b) => (b.height - a.height) || ((b.sizeBytes || 0) - (a.sizeBytes || 0)));
+    list.sort((a, b) => (b.height - a.height)
+      || (Number(a.overPlanLimit || a.estimatedOverPlanLimit) - Number(b.overPlanLimit || b.estimatedOverPlanLimit))
+      || ((b.sizeBytes || 0) - (a.sizeBytes || 0)));
     const seen = new Set();
     return list.filter((c) => {
       const key = c.label + "|" + c.fps + "|" + c.locked;
@@ -429,13 +441,22 @@
   // The format a one-click download takes for the "preferred quality"
   // setting; never a locked (Supporter) one. null means "ask".
   function pickPreferred(choices, preference) {
-    const free = (choices || []).filter((c) => !c.locked);
-    if (!free.length || !preference || preference === "ask") return null;
-    if (preference === "best") return free[0];
-    if (preference === "smallest") return free[free.length - 1];
+    const all = (choices || []).filter((c) => !c.locked && !c.overPlanLimit && !c.sizeRefused);
+    const safe = all.filter((choice) => !choice.estimatedOverPlanLimit);
+    const knownFit = safe.filter((choice) => choice.sizeBytes > 0);
+    const available = all.some((choice) => choice.supporterPlan)
+      ? knownFit.length ? knownFit : safe.filter((choice) => choice.unknownSize)
+      : all;
+    if (!available.length || !preference || preference === "ask") return null;
+    if (preference === "best") return available[0];
+    if (preference === "smallest") return available[available.length - 1];
     const cap = Number(preference);
     if (!cap) return null;
-    return free.find((c) => c.height && c.height <= cap) || free[free.length - 1];
+    return available.find((c) => c.height && c.height <= cap) || available[available.length - 1];
+  }
+
+  function bestFittingFormat(choices, failed) {
+    return (choices || []).find((choice) => (!failed || choice.ref !== failed.ref) && !choice.locked && !choice.overPlanLimit && !choice.estimatedOverPlanLimit && !choice.sizeRefused && choice.sizeBytes > 0) || null;
   }
 
   // One sentence per lock reason present in the list, in a fixed order.
@@ -547,7 +568,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, isVideoPage, targetUrl, videoLinkTarget, normalizeFormats, pickPreferred, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, slotRetrySeconds, SLOT_WAIT_MS, MAX_PARALLEL, FREE_PARALLEL, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
+    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, isVideoPage, targetUrl, videoLinkTarget, normalizeFormats, pickPreferred, bestFittingFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, slotRetrySeconds, SLOT_WAIT_MS, MAX_PARALLEL, FREE_PARALLEL, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
     return;
   }
 
@@ -555,6 +576,11 @@
   if (!site) return;
 
   // ── Transport (GM_xmlhttpRequest to nsfwdl.com only) ───────────────────
+  function installedVersion() {
+    try { return (typeof GM_info === "object" && GM_info?.script?.version) || (typeof GM === "object" ? GM?.info?.script?.version : undefined); }
+    catch (_) { return undefined; }
+  }
+
   function gmRequestFunction() {
     try { if (typeof GM_xmlhttpRequest === "function") return GM_xmlhttpRequest; } catch (_) { /* not granted */ }
     try { if (typeof GM === "object" && GM && typeof GM.xmlHttpRequest === "function") return GM.xmlHttpRequest.bind(GM); } catch (_) { /* not granted */ }
@@ -570,6 +596,8 @@
       if (token) headers["X-NSFWDL-Supporter"] = token;
       const client = clientToken();
       if (client) headers["X-NSFWDL-Client"] = client;
+      const version = installedVersion();
+      if (version) headers["X-NSFWDL-Client-Version"] = version;
       send({
         method,
         url: NSFWDL + path,
@@ -591,7 +619,7 @@
             kind: typeof data.error_kind === "string" ? data.error_kind : "",
             transient: data.transient === true || status === 429 || status >= 500,
             retryAfter: Number(data.retry_after_seconds) || 0,
-            supporter: data.category === "size" || (data.error_kind === "rate_limited_daily_downloads" && !supporterActive()),
+            supporter: (data.category === "size" && !supporterActive()) || (data.error_kind === "rate_limited_daily_downloads" && !supporterActive()),
           }));
         },
         onerror: () => fail("Can't reach NSFWDL. Check your connection."),
@@ -647,6 +675,11 @@
   // drops it here too.
   let supporter = readSupporter();
   let supporterChecked = false;
+  let supporterCheckedAt = 0;
+  let supporterLimitBytes = null;
+  const SUPPORTER_STATUS_TTL_MS = 30000;
+  let supporterStatusRequest = null;
+  let supporterStatusToken = "";
   // 2.7.1: a key activated on nsfwdl.com in this browser (see linkFromSite).
   let siteLink = null;      // the request in flight
   let siteLinkAt = 0;       // when it was last asked
@@ -669,6 +702,9 @@
 
   function forgetSupporter() {
     supporter = null;
+    supporterLimitBytes = null;
+    supporterChecked = false;
+    supporterCheckedAt = 0;
     writeValue("supporter", null);
   }
 
@@ -676,22 +712,53 @@
   // Re-reads the storage first: another tab may have added or removed it.
   async function checkSupporter() {
     const stored = readSupporter();
-    if (!stored || !supporter || stored.token !== supporter.token) supporterChecked = false;
+    if (!stored || !supporter || stored.token !== supporter.token) {
+      supporterChecked = false;
+      supporterLimitBytes = null;
+      supporterCheckedAt = 0;
+    }
     supporter = stored;
     if (!supporterToken()) { linkFromSite(); return; }
-    if (supporterChecked) return;
+    if (supporterChecked && Date.now() - supporterCheckedAt < SUPPORTER_STATUS_TTL_MS) return;
+    const checkedToken = supporterToken();
+    if (supporterStatusRequest && supporterStatusToken === checkedToken) return supporterStatusRequest;
     supporterChecked = true;
-    try {
-      const status = await api("GET", "/api/supporter/status", null, 15000);
-      if (status.tier !== "supporter") forgetSupporter();
-      else if (Number(status.expires_at)) {
-        supporter = {token: supporter.token, expiresAt: Number(status.expires_at)};
-        writeValue("supporter", supporter);
+    supporterStatusToken = checkedToken;
+    supporterStatusRequest = (async () => {
+      try {
+        const status = await api("GET", "/api/supporter/status", null, 15000);
+        if (supporterToken() !== checkedToken || readSupporter()?.token !== checkedToken) {
+          supporter = readSupporter();
+          supporterLimitBytes = null;
+          supporterChecked = false;
+          supporterCheckedAt = 0;
+          return;
+        }
+        if (status.tier !== "supporter") { forgetSupporter(); supporterLimitBytes = null; }
+        else {
+          if (Number(status.expires_at)) supporter = {token: supporter.token, expiresAt: Number(status.expires_at)};
+          supporterLimitBytes = Number(status.size_limit_bytes) > 0 ? Number(status.size_limit_bytes) : null;
+          supporterCheckedAt = Date.now();
+          writeValue("supporter", supporter);
+        }
+      } catch (error) {
+        if (supporterToken() !== checkedToken || readSupporter()?.token !== checkedToken) {
+          supporter = readSupporter();
+          supporterLimitBytes = null;
+          supporterChecked = false;
+          supporterCheckedAt = 0;
+          return;
+        }
+        if (!error.transient) forgetSupporter();
+        else supporterChecked = false;
+      } finally {
+        if (supporterStatusToken === checkedToken) {
+          supporterStatusRequest = null;
+          supporterStatusToken = "";
+        }
       }
-    } catch (error) {
-      if (!error.transient) forgetSupporter();
-      else supporterChecked = false;
-    }
+    })();
+    return supporterStatusRequest;
   }
 
   // With no session of its own, asks nsfwdl.com (at most every 20 s, and
@@ -704,11 +771,13 @@
     if (siteLink) return siteLink;
     if (Date.now() - siteLinkAt < SITE_LINK_EVERY_MS) return Promise.resolve(false);
     siteLinkAt = Date.now();
-    siteLink = api("POST", "/api/supporter/link", {client: "userscript"}, 8000).then((data) => {
+    siteLink = api("POST", "/api/supporter/link", {client: "userscript"}, 8000).then(async (data) => {
       if (supporterToken() || data.tier !== "supporter" || typeof data.session_token !== "string" || !data.session_token) return false;
       supporter = {token: data.session_token, expiresAt: Number(data.expires_at) || 0};
-      supporterChecked = true;
       writeValue("supporter", supporter);
+      supporterChecked = false;
+      supporterCheckedAt = 0;
+      await checkSupporter();
       return supporterActive();
     }, () => false).finally(() => { siteLink = null; });
     return siteLink;
@@ -726,14 +795,18 @@
       throw new Error("That key could not be activated.");
     }
     supporter = {token: data.session_token, expiresAt: Number(data.expires_at) || 0};
-    supporterChecked = true;
+    supporterChecked = false;
+    supporterCheckedAt = 0;
+    supporterLimitBytes = null;
     writeValue("supporter", supporter);
     writeValue("siteLink", true);
+    await checkSupporter();
   }
 
   async function removeSupporter() {
     try { await api("POST", "/api/supporter/logout", {}, 15000); } catch (_) { /* removed locally anyway */ }
     forgetSupporter();
+    supporterLimitBytes = null;
     writeValue("siteLink", false);
   }
 
@@ -1130,6 +1203,7 @@
     state.view = "pick";
     const sameTarget = state.target && state.target.url === url && (state.target.choices || state.target.loading);
     if (!sameTarget) loadFormats(url, Boolean(options && options.oneClick));
+    else refreshSupporterEntitlement();
     openPanel();
   }
 
@@ -1145,8 +1219,8 @@
       const data = await api("POST", "/api/extract", payload, 60000);
       await siteLinkSettled();
       if (token !== state.token) return;
-      const choices = normalizeFormats(data, supporterActive());
-      state.target = {url, info: data, choices, error: null, loading: false};
+      const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
+      state.target = {url, info: data, choices, error: null, loading: false, sizeRefusal: null};
       const preferred = oneClick ? pickPreferred(choices, settings.quality) : null;
       if (preferred) startJob(preferred);
       else render();
@@ -1158,15 +1232,28 @@
   }
 
   function choiceCard(choice) {
-    const sub = choice.locked
+    const sub = choice.sizeRefused
+      ? "This file exceeded your plan limit"
+      : choice.overPlanLimit
+      ? "Over your plan size limit"
+      : choice.estimatedOverPlanLimit
+        ? "Estimated above limit · choose to try"
+      : choice.supporterPlan && choice.unknownSize
+        ? "Size unknown · may exceed your plan"
+        : choice.locked
       ? "🔒 Supporter"
       : [formatSize(choice), choice.fps ? choice.fps + " fps" : ""].filter(Boolean).join(" · ") || "MP4";
     const label = choice.label + " MP4" + (choice.sizeBytes ? ", " + formatSize(choice) : "") + (choice.locked ? ", needs an NSFWDL Supporter key" : "");
     return el("button", {
-      class: "card" + (choice.locked ? " locked" : "") + (choice.recommended && !choice.locked ? " rec" : ""),
+      class: "card" + (choice.locked ? " locked" : "") + (choice.overPlanLimit ? " over-limit" : "") + (choice.recommended && !choice.locked && !choice.overPlanLimit ? " rec" : ""),
       type: "button", "aria-label": label,
+      disabled: choice.overPlanLimit || choice.sizeRefused,
       onclick: () => (choice.locked ? window.open(NSFWDL + "/supporter?from=userscript", "_blank", "noopener,noreferrer") : startJob(choice)),
     }, [choice.badge ? el("span", {class: "badge", text: choice.badge}) : null, el("span", {class: "q", text: choice.label}), el("span", {class: "s", text: sub})]);
+  }
+
+  function formatCapText() {
+    return supporterLimitBytes ? formatBytes(supporterLimitBytes) : "your plan's size limit";
   }
 
   function pickSection() {
@@ -1187,9 +1274,17 @@
     const choices = target.choices || [];
     if (!choices.length) return [el("p", {class: "center", text: "No downloadable format was found for this video."}), moved];
     const section = el("div", {class: "section"}, [moved ? el("p", {class: "note", text: "You scrolled to another clip. These formats are for the one you opened."}) : null, moved, el("h4", {text: "Choose a quality · MP4"}), el("div", {class: "grid"}, choices.map(choiceCard))]);
+    const overLimit = target.sizeRefusal || choices.find((choice) => choice.overPlanLimit || choice.sizeRefused);
+    const uncertain = choices.find((choice) => choice.estimatedOverPlanLimit || (choice.supporterPlan && choice.unknownSize));
+    if (overLimit || uncertain) {
+      const alternative = bestFittingFormat(choices, overLimit || uncertain);
+      if (overLimit) section.append(el("p", {class: "note", role: "status", text: overLimit.sizeRefused ? `${overLimit.label} turned out larger than ${formatCapText()} for this plan.` : overLimit.sizeBytes ? `${overLimit.label} is about ${formatBytes(overLimit.sizeBytes)}, over ${formatCapText()} for this plan.` : `${overLimit.label} is over this plan's size limit.`}));
+      if (uncertain) section.append(el("p", {class: "note", role: "status", text: uncertain.unknownSize ? "This format has no known size and may exceed your plan." : `${uncertain.label} is estimated over the plan limit. You can still try it.`}));
+      if (alternative) section.append(el("div", {class: "row"}, [el("button", {class: "btn btn-primary", type: "button", text: `Download ${alternative.label}${alternative.sizeBytes ? " · " + formatSize(alternative) : ""} instead`, onclick: () => startJob(alternative, target)})]));
+    }
     if (choices.some((c) => c.locked)) {
       section.append(el("p", {class: "note"}, [
-        "🔒 " + lockReasons(choices) + " A paid ", externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (from $2) unlocks them. Have a key? ",
+        "🔒 " + lockReasons(choices) + " A paid ", externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (from $3) unlocks them. Have a key? ",
         el("button", {class: "linkbtn", type: "button", text: "Enter it in Settings", onclick: () => { state.view = "settings"; render(); }}),
       ]));
     }
@@ -1221,6 +1316,8 @@
       actions.append(again);
     }
     if (job.phase === "failed" && job.retry) actions.append(el("button", {class: "btn btn-primary", type: "button", text: "Try again", onclick: () => (job.bulk ? retryBulk([job]) : (removeJob(job), startJob(job.choice, job.target)))}));
+    if (job.phase === "failed" && job.sizeAlternative) actions.append(el("button", {class: "btn btn-primary", type: "button", text: `Download ${job.sizeAlternative.label} instead`, onclick: () => startJob(job.sizeAlternative, job.target)}));
+    if (job.phase === "failed" && job.errorKind === "expired_format_ref" && job.target) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Refresh formats", onclick: () => loadFormats(job.target.url, false)}));
     if (job.phase === "failed" && job.supporter) actions.append(externalLink(NSFWDL + "/supporter?from=" + (job.supporterFrom || "userscript"), "Supporter options", "btn btn-ghost"));
     if (actions.children.length) row.append(actions);
     return row;
@@ -1234,7 +1331,7 @@
     if (state.dailyLeft !== null && state.dailyLeft !== undefined && !supporterActive()) {
       section.append(el("p", {class: "note"}, [
         (state.dailyLeft === 1 ? "1 free download" : state.dailyLeft + " free downloads") + " left today. A ",
-        externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (from $2, card or PayPal) raises it to 300 a day.",
+        externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (from $3, card or PayPal) raises it to 300 a day.",
       ]));
     }
     const saved = Number(readValue("savedCount", 0)) || 0;
@@ -1286,7 +1383,7 @@
       const until = new Date(supporter.expiresAt * 1000).toLocaleString();
       return el("div", {class: "setting supporter"}, [
         el("span", {text: "Supporter key"}),
-        el("small", {text: "✓ Supporter active until " + until + ". 1080p without a daily limit, qualities above 1440p and files up to about 2 GB are unlocked."}),
+        el("small", {text: "✓ Supporter active until " + until + ". 1080p without a daily limit, qualities above 1440p and files up to " + formatCapText() + " are unlocked."}),
         el("div", {class: "row"}, [el("button", {class: "btn btn-ghost", type: "button", text: "Remove from this browser", onclick: async () => {
           await removeSupporter();
           state.supporterMessage = "Supporter session removed. A key active on nsfwdl.com isn't picked up again until you enter one here.";
@@ -1329,7 +1426,21 @@
 
   // Re-reads the open video's formats so the locks match the session.
   function resetTargetLocks() {
-    if (state.target && state.target.info) state.target.choices = normalizeFormats(state.target.info, supporterActive());
+    if (state.target && state.target.info) {
+      state.target.choices = normalizeFormats(state.target.info, supporterActive(), supporterLimitBytes);
+      state.target.sizeRefusal = null;
+    }
+  }
+
+  async function refreshSupporterEntitlement() {
+    const previousToken = supporterToken();
+    const previousLimit = supporterLimitBytes;
+    await checkSupporter();
+    await siteLinkSettled();
+    if (previousToken !== supporterToken() || previousLimit !== supporterLimitBytes) {
+      resetTargetLocks();
+      render();
+    }
   }
 
   function saveSettings() {
@@ -1444,9 +1555,14 @@
 
   function startJob(choice, forTarget) {
     const target = forTarget || state.target;
+    if (choice.overPlanLimit || choice.sizeRefused) {
+      if (target) target.sizeRefusal = choice;
+      render();
+      return;
+    }
     const url = target && target.url;
     // A repeated click on the same quality of the same video.
-    if (state.jobs.some((job) => job.choice.ref === choice.ref && job.target && job.target.url === url && !FINISHED.includes(job.phase))) {
+    if (state.jobs.some((job) => job.choice?.ref === choice.ref && job.target && job.target.url === url && !FINISHED.includes(job.phase))) {
       if (!state.open) { state.open = true; renderDock(); }
       render();
       return;
@@ -1489,7 +1605,10 @@
     if (route.source) payload.expected_source = route.source;
     const data = await api("POST", "/api/extract", payload, 60000);
     await siteLinkSettled();
-    const choice = pickPreferred(normalizeFormats(data, supporterActive()), state.bulk.preset);
+    const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
+    job.target.choices = choices;
+    job.target.info = data;
+    const choice = pickPreferred(choices, state.bulk.preset);
     if (!choice) throw Object.assign(new Error("No downloadable format was found for this video."), {transient: false});
     const title = typeof data.title === "string" && data.title.trim() ? data.title.trim().slice(0, 200) : job.title;
     Object.assign(job, {choice, choiceAt: Date.now(), title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact});
@@ -1543,12 +1662,20 @@
         }
         if (error.kind === "rate_limited_daily_downloads") pauseBulk("daily", "Today's downloads are used up, so the rest of this batch can't start today.");
       }
+      const sizeFailure = ["file_too_large_supporter", "file_exceeded_supporter_safety_ceiling"].includes(error && error.kind);
+      const sizeAlternative = sizeFailure && job.target ? bestFittingFormat(job.target.choices, job.choice) : null;
+      if (sizeFailure && job.choice) {
+        job.choice.sizeRefused = true;
+        if (job.target) job.target.sizeRefusal = job.choice;
+      }
       updateJob(job, {
         phase: "failed",
-        error: (error && error.message) || "This download failed.",
+        error: sizeFailure ? failureMessage(error.kind) : (error && error.message) || "This download failed.",
+        errorKind: error && error.kind,
         retry: Boolean(error && error.transient),
         supporter: Boolean(error && error.supporter),
         supporterFrom: error && error.kind === "rate_limited_daily_downloads" ? "userscript-cap" : "userscript-size",
+        sizeAlternative,
       });
       if (!state.open && !job.bulk) { state.open = true; renderDock(); render(); }
     }
@@ -1574,7 +1701,7 @@
       const status = await poll(job);
       if (status.state === "ready") return;
       if (status.state === "failed") {
-        throw Object.assign(new Error(failureMessage(status.error_kind)), {transient: !["file_too_large_free", "file_exceeded_free_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(status.error_kind), supporter: /^file_(too_large|exceeded)_free/.test(String(status.error_kind || ""))});
+        throw Object.assign(new Error(failureMessage(status.error_kind)), {kind: status.error_kind, transient: !["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(status.error_kind), supporter: /^file_(too_large|exceeded)_free/.test(String(status.error_kind || ""))});
       }
       updateJob(job, {phase: status.state === "queued" ? "queued" : "preparing", bytesPrepared: Number(status.bytes_prepared) || 0});
     }
@@ -1585,6 +1712,8 @@
     const messages = {
       file_too_large_free: "This file is over the 500 MB free limit. Choose a smaller quality.",
       file_exceeded_free_safety_ceiling: "This file turned out larger than the free allowance. Choose a smaller quality.",
+      file_too_large_supporter: `This file exceeds your Supporter plan size limit (${formatCapText()}). Choose a smaller quality.`,
+      file_exceeded_supporter_safety_ceiling: `This file exceeded your Supporter plan size limit (${formatCapText()}). Choose a smaller quality.`,
       geo_blocked: "The site blocks this video in the country NSFWDL's server is in.",
       media_unavailable: "This video is unavailable, private, or removed.",
       upstream_download_failed: "The site couldn't deliver this file. Try again or choose another quality.",
@@ -1911,7 +2040,7 @@
       if (!supporterActive()) {
         section.append(el("p", {class: "note"}, [
           "Free: " + cfg.maxItems + " videos per batch, one at a time. A ",
-          externalLink(NSFWDL + "/supporter?from=userscript-bulk", "Supporter key"), " (from $2) queues up to 100, 3 at a time, and 300 a day.",
+          externalLink(NSFWDL + "/supporter?from=userscript-bulk", "Supporter key"), " (from $3) queues up to 100, 3 at a time, and 300 a day.",
         ]));
       }
       section.append(el("div", {class: "row"}, [el("button", {
@@ -2158,7 +2287,11 @@
     syncTimer = setTimeout(() => { try { sync(); } finally { scheduleSync(); } }, syncDelay());
   }
   scheduleSync();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { try { sync(); } finally { scheduleSync(); } } });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    try { sync(); } finally { scheduleSync(); }
+    if (supporterToken()) refreshSupporterEntitlement();
+  });
   // Back from nsfwdl.com (say, after buying a key there): unlock an open
   // panel without a reload when the site now has a key for this browser.
   document.addEventListener("visibilitychange", () => {

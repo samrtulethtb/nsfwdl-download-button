@@ -35,6 +35,9 @@ file goes straight to your browser's downloads. Powered by
   xHamster's mirror domains (xhspot.com, xhaccess.com and the like).
 - **Preferred quality.** Set Best, 1080p, 720p, 480p or Smallest in ⚙
   Settings, and one click on Download starts it straight away.
+- **Supporter size limits.** The script checks the active pass limit before
+  one-click selection. If preparation finds a larger file than estimated, it
+  offers a fitting quality as a separate, explicit download action.
 - **Several downloads at once**, each with its own progress row. Start as
   many as you like: three run at a time (four with Supporter) and the rest wait their turn in the
   panel, then start on their own.
@@ -85,6 +88,7 @@ the script too.
 - [NSFW.xxx](https://nsfwdl.com/nsfwxxx-downloader)
 - [ThisVid](https://nsfwdl.com/thisvid-downloader)
 - [NSFW247](https://nsfwdl.com/nsfw247-downloader)
+- [PlayVids](https://nsfwdl.com/playvids-downloader)
 
 Any other link: the [universal downloader](https://nsfwdl.com/universal-nsfw-downloader). Full
 list: [supported sites](https://nsfwdl.com/supported-sites).
@@ -94,7 +98,7 @@ list: [supported sites](https://nsfwdl.com/supported-sites).
 Downloads are free, up to 30 a day in each browser. 720p and lower are always
 free, and 1080p is free for the first 10 downloads of the day. More a day (300),
 more 1080p, qualities above 1440p and files over 500 MB need a paid
-[NSFWDL Supporter key](https://nsfwdl.com/supporter) (passes from $2); the panel
+[NSFWDL Supporter key](https://nsfwdl.com/supporter) (passes from $3); the panel
 shows those qualities with a 🔒, says why, and never starts them for a free session. This is
 declared as `@antifeature payment`. Have a key? Enter it once in the panel's
 ⚙ Settings → Supporter key, and the locked qualities unlock in the script.

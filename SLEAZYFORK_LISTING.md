@@ -15,6 +15,10 @@ copying links, no pop-ups — on desktop and on phones.
 
 **🆕 What's new**
 
+- **2.11.2** — The download panel checks your Supporter plan's file size limit
+  and offers a smaller quality when one fits.
+- **2.11** — **PlayVids** (playvids.com): the Download button now works on its
+  video pages too, including the /de/, /es/ and /v/ links.
 - **2.10** — **AbXXX** (abxxx.com): the Download button now works on its
   video pages too (part of the TXXX network).
 - **2.9** — **PornHub clips and GIFs** (view_clip.php, /gif/): the Download
@@ -54,7 +58,8 @@ works without the script too.
 - **[YouPorn](https://nsfwdl.com/youporn-downloader)** ·
   **[RedTube](https://nsfwdl.com/redtube-downloader)** ·
   **[ThisVid](https://nsfwdl.com/thisvid-downloader)** ·
-  **[NSFW247](https://nsfwdl.com/nsfw247-downloader)**
+  **[NSFW247](https://nsfwdl.com/nsfw247-downloader)** ·
+  **[PlayVids](https://nsfwdl.com/playvids-downloader)**
 - **[YouJizz](https://nsfwdl.com/youjizz-downloader)** ·
   **[PornTop](https://nsfwdl.com/porntop-downloader)** ·
   **[TNAFlix](https://nsfwdl.com/tnaflix-downloader)** ·

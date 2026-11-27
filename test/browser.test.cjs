@@ -192,10 +192,16 @@ async function main() {
   try {
     // 1. Pick a format, follow the job, save the file.
     {
-      const {context, page, calls, bodies, errors} = await setup(browser, {api: defaultApi()});
+      const serve = defaultApi();
+      let startVersion;
+      const {context, page, calls, bodies, errors} = await setup(browser, {api: (route, url, calls) => {
+        if (url.pathname === "/api/download") startVersion = route.request().headers()["x-nsfwdl-client-version"];
+        return serve(route, url, calls);
+      }});
       const dialogs = [];
       page.on("dialog", (dialog) => { dialogs.push(dialog.type()); dialog.accept().catch(() => {}); });
       await page.goto("https://www.pornhub.com/view_video.php?viewkey=abc123");
+      await page.evaluate(() => { window.GM_info = {script: {version: "2.11.2"}}; });
       await inject(page);
       check("dock appears on a video page", await widget(page, ".dock").isVisible());
       check("nothing is requested before the panel opens", calls.length === 0, calls);
@@ -220,6 +226,7 @@ async function main() {
         return line && /Preparing \d+%/.test(line.textContent);
       }, null, {timeout: 6000}).then(() => check("measured preparing percentage is shown", true), () => check("measured preparing percentage is shown", false));
       const download = await downloadPromise.catch(() => null);
+      check("download start sends the installed userscript version", startVersion === "2.11.2");
       check("the finished file is handed to the browser's downloads", Boolean(download));
       check("the page itself stays in place", page.url().startsWith("https://www.pornhub.com/view_video.php"));
       await page.waitForFunction(() => /Saved/.test(document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line").textContent), null, {timeout: 12000})
@@ -611,6 +618,57 @@ async function main() {
       await widget(ready.page, ".card").first().waitFor();
       check("site link: an existing site key unlocks on the first open", await widget(ready.page, ".card.locked").count() === 0);
       await ready.context.close();
+    }
+
+    // 11b. If the source estimate is within the plan but the real prepared
+    // file exceeds it, offer a fitting quality as an explicit next action.
+    {
+      const TOKEN = SUPPORTER_STORE.supporter.token;
+      const starts = [];
+      const api = async (route, url, calls) => {
+        const header = route.request().headers()["x-nsfwdl-supporter"] || "";
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", size_limit_bytes: 500_000_000});
+        if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
+        if (url.pathname === "/api/extract") return json(route, {title: "Large clip", formats: [
+          {format_ref: "size-4k-estimate", quality_label: "2160p", height: 2160, estimated_size_bytes: 480_000_000, size_kind: "estimated", access: "supporter", has_video: true},
+          {format_ref: "size-fit-1080", quality_label: "1080p", height: 1080, estimated_size_bytes: 300_000_000, size_kind: "exact", access: "supporter", has_video: true},
+        ]});
+        if (url.pathname === "/api/download") {
+          const body = JSON.parse(route.request().postData());
+          starts.push(body.format_ref);
+          const id = ("sizejob" + starts.length).padEnd(24, "x");
+          return json(route, {download_id: id, state: "queued", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${id}`, expires_in: 3600});
+        }
+        const status = url.pathname.match(/^\/api\/download\/([^/]+)\/status$/);
+        if (status) {
+          if (starts.length === 1) return json(route, {state: "failed", error_kind: "file_exceeded_supporter_safety_ceiling"});
+          return json(route, {state: "ready", handoff: calls.some((call) => call.startsWith("/d/")) ? "delivered" : "waiting"});
+        }
+        if (url.pathname.startsWith("/d/")) return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="small.mp4"'}, body: "x"});
+        if (header !== TOKEN) return json(route, {error_kind: "supporter_session_expired"}, 401);
+        return json(route, {});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=large-clip");
+      await inject(page, {store: SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      await widget(page, ".card").filter({hasText: "2160p"}).click();
+      await widget(page, "text=Download 1080p instead").waitFor({timeout: 8000});
+      check("actual Supporter size refusal offers a smaller format", starts.length === 1 && starts[0] === "size-4k-estimate", starts);
+      await widget(page, ".job .row button").filter({hasText: "Download 1080p instead"}).click();
+      await page.waitForFunction(() => {
+        const root = document.querySelector("#nsfwdl-download-widget").shadowRoot;
+        return root.querySelectorAll(".job").length > 1;
+      }, null, {timeout: 5000}).catch(() => {});
+      await page.waitForFunction(() => {
+        const root = document.querySelector("#nsfwdl-download-widget").shadowRoot;
+        return root.querySelector(".job .line")?.textContent.includes("Saved");
+      }, null, {timeout: 5000}).catch(() => {});
+      check("the alternative starts only after the explicit click", starts.length === 2 && starts[1] === "size-fit-1080", starts);
+      check("the refused format stays unavailable in this format list", await widget(page, ".card[disabled]").count() === 1 && !await widget(page, ".card").filter({hasText: "2160p"}).isEnabled());
+      check("size recovery has no browser errors", errors.length === 0, errors);
+      await context.close();
     }
 
     // 12. RedGifs feed: one URL while clips scroll by; the active clip decides.
