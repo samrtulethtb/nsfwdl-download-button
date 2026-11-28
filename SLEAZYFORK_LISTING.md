@@ -78,6 +78,9 @@ handles many public adult video pages, but not every site. Full list:
 
 ## 📲 Install and use
 
+See the [official NSFWDL userscript guide](https://nsfwdl.com/userscript) for
+browser compatibility, setup instructions and other official install sources.
+
 - **Desktop:** install [Tampermonkey](https://www.tampermonkey.net/) or
   [Violentmonkey](https://violentmonkey.github.io/), then hit the install
   button on this page. Chrome, Edge, Firefox, Opera and Brave.

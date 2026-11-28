@@ -7,6 +7,9 @@ file goes straight to your browser's downloads. Powered by
 
 ## Install
 
+See the [official NSFWDL userscript guide](https://nsfwdl.com/userscript) for
+browser compatibility, installation instructions and the supported-site list.
+
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or
    [Violentmonkey](https://violentmonkey.github.io/). On Android, use them
    in Firefox (or Tampermonkey in Microsoft Edge). On iPhone and iPad, use
