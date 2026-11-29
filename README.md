@@ -25,9 +25,12 @@ browser compatibility, installation instructions and the supported-site list.
   video page. Choose a quality and the MP4 is saved without opening a tab.
 - **Real formats only.** Every quality comes from the actual video, with
   NSFWDL's file size (exact or estimated, marked with ~). Nothing invented.
-- **Live progress.** Waiting, preparing (with a real percentage when the
-  size is known), handed to your browser, saved. You can close the panel
-  while it runs: the button shows the progress.
+- **Live progress and resume.** Waiting, preparing (with a real percentage when
+  the size is known), downloading, paused (with how far it got and when the
+  prepared file stays ready for browser Resume), saved, or unconfirmed with a
+  save link. A short notice also warns 30 minutes before the daily network
+  refresh while a download is running or paused. You can close the panel while
+  it runs: the button shows the progress.
 - **Buttons on the player and on thumbnails** (desktop). Point at the video
   you're watching and press ⬇ Download right on the player; hover a video on
   a listing, search or profile page and press ⬇ NSFWDL without opening it.

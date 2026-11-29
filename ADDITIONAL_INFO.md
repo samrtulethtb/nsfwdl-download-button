@@ -6,6 +6,11 @@ copying links, no pop-ups — on desktop and on phones.
 
 **🆕 What's new**
 
+- **2.12.0** — Clearer recovery for slow and interrupted downloads: paused
+  transfers show progress and how long the file stays ready for browser Resume,
+  bulk batches no longer miscount unconfirmed transfers as saved or exceed the
+  parallel limit on slow connections, skipped unknown-size formats are noted,
+  and a dismissible banner warns before the daily network refresh.
 - **2.11.2** — The download panel checks your Supporter plan's file size limit
   and offers a smaller quality when one fits.
 - **2.11** — **PlayVids** (playvids.com): the Download button now works on its

@@ -878,6 +878,371 @@ async function main() {
       check("bulk busy: no page errors", errors.length === 0, errors);
       await context.close();
     }
+
+    // 19. Paused mid-way transfer (bytes_sent > 0, resumable_until), Start over
+    // re-saving the ready file (H2), maintenance banner (M1 + L5), and daily limit copy (L2).
+    {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const maintAt = nowSec + 15 * 60;
+      const resumableUntil = nowSec + 30 * 60;
+      let statusPolls = 0;
+      let starts = 0;
+      let tapSaves = 0;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") {
+          return json(route, {
+            tier: "supporter",
+            expires_at: 4102444800,
+            size_limit_bytes: 2_304_770_048,
+            daily_limit: 300,
+            downloads_left_today: 288,
+            bulk: {parallel: 3, max_items: 100, start_gap_ms: 300},
+            maintenance: {at: maintAt, seconds: 60},
+          });
+        }
+        if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") {
+          starts += 1;
+          const id = ("pausejob" + starts).padEnd(24, "a");
+          return json(route, {download_id: id, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${id}`, expires_in: 3600});
+        }
+        if (url.pathname.match(/^\/api\/download\/[^/]+\/status$/)) {
+          statusPolls += 1;
+          if (tapSaves >= 1) {
+            return json(route, {download_id: "pausejob1", state: "ready", mode: "prepared_temp_artifact", handoff: "delivered", bytes_sent: 1_444_000_000, total_bytes: 1_444_000_000});
+          }
+          if (statusPolls === 1) {
+            return json(route, {
+              download_id: "pausejob1", state: "ready", mode: "prepared_temp_artifact",
+              handoff: "receiving", bytes_sent: 400_000_000, total_bytes: 1_444_000_000,
+              resumable_until: resumableUntil, maintenance: {at: maintAt, seconds: 60},
+            });
+          }
+          return json(route, {
+            download_id: "pausejob1", state: "ready", mode: "prepared_temp_artifact",
+            handoff: "stalled", bytes_sent: 650_000_000, total_bytes: 1_444_000_000,
+            resumable_until: resumableUntil, maintenance: {at: maintAt, seconds: 60},
+          });
+        }
+        if (url.pathname.startsWith("/d/")) {
+          if (url.searchParams.get("via") === "tap") tapSaves += 1;
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="paused.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=pause1");
+      await inject(page, {store: SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      check("maintenance: hidden before any download starts", await widget(page, ".maint").count() === 0);
+      await widget(page, ".card").filter({hasText: "2160p"}).click();
+      await widget(page, ".maint").waitFor({timeout: 8000});
+      // L5: record persistent .maint node before poll 1 updates it
+      await page.evaluate(() => {
+        window.__maintNode = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".maint");
+      });
+      // Wait for poll 1 (receiving with resumable_until) to upgrade banner to 30-min resume copy
+      await page.waitForFunction(() => {
+        const p = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".maint p");
+        return p && /your file stays ready for 30 minutes\./.test(p.textContent);
+      }, null, {timeout: 8000});
+      const maintText = await widget(page, ".maint p").textContent();
+      check("maintenance: shows local refresh time and 30-min resume note once resumable_until arrives", /Daily network refresh at .+ your time \(about 1 minute\)\. If a download stops, press Resume in your browser; your file stays ready for 30 minutes\./.test(maintText), maintText);
+      const sameMaintNode = await page.evaluate(() => document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".maint") === window.__maintNode);
+      check("L5: maintenance banner DOM node persists across renders (not rebuilt)", sameMaintNode);
+      const dismissBox = await widget(page, ".maint button[aria-label='Dismiss notice']").boundingBox();
+      check("L5: maintenance dismiss button is at least 44x44 px", Boolean(dismissBox && dismissBox.width >= 44 && dismissBox.height >= 44), dismissBox);
+      await widget(page, ".maint button[aria-label='Dismiss notice']").click();
+      check("maintenance: dismisses for this refresh", await widget(page, ".maint").count() === 0);
+      const focusedAfterDismiss = await page.evaluate(() => {
+        const active = document.querySelector("#nsfwdl-download-widget").shadowRoot.activeElement;
+        return active ? active.getAttribute("aria-label") : null;
+      });
+      check("L5: dismissing maintenance banner moves focus to Close button", focusedAfterDismiss === "Close", focusedAfterDismiss);
+      await page.waitForFunction(() => {
+        const line = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line");
+        return line && /Download paused at 45%/.test(line.textContent);
+      }, null, {timeout: 10000}).then(() => check("paused: shows 45% and resume instruction (not didn't start)", true), () => check("paused: shows 45% and resume instruction (not didn't start)", false));
+      const pausedText = await widget(page, ".job .line").textContent();
+      check("paused: includes size and resumable_until local time", /650 MB of 1\.44 GB/.test(pausedText) && /this file stays ready until /.test(pausedText) && !/didn't start/i.test(pausedText), pausedText);
+      check("paused: offers secondary Start over button, not Save the file", await widget(page, ".job button.btn-ghost", {hasText: "Start over"}).count() === 1 && await widget(page, ".job a", {hasText: "Save the file"}).count() === 0);
+      check("maintenance: stays dismissed after poll", await widget(page, ".maint").count() === 0);
+      // Settings copy states real daily limit, not "1080p without a daily limit"
+      await widget(page, "text=⚙ Settings").click();
+      const settingsText = await widget(page, ".body").textContent();
+      check("settings: states real daily limit (300) and omits 'without a daily limit'", /Up to 300 downloads a day/.test(settingsText) && !/without a daily limit/i.test(settingsText), settingsText);
+      await widget(page, "text=⚙ Settings").click();
+      // H2: Clicking Start over while the file is ready re-saves the same fileUrl?via=tap with NO new job
+      await widget(page, ".job button", {hasText: "Start over"}).click();
+      await page.waitForFunction(() => {
+        const line = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line");
+        return line && /Saved/.test(line.textContent);
+      }, null, {timeout: 10000}).then(
+        () => check("H2: Start over while ready re-saves same file (?via=tap) with no new job", starts === 1 && tapSaves === 1, {starts, tapSaves}),
+        () => check("H2: Start over while ready re-saves same file (?via=tap) with no new job", false, {starts, tapSaves}),
+      );
+      check("paused + maintenance: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 19b. H2 (after file is gone -> 404): Start over starts a new job; M1 Free banner & L2 old backend.
+    {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const maintAt = nowSec + 15 * 60;
+      let starts = 0;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") {
+          // Old backend shape: no daily_limit, only downloads_left_today, and no resumable_until
+          return json(route, {
+            tier: "supporter",
+            expires_at: 4102444800,
+            size_limit_bytes: 2_304_770_048,
+            downloads_left_today: 17,
+            maintenance: {at: maintAt, seconds: 60},
+          });
+        }
+        if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") {
+          starts += 1;
+          const id = ("gonejob" + starts).padEnd(24, "g");
+          return json(route, {download_id: id, state: "ready", mode: "direct_proxy_stream", download_url: `https://dl.nsfwdl.com/d/${id}`, expires_in: 3600});
+        }
+        if (url.pathname.match(/^\/api\/download\/[^/]+\/status$/)) {
+          if (starts === 1) {
+            return json(route, {error_kind: "invalid_download_ref", message: "Expired", transient: false}, 404);
+          }
+          return json(route, {download_id: "gonejob2", state: "ready", mode: "direct_proxy_stream", handoff: "delivered", bytes_sent: 100_000_000, total_bytes: 100_000_000, maintenance: {at: maintAt, seconds: 60}});
+        }
+        if (url.pathname.startsWith("/d/")) {
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="g.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=gone1");
+      await inject(page, {store: SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      // L2: old backend without daily_limit falls back to 300, never downloads_left_today (17)
+      await widget(page, "text=⚙ Settings").click();
+      const oldSettingsText = await widget(page, ".body").textContent();
+      check("L2: old backend without daily_limit shows 300, not downloads_left_today", /Up to 300 downloads a day/.test(oldSettingsText) && !/Up to 17/.test(oldSettingsText), oldSettingsText);
+      await widget(page, "text=⚙ Settings").click();
+      await widget(page, ".card").filter({hasText: "2160p"}).click();
+      await widget(page, ".maint").waitFor({timeout: 8000});
+      const nonResumableMaint = await widget(page, ".maint p").textContent();
+      check("M1: without resumable_until, maintenance notice says start again after HH:MM (never 30 minutes)", /If a download stops, start it again after /.test(nonResumableMaint) && !/30 minutes/.test(nonResumableMaint), nonResumableMaint);
+      // Job 1 expires (404) -> unconfirmed with Start over button -> clicking it starts job 2!
+      await widget(page, ".job button", {hasText: "Start over"}).waitFor({timeout: 10000});
+      await widget(page, ".job button", {hasText: "Start over"}).click();
+      await page.waitForFunction(() => {
+        const line = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line");
+        return line && /Saved/.test(line.textContent);
+      }, null, {timeout: 10000}).then(() => check("H2: after file is gone (404), Start over starts a new job and saves", starts === 2, {starts}), () => check("H2: after file is gone (404), Start over starts a new job and saves", false, {starts}));
+      check("19b: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 20. Bulk: mid-way paused job does NOT pause the batch and keeps its slot;
+    // M4 shows paused separately from downloading; unknown-size 2160p skipped note;
+    // unconfirmed job counted separately and never marked in downloaded history.
+    {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const resumableUntil = nowSec + 30 * 60;
+      let next = 0;
+      const jobs = new Map();
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") {
+          return json(route, {
+            tier: "supporter", expires_at: 4102444800, size_limit_bytes: 2_304_770_048,
+            daily_limit: 300, downloads_left_today: 300,
+            bulk: {parallel: 2, max_items: 100, start_gap_ms: 200},
+          });
+        }
+        if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
+        if (url.pathname === "/api/extract") {
+          return json(route, {
+            request_id: "r", source: "pornhub", title: "Bulk Video", duration: 600,
+            formats: [
+              {format_ref: "unk-2160-aaaaaaaaaaaaaaa", quality_label: "2160p", height: 2160, access: "supporter", has_video: true},
+              {format_ref: "fit-1080-aaaaaaaaaaaaaaa", quality_label: "1080p", height: 1080, estimated_size_bytes: 900_000_000, size_kind: "exact", access: "supporter", has_video: true},
+            ],
+          });
+        }
+        if (url.pathname === "/api/download") {
+          next += 1;
+          const id = ("bulkjob" + next).padEnd(24, "b");
+          jobs.set(id, {n: next, polls: 0});
+          return json(route, {download_id: id, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${id}`, expires_in: 3600});
+        }
+        const m = url.pathname.match(/^\/api\/download\/([^/]+)\/status$/);
+        if (m) {
+          const j = jobs.get(m[1]);
+          j.polls += 1;
+          if (j.n === 1) {
+            // Job 1: drops mid-way (resumable), holds slot without pausing batch!
+            return json(route, {download_id: m[1], state: "ready", mode: "prepared_temp_artifact", handoff: "stalled", bytes_sent: 500_000_000, total_bytes: 1_000_000_000, resumable_until: resumableUntil});
+          }
+          if (j.n === 2) {
+            // Job 2: delivered cleanly
+            return json(route, {download_id: m[1], state: "ready", mode: "prepared_temp_artifact", handoff: "delivered", bytes_sent: 900_000_000, total_bytes: 900_000_000});
+          }
+          // Job 3: expires (404) before delivered -> unconfirmed!
+          return json(route, {error_kind: "invalid_download_ref", message: "Expired", transient: false}, 404);
+        }
+        if (url.pathname.startsWith("/d/")) {
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="b.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api, pageHtml: BULK_LISTING});
+      await page.goto("https://www.pornhub.com/video?o=mr");
+      await inject(page, {store: SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page").waitFor({timeout: 5000});
+      for (const id of ["#t1", "#t2", "#t4"]) await page.click(id + " img");
+      await widget(page, "text=Download 3 videos").click();
+      await page.waitForFunction(() => {
+        const bulk = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".bulk");
+        return bulk && /1 saved, 1 unconfirmed/.test(bulk.textContent);
+      }, null, {timeout: 15000}).then(() => check("bulk 2.12: shows '1 saved, 1 unconfirmed' and did not pause on mid-way drop", true), () => check("bulk 2.12: shows '1 saved, 1 unconfirmed' and did not pause on mid-way drop", false));
+      const bulkLine = await widget(page, ".bulk > .line").textContent();
+      check("M4: bulk summary shows paused separately with resume hint and omits 'downloading'", /1 paused · press Resume in your browser's downloads/.test(bulkLine) && !/downloading/.test(bulkLine), bulkLine);
+      const bulkText = await widget(page, ".bulk").textContent();
+      check("bulk 2.12: no false 'Allow multiple downloads' pause on mid-way drop", !/Allow multiple downloads/i.test(bulkText), bulkText);
+      check("bulk 2.12: skipped unknown-size 2160p note shown on row", /2160p skipped: size unknown; pick it manually/.test(bulkText), bulkText);
+      check("bulk 2.12: only the delivered video is recorded in downloaded history", await page.evaluate(() => Object.keys(window.__gmStore.history || {}).length === 1));
+      check("bulk 2.12: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 21. H1: transient poll errors (> 5 in a row: 503 drain, 502, network error)
+    // never mark a job unconfirmed or free its bulk slot; backs off and recovers.
+    {
+      let starts = 0;
+      let j1Polls = 0;
+      let startedSecondDuringErrors = false;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") {
+          return json(route, {
+            tier: "supporter", expires_at: 4102444800, size_limit_bytes: 2_304_770_048,
+            daily_limit: 300, downloads_left_today: 300,
+            bulk: {parallel: 1, max_items: 100, start_gap_ms: 200},
+          });
+        }
+        if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") {
+          starts += 1;
+          if (starts === 2 && j1Polls <= 7) startedSecondDuringErrors = true;
+          const id = ("trjob" + starts).padEnd(24, "t");
+          return json(route, {download_id: id, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${id}`, expires_in: 3600});
+        }
+        const m = url.pathname.match(/^\/api\/download\/([^/]+)\/status$/);
+        if (m) {
+          if (m[1].startsWith("trjob1")) {
+            j1Polls += 1;
+            if (j1Polls === 1) return json(route, {download_id: m[1], state: "ready", mode: "prepared_temp_artifact", handoff: "receiving", bytes_sent: 100_000_000, total_bytes: 1_000_000_000, resumable_until: Math.floor(Date.now() / 1000) + 1800});
+            if (j1Polls === 2 || j1Polls === 5 || j1Polls === 7) return json(route, {error_kind: "server_busy", message: "Restarting", transient: true}, 503);
+            if (j1Polls === 3 || j1Polls === 6) return json(route, {}, 502);
+            if (j1Polls === 4) return route.abort("failed");
+            return json(route, {download_id: m[1], state: "ready", mode: "prepared_temp_artifact", handoff: "delivered", bytes_sent: 1_000_000_000, total_bytes: 1_000_000_000});
+          }
+          return json(route, {download_id: m[1], state: "ready", mode: "prepared_temp_artifact", handoff: "delivered", bytes_sent: 500_000_000, total_bytes: 500_000_000});
+        }
+        if (url.pathname.startsWith("/d/")) {
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="t.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api, pageHtml: BULK_LISTING});
+      // Speed up sleep/backoff timers by 25x in this isolated test so 6 consecutive errors + 30s cap complete in ~4s
+      await page.addInitScript(() => {
+        const origSetTimeout = window.setTimeout;
+        window.setTimeout = (fn, ms, ...args) => origSetTimeout(fn, typeof ms === "number" && ms >= 500 ? Math.max(40, Math.round(ms / 25)) : ms, ...args);
+      });
+      await page.goto("https://www.pornhub.com/video?o=mr");
+      await inject(page, {store: SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page").waitFor({timeout: 5000});
+      for (const id of ["#t1", "#t2"]) await page.click(id + " img");
+      await widget(page, "text=Download 2 videos").click();
+      await page.waitForFunction(() => {
+        const node = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".bulk h4");
+        return node && /2 of 2/.test(node.textContent);
+      }, null, {timeout: 20000}).then(() => check("H1: bulk survives 6 transient poll errors (503/502/network) and saves both", true), () => check("H1: bulk survives 6 transient poll errors (503/502/network) and saves both", false));
+      const summary = await widget(page, ".bulk > .line").textContent();
+      check("H1: job 1 kept its slot during transient errors and ended saved (never unconfirmed)", !startedSecondDuringErrors && /2 saved/.test(summary) && !/unconfirmed/.test(summary), {startedSecondDuringErrors, summary, j1Polls, starts});
+      check("H1: both saved videos recorded in downloaded history", await page.evaluate(() => Object.keys(window.__gmStore.history || {}).length === 2));
+      check("H1: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 22. M3: non-resumable paused job releases its bulk slot after 30 s and pumps the next waiting job.
+    {
+      let starts = 0;
+      let j1Polls = 0;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") {
+          return json(route, {
+            tier: "free",
+            bulk: {parallel: 1, max_items: 5, start_gap_ms: 200},
+            downloads_left_today: 10,
+          });
+        }
+        if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") {
+          starts += 1;
+          const id = ("m3job" + starts).padEnd(24, "m");
+          return json(route, {download_id: id, state: "ready", mode: "direct_proxy_stream", download_url: `https://dl.nsfwdl.com/d/${id}`, expires_in: 3600});
+        }
+        const m = url.pathname.match(/^\/api\/download\/([^/]+)\/status$/);
+        if (m) {
+          if (m[1].startsWith("m3job1")) {
+            j1Polls += 1;
+            // Free / non-resumable job drops mid-way without resumable_until
+            return json(route, {download_id: m[1], state: "ready", mode: "direct_proxy_stream", handoff: "stalled", bytes_sent: 100_000_000, total_bytes: 400_000_000, resumable_until: null});
+          }
+          return json(route, {download_id: m[1], state: "ready", mode: "direct_proxy_stream", handoff: "delivered", bytes_sent: 400_000_000, total_bytes: 400_000_000});
+        }
+        if (url.pathname.startsWith("/d/")) {
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="m3.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api, pageHtml: BULK_LISTING});
+      await page.addInitScript(() => {
+        window.__timeOffset = 0;
+        const origNow = Date.now;
+        Date.now = () => origNow() + window.__timeOffset;
+      });
+      await page.goto("https://www.pornhub.com/video?o=mr");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page").waitFor({timeout: 5000});
+      for (const id of ["#t1", "#t2"]) await page.click(id + " img");
+      await widget(page, "text=Download 2 videos").click();
+      await page.waitForFunction(() => {
+        const line = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".bulk .job .line");
+        return line && /Download stopped at 25%/.test(line.textContent);
+      }, null, {timeout: 10000});
+      // L3: text agrees with Start over button
+      const stoppedLine = await widget(page, ".bulk .job .line").textContent();
+      check("L3: non-resumable paused text says Press Start over below and button says Start over", /Press Start over below\./.test(stoppedLine) && await widget(page, ".bulk .job button", {hasText: "Start over"}).count() === 1, stoppedLine);
+      check("M3: inside 30s grace, job 2 has not started yet", starts === 1, {starts});
+      // Advance clock past 30s grace; next poll immediately triggers pump() and starts job 2!
+      await page.evaluate(() => { window.__timeOffset += 31_000; });
+      await page.waitForFunction(() => {
+        const line = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".bulk > .line");
+        return line && /1 saved/.test(line.textContent);
+      }, null, {timeout: 10000}).then(() => check("M3: after 30s grace expires, pump() starts the next waiting bulk job", starts === 2, {starts}), () => check("M3: after 30s grace expires, pump() starts the next waiting bulk job", false, {starts}));
+      check("M3: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
   } finally {
     await browser.close();
   }

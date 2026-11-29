@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.11.2
+// @version      2.12.0
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 8 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 8 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 8 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -225,6 +225,7 @@
   function syncDelay() { return document.hidden ? SYNC_HIDDEN_MS : SYNC_MS; }
   const PREPARE_DEADLINE_MS = 20 * 60 * 1000;
   const HANDOFF_DEADLINE_MS = 10 * 60 * 1000;
+  const MAINTENANCE_LEAD_MS = 30 * 60 * 1000;
   const QUALITY_CHOICES = Object.freeze(["ask", "best", "1080", "720", "480", "smallest"]);
   const QUALITY_LABELS = Object.freeze({
     ask: "Ask every time", best: "Best available", 1080: "1080p or lower", 720: "720p or lower",
@@ -459,6 +460,134 @@
     return (choices || []).find((choice) => (!failed || choice.ref !== failed.ref) && !choice.locked && !choice.overPlanLimit && !choice.estimatedOverPlanLimit && !choice.sizeRefused && choice.sizeBytes > 0) || null;
   }
 
+  function skippedUnknownFormat(choices, picked, preference) {
+    if (preference !== "best" || !picked) return null;
+    const skipped = (choices || []).find((choice) =>
+      !choice.locked && !choice.overPlanLimit && !choice.estimatedOverPlanLimit && !choice.sizeRefused &&
+      choice.unknownSize && choice.height > (picked.height || 0)
+    );
+    return skipped ? skipped.label + " skipped: size unknown; pick it manually" : null;
+  }
+
+  function formatLocalTime(epochSeconds) {
+    const ms = Number(epochSeconds) * 1000;
+    if (!Number.isFinite(ms) || ms <= 0) return "";
+    return new Date(ms).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  }
+
+  const POLL_BACKOFF_CAP_MS = 30000;
+  const PAUSED_SLOT_GRACE_MS = 30000;
+
+  function pollBackoffMs(misses, baseMs) {
+    const base = Number(baseMs) > 0 ? Number(baseMs) : POLL_MS;
+    const step = Math.max(1, Math.floor(Number(misses) || 1));
+    return Math.min(POLL_BACKOFF_CAP_MS, base * (2 ** Math.min(4, step - 1)));
+  }
+
+  function isExpiredPollError(error) {
+    return Boolean(error && (error.status === 404 || error.kind === "invalid_download_ref"));
+  }
+
+  function isTransientPollError(error) {
+    if (!error || isExpiredPollError(error)) return false;
+    const status = Number(error.status) || 0;
+    return Boolean(error.transient || status === 0 || status === 429 || status >= 500);
+  }
+
+  function resolveSupporterDailyLimit(status) {
+    return status && Number(status.daily_limit) > 0 ? Number(status.daily_limit) : 300;
+  }
+
+  function isJobResumable(job, now) {
+    const ts = now !== undefined ? now : Date.now();
+    return Boolean(job && Number(job.resumableUntil) > 0 && Number(job.resumableUntil) * 1000 > ts);
+  }
+
+  function jobSlotReleaseAt(job, now) {
+    if (!job || job.phase !== "paused") return 0;
+    const ts = now !== undefined ? now : Date.now();
+    if (isJobResumable(job, ts)) return Number(job.resumableUntil) * 1000;
+    if (job.lastProgressAt && ts - job.lastProgressAt < PAUSED_SLOT_GRACE_MS) {
+      return job.lastProgressAt + PAUSED_SLOT_GRACE_MS;
+    }
+    return 0;
+  }
+
+  function jobHoldsSlot(job, now) {
+    if (!job) return false;
+    const ts = now !== undefined ? now : Date.now();
+    if (["starting", "queued", "preparing", "saving", "receiving", "stalled"].includes(job.phase)) return true;
+    if (job.phase === "paused") {
+      return jobSlotReleaseAt(job, ts) > ts;
+    }
+    return false;
+  }
+
+  function handoffShouldContinue(job, status, startedAt, now) {
+    const ts = now !== undefined ? now : Date.now();
+    if (status && status.handoff === "receiving") return true;
+    if (job && job.lastProgressAt && ts - job.lastProgressAt < HANDOFF_DEADLINE_MS) return true;
+    if (job && isJobResumable(job, ts)) return true;
+    return ts - startedAt < HANDOFF_DEADLINE_MS;
+  }
+
+  function maintenanceNotice(maintenance, nowMs, dismissedAt, activeOrPaused, resumable) {
+    if (!activeOrPaused || !maintenance || !Number.isFinite(Number(maintenance.at))) return null;
+    const at = Number(maintenance.at);
+    if (at <= 0 || Number(dismissedAt) === at) return null;
+    const atMs = at * 1000;
+    const diff = atMs - nowMs;
+    if (diff <= 0 || diff > MAINTENANCE_LEAD_MS) return null;
+    const seconds = Number(maintenance.seconds) || 60;
+    const time = formatLocalTime(at);
+    const afterTime = formatLocalTime(at + seconds) || time;
+    const mins = Math.max(1, Math.round(seconds / 60));
+    const duration = mins === 1 ? "about 1 minute" : "about " + mins + " minutes";
+    const tail = resumable
+      ? "If a download stops, press Resume in your browser; your file stays ready for 30 minutes."
+      : "If a download stops, start it again after " + afterTime + ".";
+    return "Daily network refresh at " + time + " your time (" + duration + "). " + tail;
+  }
+
+  function pausedProgressText(job, now) {
+    const sent = Number(job.bytesSent) || 0;
+    const total = Number(job.totalBytes) || Number(job.sizeBytes) || 0;
+    let progress = "";
+    if (sent > 0 && total > 0) {
+      const pct = Math.max(0, Math.min(99, Math.floor((sent / total) * 100)));
+      progress = " at " + pct + "% (" + formatBytes(sent) + " of " + formatBytes(total) + ")";
+    } else if (sent > 0) {
+      progress = " at " + formatBytes(sent);
+    }
+    const resumable = now !== undefined ? isJobResumable(job, now) : Number(job.resumableUntil) > 0;
+    const until = resumable ? formatLocalTime(job.resumableUntil) : "";
+    if (until) {
+      return "Download paused" + progress + ". Press Resume in your browser's downloads; this file stays ready until " + until + ".";
+    }
+    return "Download stopped" + progress + ". Press Start over below.";
+  }
+
+  function bulkSummaryLine(jobs, now) {
+    const ts = now !== undefined ? now : Date.now();
+    const saved = jobs.filter((job) => job.phase === "saved").length;
+    const unconfirmed = jobs.filter((job) => job.phase === "unconfirmed").length;
+    const failed = jobs.filter((job) => job.phase === "failed").length;
+    const paused = jobs.filter((job) => job.phase === "paused");
+    const downloading = jobs.filter((job) => job.phase !== "paused" && (jobHoldsSlot(job, ts) || job.phase === "stalled")).length;
+    const waiting = jobs.filter((job) => job.phase === "waiting").length;
+    const savedPart = unconfirmed ? saved + " saved, " + unconfirmed + " unconfirmed" : saved + " saved";
+    const pausedPart = paused.length
+      ? paused.length + " paused" + (paused.some((job) => isJobResumable(job, ts)) ? " · press Resume in your browser's downloads" : "")
+      : "";
+    return [
+      savedPart,
+      downloading ? downloading + " downloading" : "",
+      pausedPart,
+      waiting ? waiting + " waiting" : "",
+      failed ? failed + " failed" : "",
+    ].filter(Boolean).join(" · ");
+  }
+
   // One sentence per lock reason present in the list, in a fixed order.
   function lockReasons(choices) {
     const reasons = new Set(choices.filter((c) => c.locked).map((c) => c.reason));
@@ -541,7 +670,7 @@
   }
 
   // What a job's row says, from the server's measured state only.
-  function jobView(job) {
+  function jobView(job, now) {
     switch (job.phase) {
       case "waiting":
         if (job.busyWait) return {mode: "waiting", text: "The site is busy on NSFWDL. Trying again shortly…"};
@@ -558,17 +687,31 @@
         return {mode: "working", text: done > 0 ? "Preparing the file… " + formatBytes(done) : "Preparing the file…"};
       }
       case "saving": return {mode: "working", text: "Handing the file to your browser…"};
-      case "receiving": return {mode: "working", text: "Your browser is downloading the file…"};
+      case "receiving": {
+        const sent = Number(job.bytesSent) || 0;
+        const total = Number(job.totalBytes) || 0;
+        if (sent > 0 && total > 0) {
+          const fraction = Math.min(0.99, sent / total);
+          return {mode: "measured", fraction, text: "Downloading " + Math.floor(fraction * 100) + "% · " + formatBytes(sent) + " of " + formatBytes(total)};
+        }
+        return {mode: "working", text: "Your browser is downloading the file…"};
+      }
+      case "paused": {
+        const sent = Number(job.bytesSent) || 0;
+        const total = Number(job.totalBytes) || Number(job.sizeBytes) || 0;
+        const fraction = sent > 0 && total > 0 ? Math.min(0.99, sent / total) : 0;
+        return {mode: "paused", fraction, text: pausedProgressText(job, now)};
+      }
       case "stalled": return {mode: "stalled", text: "Your browser didn't start the download. Save it with the button below."};
+      case "unconfirmed": return {mode: "stalled", text: Number(job.bytesSent) > 0 ? "Download not confirmed. Check your browser's downloads." : "Download not confirmed. Check your browser's downloads or save it below."};
       case "saved": return {mode: "done", text: "Saved to your downloads"};
-      case "handed": return {mode: "done", text: "Handed to your browser. Check your downloads."};
       case "failed": return {mode: "error", text: job.error || "This download failed."};
       default: return {mode: "waiting", text: "…"};
     }
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, isVideoPage, targetUrl, videoLinkTarget, normalizeFormats, pickPreferred, bestFittingFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, slotRetrySeconds, SLOT_WAIT_MS, MAX_PARALLEL, FREE_PARALLEL, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
+    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, isVideoPage, targetUrl, videoLinkTarget, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
     return;
   }
 
@@ -677,6 +820,7 @@
   let supporterChecked = false;
   let supporterCheckedAt = 0;
   let supporterLimitBytes = null;
+  let supporterDailyLimit = null;
   const SUPPORTER_STATUS_TTL_MS = 30000;
   let supporterStatusRequest = null;
   let supporterStatusToken = "";
@@ -703,6 +847,7 @@
   function forgetSupporter() {
     supporter = null;
     supporterLimitBytes = null;
+    supporterDailyLimit = null;
     supporterChecked = false;
     supporterCheckedAt = 0;
     writeValue("supporter", null);
@@ -738,9 +883,11 @@
         else {
           if (Number(status.expires_at)) supporter = {token: supporter.token, expiresAt: Number(status.expires_at)};
           supporterLimitBytes = Number(status.size_limit_bytes) > 0 ? Number(status.size_limit_bytes) : null;
+          supporterDailyLimit = resolveSupporterDailyLimit(status);
           supporterCheckedAt = Date.now();
           writeValue("supporter", supporter);
         }
+        noteMaintenance(status.maintenance);
       } catch (error) {
         if (supporterToken() !== checkedToken || readSupporter()?.token !== checkedToken) {
           supporter = readSupporter();
@@ -937,9 +1084,15 @@
     .bar.working::after { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 8px, rgba(255,255,255,0) 8px 16px); background-size: 22.6px 22.6px; animation: stripes .7s linear infinite; }
     .bar.done { background: linear-gradient(90deg,#22c55e,#4ade80); }
     .bar.error, .bar.stalled { width: 100%; background: #b45309; }
+    .bar.paused { width: 100%; background: #d97706; }
     .bar.error { background: #b91c1c; }
-    .line { margin-top: 6px; font-size: 12px; color: #ddd6fe; font-variant-numeric: tabular-nums; }
+    .line { margin-top: 6px; font-size: 12px; color: #ddd6fe; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .line.error { color: #fecaca; }
+    .job-note { margin-top: 6px; overflow-wrap: anywhere; }
+    .maint { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; padding: 9px 11px; border: 1px solid rgba(251,191,36,.35); border-radius: 12px; background: rgba(245,158,11,.12); color: #fef3c7; font-size: 12px; line-height: 1.4; }
+    .maint p { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .maint button { flex: none; min-width: 44px; min-height: 44px; margin: -6px -6px -6px 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #fde68a; font: inherit; font-size: 15px; cursor: pointer; }
+    .maint button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .row .btn { min-height: 36px; padding: 0 12px; font-size: 12.5px; }
     .error { padding: 10px 12px; border: 1px solid rgba(248,113,113,.35); border-radius: 12px; background: rgba(127,29,29,.25); color: #fecaca; font-size: 12.5px; }
@@ -1030,7 +1183,21 @@
   const shadow = host.attachShadow({mode: "open"});
   const root = el("div", {class: "root " + settings.position});
   shadow.append(el("style", {text: STYLE}), root);
-  const panel = el("section", {class: "panel", hidden: true, role: "dialog", "aria-label": "NSFWDL downloader"});
+  const panel = el("section", {class: "panel", hidden: true, role: "dialog", "aria-label": "NSFWDL downloader", tabindex: "-1"});
+  const panelTitleEl = el("p", {class: "title"});
+  const panelSubEl = el("div", {class: "sub", hidden: true});
+  const panelCloseBtn = el("button", {class: "btn btn-icon", type: "button", "aria-label": "Close", text: "✕", onclick: closePanel});
+  const panelHead = el("div", {class: "head"}, [el("div", {class: "meta"}, [panelTitleEl, panelSubEl]), panelCloseBtn]);
+  const maintTextEl = el("p");
+  const maintDismissEl = el("button", {type: "button", "aria-label": "Dismiss notice", text: "✕"});
+  const maintEl = el("div", {class: "maint"}, [maintTextEl, maintDismissEl]);
+  const maintRegion = el("div", {class: "maint-region", role: "status", "aria-live": "polite"});
+  const panelContent = el("div", {class: "panel-content"});
+  const panelBody = el("div", {class: "body"}, [maintRegion, panelContent]);
+  const footSettingsBtn = el("button", {class: "linkbtn", type: "button", text: "⚙ Settings", onclick: () => { state.view = state.view === "settings" ? (state.bulk.selecting ? "bulk" : "pick") : "settings"; state.supporterMessage = ""; render(); }});
+  const footOpenLink = externalLink(NSFWDL, "Open on NSFWDL ↗");
+  const panelFoot = el("div", {class: "foot"}, [el("span", {text: "No pop-ups. No redirects."}), el("span", {class: "links"}, [footSettingsBtn, footOpenLink])]);
+  panel.append(panelHead, panelBody, panelFoot);
   const dock = el("div", {class: "dock", role: "group", "aria-label": "NSFWDL download button"});
   root.append(panel, dock);
 
@@ -1045,6 +1212,7 @@
     primaryButton: null,
     supporterMessage: "",  // last Supporter key result, shown in Settings
     dailyLeft: null,       // Free downloads left today, once NSFWDL says few are left
+    maintenance: null,     // {at, seconds} next scheduled maintenance window
     listing: false,        // this page lists enough videos for "Select videos"
     bulk: {
       selecting: false,    // thumbnails are being picked
@@ -1066,15 +1234,53 @@
     },
   };
 
-  const FINISHED = ["saved", "handed", "failed"];
+  const FINISHED = ["saved", "unconfirmed", "failed"];
   // Phases that hold a slot (see MAX_PARALLEL); "waiting" ones don't yet.
-  const RUNNING = ["starting", "queued", "preparing", "saving", "receiving"];
+  const RUNNING = ["starting", "queued", "preparing", "saving", "receiving", "stalled"];
   // Phases whose file has not reached the browser yet. The jobs live in this
   // page: leaving it drops them, and NSFWDL keeps a prepared file nobody
   // fetches until it expires. 112 userscript files went that way in the 4
   // days to 2026-10-11, 75 of them followed within 2 minutes by a download
   // of another video (the visitor had moved on to the next page).
-  const UNSAVED = ["waiting", "starting", "queued", "preparing", "saving", "stalled"];
+  const UNSAVED = ["waiting", "starting", "queued", "preparing", "saving", "stalled", "paused"];
+
+  function noteMaintenance(win) {
+    if (win && Number(win.at) > 0) {
+      state.maintenance = {at: Number(win.at), seconds: Number(win.seconds) || 60};
+    }
+  }
+
+  function hasRunningOrPausedJobs() {
+    return state.jobs.some((job) => ["starting", "queued", "preparing", "saving", "receiving", "paused", "stalled"].includes(job.phase));
+  }
+
+  function hasResumableActiveJobs() {
+    const now = Date.now();
+    return state.jobs.some((job) =>
+      ["starting", "queued", "preparing", "saving", "receiving", "paused", "stalled"].includes(job.phase)
+      && isJobResumable(job, now)
+    );
+  }
+
+  function updateMaintenanceBanner() {
+    const text = state.view === "pick"
+      ? maintenanceNotice(state.maintenance, Date.now(), readValue("maintenanceDismissedAt", 0), hasRunningOrPausedJobs(), hasResumableActiveJobs())
+      : null;
+    if (!text) {
+      if (maintEl.parentNode) maintEl.remove();
+      return;
+    }
+    if (maintTextEl.textContent !== text) maintTextEl.textContent = text;
+    if (maintEl.parentNode !== maintRegion) maintRegion.append(maintEl);
+  }
+
+  maintDismissEl.addEventListener("click", () => {
+    if (state.maintenance && Number(state.maintenance.at) > 0) {
+      writeValue("maintenanceDismissedAt", Number(state.maintenance.at));
+    }
+    updateMaintenanceBanner();
+    panelCloseBtn.focus({preventScroll: true});
+  });
 
   function hasUnsavedJobs() {
     return state.jobs.some((job) => UNSAVED.includes(job.phase));
@@ -1160,21 +1366,14 @@
     if (state.primaryButton && state.primaryButton.isConnected) state.primaryButton.textContent = dockLabel();
   }
 
-  function header(titleText, subText) {
-    return el("div", {class: "head"}, [
-      el("div", {class: "meta"}, [el("p", {class: "title", text: titleText}), subText ? el("div", {class: "sub", text: subText}) : null]),
-      el("button", {class: "btn btn-icon", type: "button", "aria-label": "Close", text: "✕", onclick: closePanel}),
-    ]);
+  function updateHeader(titleText, subText) {
+    panelTitleEl.textContent = titleText;
+    panelSubEl.textContent = subText || "";
+    panelSubEl.hidden = !subText;
   }
 
-  function footer(url) {
-    return el("div", {class: "foot"}, [
-      el("span", {text: "No pop-ups. No redirects."}),
-      el("span", {class: "links"}, [
-        el("button", {class: "linkbtn", type: "button", text: "⚙ Settings", onclick: () => { state.view = state.view === "settings" ? (state.bulk.selecting ? "bulk" : "pick") : "settings"; state.supporterMessage = ""; render(); }}),
-        externalLink(targetUrl(site, url || state.pageUrl || location.href), "Open on NSFWDL ↗"),
-      ]),
-    ]);
+  function updateFooter(url) {
+    footOpenLink.href = targetUrl(site, url || state.pageUrl || location.href);
   }
 
   function dockAction() {
@@ -1291,12 +1490,23 @@
     return [section];
   }
 
+  function resaveReadyJob(job) {
+    if (!job || !job.fileUrl) return false;
+    const runToken = (job.runToken || 0) + 1;
+    job.runToken = runToken;
+    updateJob(job, {phase: "saving"});
+    saveFile(job.fileUrl + "?via=tap");
+    followHandoff(job, runToken);
+    return true;
+  }
+
   function jobRow(job) {
-    const view = jobView(job);
+    const now = Date.now();
+    const view = jobView(job, now);
     const bar = el("div", {class: "bar " + view.mode});
-    if (view.mode === "measured") bar.style.width = (view.fraction * 100).toFixed(1) + "%";
+    if (view.mode === "measured" || (view.mode === "paused" && view.fraction > 0)) bar.style.width = (view.fraction * 100).toFixed(1) + "%";
     const track = el("div", {class: "track", role: "progressbar", "aria-label": "Download progress", "aria-valuemin": "0", "aria-valuemax": "100"}, [bar]);
-    if (view.mode === "measured") track.setAttribute("aria-valuenow", String(Math.floor(view.fraction * 100)));
+    if (view.mode === "measured" || (view.mode === "paused" && view.fraction > 0)) track.setAttribute("aria-valuenow", String(Math.floor(view.fraction * 100)));
     if (view.mode === "done") track.setAttribute("aria-valuenow", "100");
     const row = el("div", {class: "job"}, [
       el("div", {class: "jt", text: job.title}),
@@ -1304,18 +1514,44 @@
       track,
       el("p", {class: "line" + (view.mode === "error" ? " error" : ""), "aria-live": "polite", text: view.text}),
     ]);
+    if (job.note) row.append(el("p", {class: "note job-note", text: job.note}));
     // Reserved for a possible sponsor message while a file is prepared. It
     // stays empty and hidden: the script shows no ads and loads nothing from
     // third parties. Adding anything here would require declaring
     // "@antifeature ads" in the header first.
     if (job.phase === "queued" || job.phase === "preparing") row.append(el("div", {class: "sponsor-slot", "data-slot": "reserved", hidden: true}));
+    const resumable = isJobResumable(job, now) && (Number(job.bytesSent) > 0 || job.phase === "paused");
+    const startNewJob = () => {
+      job.runToken = (job.runToken || 0) + 1;
+      if (job.bulk) retryBulk([job]);
+      else { removeJob(job); startJob(job.choice, job.target); }
+    };
+    const startOver = () => {
+      if (job.fileUrl && job.phase !== "failed") {
+        resaveReadyJob(job);
+        return;
+      }
+      startNewJob();
+    };
     const actions = el("div", {class: "row"});
-    if (job.fileUrl && ["saving", "receiving", "stalled", "saved", "handed"].includes(job.phase)) {
-      const again = el("a", {class: "btn " + (job.phase === "stalled" ? "btn-primary" : "btn-ghost"), href: job.fileUrl + "?via=tap", rel: "noopener noreferrer", text: job.phase === "stalled" ? "⬇ Save the file" : "Didn't start? Save again", onclick: noteHandOver});
-      again.referrerPolicy = "no-referrer";
-      actions.append(again);
+    if (resumable && ["paused", "failed", "unconfirmed"].includes(job.phase)) {
+      if (job.phase !== "paused") {
+        row.append(el("p", {class: "note job-note", text: "Resume it from your browser's downloads; or start over."}));
+      }
+      actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Start over", onclick: startOver}));
+    } else if (job.phase === "paused") {
+      actions.append(el("button", {class: "btn btn-primary", type: "button", text: "Start over", onclick: startOver}));
+    } else {
+      if (job.fileUrl && ["saving", "receiving", "stalled", "saved", "unconfirmed"].includes(job.phase)) {
+        const primarySave = job.phase === "stalled" || job.phase === "unconfirmed";
+        const label = primarySave ? "⬇ Save the file" : "Didn't start? Save again";
+        const again = el("a", {class: "btn " + (primarySave ? "btn-primary" : "btn-ghost"), href: job.fileUrl + "?via=tap", rel: "noopener noreferrer", text: label, onclick: noteHandOver});
+        again.referrerPolicy = "no-referrer";
+        actions.append(again);
+      }
+      if (job.phase === "failed" && job.retry) actions.append(el("button", {class: "btn btn-primary", type: "button", text: "Try again", onclick: startNewJob}));
+      if (job.phase === "unconfirmed" && !job.fileUrl && job.retry) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Start over", onclick: startNewJob}));
     }
-    if (job.phase === "failed" && job.retry) actions.append(el("button", {class: "btn btn-primary", type: "button", text: "Try again", onclick: () => (job.bulk ? retryBulk([job]) : (removeJob(job), startJob(job.choice, job.target)))}));
     if (job.phase === "failed" && job.sizeAlternative) actions.append(el("button", {class: "btn btn-primary", type: "button", text: `Download ${job.sizeAlternative.label} instead`, onclick: () => startJob(job.sizeAlternative, job.target)}));
     if (job.phase === "failed" && job.errorKind === "expired_format_ref" && job.target) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Refresh formats", onclick: () => loadFormats(job.target.url, false)}));
     if (job.phase === "failed" && job.supporter) actions.append(externalLink(NSFWDL + "/supporter?from=" + (job.supporterFrom || "userscript"), "Supporter options", "btn btn-ghost"));
@@ -1348,7 +1584,7 @@
     return [section];
   }
 
-  function settingsView() {
+  function settingsBody() {
     const quality = el("select", {"aria-label": "Preferred quality", onchange: (event) => { settings.quality = event.target.value; saveSettings(); }},
       QUALITY_CHOICES.map((value) => el("option", {value, text: QUALITY_LABELS[value], selected: settings.quality === value})));
     const position = el("select", {"aria-label": "Button position", onchange: (event) => { settings.position = event.target.value === "left" ? "left" : "right"; saveSettings(); applyPosition(); }},
@@ -1358,21 +1594,17 @@
     const bulk = el("input", {type: "checkbox", checked: settings.bulk, onchange: (event) => { settings.bulk = event.target.checked; saveSettings(); listingCheckedAt = 0; lastHref = ""; sync(); }});
     const remembered = Object.keys(history).length;
     return [
-      header("Settings", "Stored only in your userscript manager"),
-      el("div", {class: "body"}, [
-        el("label", {class: "setting"}, ["Preferred quality", quality, el("small", {text: "With a preferred quality, one click on Download starts it straight away."})]),
-        el("label", {class: "setting"}, ["Button position", position]),
-        el("label", {class: "setting check"}, [thumbs, "Download buttons on videos and thumbnails (desktop)"]),
-        el("label", {class: "setting check"}, [marks, "Mark videos I already downloaded"]),
-        el("label", {class: "setting check"}, [bulk, "\"Select videos\" button on listing pages (bulk download, desktop)"]),
-        el("p", {class: "note"}, [
-          remembered ? remembered + " video" + (remembered === 1 ? "" : "s") + " remembered, only in your userscript manager. " : "The list stays only in your userscript manager. ",
-          remembered ? el("button", {class: "linkbtn", type: "button", text: "Clear the list", onclick: () => { clearHistory(); renderDock(); render(); }}) : null,
-        ]),
-        supporterSetting(),
-        el("p", {class: "note", text: "Shortcut: Alt+Shift+D opens the downloader on a video page."}),
+      el("label", {class: "setting"}, ["Preferred quality", quality, el("small", {text: "With a preferred quality, one click on Download starts it straight away."})]),
+      el("label", {class: "setting"}, ["Button position", position]),
+      el("label", {class: "setting check"}, [thumbs, "Download buttons on videos and thumbnails (desktop)"]),
+      el("label", {class: "setting check"}, [marks, "Mark videos I already downloaded"]),
+      el("label", {class: "setting check"}, [bulk, "\"Select videos\" button on listing pages (bulk download, desktop)"]),
+      el("p", {class: "note"}, [
+        remembered ? remembered + " video" + (remembered === 1 ? "" : "s") + " remembered, only in your userscript manager. " : "The list stays only in your userscript manager. ",
+        remembered ? el("button", {class: "linkbtn", type: "button", text: "Clear the list", onclick: () => { clearHistory(); renderDock(); render(); }}) : null,
       ]),
-      footer(),
+      supporterSetting(),
+      el("p", {class: "note", text: "Shortcut: Alt+Shift+D opens the downloader on a video page."}),
     ];
   }
 
@@ -1381,9 +1613,10 @@
     const message = el("p", {class: "note", role: "status", "aria-live": "polite", text: state.supporterMessage || ""});
     if (supporterActive()) {
       const until = new Date(supporter.expiresAt * 1000).toLocaleString();
+      const dailyLimitText = supporterDailyLimit ? "Up to " + supporterDailyLimit + " downloads a day" : "Up to 300 downloads a day";
       return el("div", {class: "setting supporter"}, [
         el("span", {text: "Supporter key"}),
-        el("small", {text: "✓ Supporter active until " + until + ". 1080p without a daily limit, qualities above 1440p and files up to " + formatCapText() + " are unlocked."}),
+        el("small", {text: "✓ Supporter active until " + until + ". " + dailyLimitText + " (including 1080p and 4K) and files up to " + formatCapText() + " are unlocked."}),
         el("div", {class: "row"}, [el("button", {class: "btn btn-ghost", type: "button", text: "Remove from this browser", onclick: async () => {
           await removeSupporter();
           state.supporterMessage = "Supporter session removed. A key active on nsfwdl.com isn't picked up again until you enter one here.";
@@ -1419,7 +1652,7 @@
     return el("div", {class: "setting supporter"}, [
       el("span", {text: "Supporter key"}),
       form,
-      el("small", {}, ["Unlocks 1080p without a daily limit, qualities above 1440p and files over 500 MB. ", externalLink(NSFWDL + "/supporter?from=userscript", "Get a key"), ". The key is exchanged on nsfwdl.com for a session; only that session is kept here. A key works in up to 3 browsers or devices at once. Activated it on nsfwdl.com in this browser? Most managers let the script pick it up by itself."]),
+      el("small", {}, ["Unlocks up to 300 downloads a day (including 1080p and 4K) and files over 500 MB. ", externalLink(NSFWDL + "/supporter?from=userscript", "Get a key"), ". The key is exchanged on nsfwdl.com for a session; only that session is kept here. A key works in up to 3 browsers or devices at once. Activated it on nsfwdl.com in this browser? Most managers let the script pick it up by itself."]),
       message,
     ]);
   }
@@ -1458,20 +1691,25 @@
     refreshDockLabel();
     updateTitle();
     if (!state.open) { panel.hidden = true; return; }
-    const keepScroll = panel.querySelector(".body") ? panel.querySelector(".body").scrollTop : 0;
+    const keepScroll = panelBody.scrollTop;
+    updateMaintenanceBanner();
     if (state.view === "settings") {
-      panel.replaceChildren(...settingsView());
+      updateHeader("Settings", "Stored only in your userscript manager");
+      panelContent.replaceChildren(...settingsBody());
+      updateFooter();
     } else if (state.view === "bulk") {
-      panel.replaceChildren(...bulkView());
-      const body = panel.querySelector(".body");
-      if (body) body.scrollTop = keepScroll;
+      updateHeader("Select videos", site.name + " · bulk download");
+      panelContent.replaceChildren(...bulkBody());
+      updateFooter();
+      panelBody.scrollTop = keepScroll;
     } else {
       const info = (state.target && state.target.info) || {};
       const title = info.title || (state.target && state.target.url !== state.pageUrl ? "Video from this page" : !state.target && !state.pageUrl ? "Your downloads" : site.name + " video");
       const sub = [site.name, formatDuration(info.duration)].filter(Boolean).join(" · ");
-      const body = el("div", {class: "body"}, [...pickSection(), ...jobsSection()]);
-      panel.replaceChildren(header(title, sub), body, footer(state.target && state.target.url));
-      body.scrollTop = keepScroll;
+      updateHeader(title, sub);
+      panelContent.replaceChildren(...pickSection(), ...jobsSection());
+      updateFooter(state.target && state.target.url);
+      panelBody.scrollTop = keepScroll;
     }
     panel.hidden = false;
   }
@@ -1489,24 +1727,30 @@
     }
     if (changes.phase && changes.phase !== before) {
       // A batch notifies once when it pauses or ends, not for every video.
-      if (changes.phase === "saved" || changes.phase === "handed") {
+      if (changes.phase === "saved") {
         rememberDownload(job.target && job.target.url);
         renderDock();
-        if (!job.bulk) notify((changes.phase === "saved" ? "Saved: " : "Handed to your browser: ") + job.title);
+        if (!job.bulk) notify("Saved: " + job.title);
       } else if (changes.phase === "stalled") {
         if (job.bulk) {
-          // The browser held the file back (Chrome asks once per site before
-          // several downloads): stop, or NSFWDL would prepare files nobody gets.
+          // The browser held the file back (0 bytes fetched: Chrome asks once
+          // per site before several downloads). Stop so NSFWDL doesn't prepare
+          // files nobody gets.
           pauseBulk("stalled", "Your browser held a file back instead of saving it. Allow multiple downloads for this site (the icon at the right of the address bar), and the batch continues.");
         } else {
           notify("Your file is ready. Come back to the tab to save it: " + job.title);
         }
+      } else if (changes.phase === "paused") {
+        // Mid-way connection drop: never pauses the bulk batch.
+        if (!job.bulk) notify("Download paused. Press Resume in your browser's downloads: " + job.title);
+      } else if (changes.phase === "unconfirmed") {
+        if (!job.bulk) notify("Download not confirmed. Check your downloads: " + job.title);
       } else if (changes.phase === "failed") {
         if (!job.bulk) notify("Download failed: " + job.title);
       }
-      if (job.bulk) bulkProgress(job, changes.phase);
-      // A slot may have freed up.
-      if (!RUNNING.includes(changes.phase)) pump();
+      if (job.bulk) bulkProgress(job, changes.phase, before);
+      // A slot may have freed up, or a paused job needs a wake timer for its release.
+      if (!jobHoldsSlot(job) || changes.phase === "paused") pump();
     }
     render();
   }
@@ -1515,11 +1759,19 @@
   let pumpTimer = 0;
   function pump() {
     clearTimeout(pumpTimer);
+    const nowStart = Date.now();
     const limit = supporterActive() ? MAX_PARALLEL : FREE_PARALLEL;
-    let running = state.jobs.filter((job) => RUNNING.includes(job.phase)).length;
-    let runningBulk = state.jobs.filter((job) => job.bulk && RUNNING.includes(job.phase)).length;
+    let running = state.jobs.filter((job) => jobHoldsSlot(job, nowStart)).length;
+    let runningBulk = state.jobs.filter((job) => job.bulk && jobHoldsSlot(job, nowStart)).length;
     let nextWake = 0;
     const wakeAt = (at) => { nextWake = nextWake ? Math.min(nextWake, at) : at; };
+    const hasWaiting = state.jobs.some((job) => job.phase === "waiting");
+    if (hasWaiting) {
+      for (const job of state.jobs) {
+        const releaseAt = jobSlotReleaseAt(job, nowStart);
+        if (releaseAt > nowStart) wakeAt(releaseAt);
+      }
+    }
     // Normal clicks first, then the bulk batch in what room is left.
     for (const job of state.jobs) {
       if (job.bulk || job.phase !== "waiting") continue;
@@ -1570,7 +1822,7 @@
     const title = (target && target.info && target.info.title) || site.name + " video";
     const job = {
       choice, target, title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact,
-      phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, fileUrl: null, error: "", retry: false, supporter: false,
+      phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
     };
     state.jobs.push(job);
     const single = state.jobs.filter((item) => !item.bulk);
@@ -1591,7 +1843,7 @@
     if (!job.slotWaitSince) job.slotWaitSince = now;
     if (now - job.slotWaitSince > SLOT_WAIT_MS) return false;
     job.attempts += 1;
-    updateJob(job, {phase: "waiting", notBefore: now + slotRetrySeconds(job.attempts, seconds) * 1000, id: null, fileUrl: null, bytesPrepared: 0});
+    updateJob(job, {phase: "waiting", notBefore: now + slotRetrySeconds(job.attempts, seconds) * 1000, id: null, fileUrl: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
     return true;
   }
 
@@ -1611,10 +1863,13 @@
     const choice = pickPreferred(choices, state.bulk.preset);
     if (!choice) throw Object.assign(new Error("No downloadable format was found for this video."), {transient: false});
     const title = typeof data.title === "string" && data.title.trim() ? data.title.trim().slice(0, 200) : job.title;
-    Object.assign(job, {choice, choiceAt: Date.now(), title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact});
+    const note = skippedUnknownFormat(choices, choice, state.bulk.preset) || "";
+    Object.assign(job, {choice, choiceAt: Date.now(), title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact, note});
   }
 
   async function runJob(job) {
+    const runToken = (job.runToken || 0) + 1;
+    job.runToken = runToken;
     job.phase = "starting";   // holds its slot from this moment
     job.notBefore = 0;
     job.busyWait = false;
@@ -1622,7 +1877,9 @@
     try {
       if (job.bulk && job.choice && Date.now() - (job.choiceAt || 0) > BULK_REF_MAX_AGE_MS) job.choice = null;
       if (!job.choice) await resolveBulkChoice(job);
+      if (job.runToken !== runToken) return;
       const started = await api("POST", "/api/download", {format_ref: job.choice.ref, page_path: job.bulk ? BULK_PAGE_PATH : PAGE_PATH}, 30000);
+      if (job.runToken !== runToken) return;
       const fileUrl = safeDownloadUrl(started.download_url);
       const id = /^[A-Za-z0-9_-]{20,128}$/.test(String(started.download_id || "")) ? started.download_id : null;
       if (!fileUrl || !id) throw Object.assign(new Error("NSFWDL returned an unexpected answer. Try again."), {transient: true});
@@ -1633,12 +1890,14 @@
         render();
         return;
       }
-      updateJob(job, {id, fileUrl, phase: started.state === "ready" ? "saving" : started.state === "queued" ? "queued" : "preparing"});
-      if (started.state !== "ready") await waitUntilReady(job);
+      updateJob(job, {id, fileUrl, phase: started.state === "ready" ? "saving" : started.state === "queued" ? "queued" : "preparing", bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
+      if (started.state !== "ready") await waitUntilReady(job, runToken);
+      if (job.runToken !== runToken) return;
       updateJob(job, {phase: "saving"});
       saveFile(fileUrl);
-      await followHandoff(job);
+      await followHandoff(job, runToken);
     } catch (error) {
+      if (job.runToken !== runToken) return;
       if (error && error.kind === "rate_limited_active_downloads" && requeue(job, error.retryAfter)) return;
       if (job.bulk && error) {
         // The site or NSFWDL is busy: wait and try again, it is not a failure.
@@ -1681,24 +1940,27 @@
     }
   }
 
-  async function poll(job) {
-    let misses = 0;
-    for (;;) {
-      try {
-        return await api("GET", "/api/download/" + encodeURIComponent(job.id) + "/status", null, 20000);
-      } catch (error) {
-        // A dropped poll is not a failed job; the server keeps working.
-        if (!error.transient || ++misses >= 5) throw error;
-        await sleep(1000 * misses);
-      }
-    }
-  }
-
-  async function waitUntilReady(job) {
+  async function waitUntilReady(job, runToken) {
     const deadline = Date.now() + PREPARE_DEADLINE_MS;
+    let misses = 0;
     while (Date.now() < deadline) {
-      await sleep(pollDelay());
-      const status = await poll(job);
+      if (misses > 0) await sleep(pollBackoffMs(misses, pollDelay()));
+      else await sleep(pollDelay());
+      if (job.runToken !== runToken) return;
+      let status;
+      try {
+        status = await api("GET", "/api/download/" + encodeURIComponent(job.id) + "/status", null, 20000);
+        misses = 0;
+      } catch (error) {
+        if (job.runToken !== runToken) return;
+        if (isTransientPollError(error)) {
+          misses += 1;
+          continue;
+        }
+        throw error;
+      }
+      if (job.runToken !== runToken) return;
+      noteMaintenance(status.maintenance);
       if (status.state === "ready") return;
       if (status.state === "failed") {
         throw Object.assign(new Error(failureMessage(status.error_kind)), {kind: status.error_kind, transient: !["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(status.error_kind), supporter: /^file_(too_large|exceeded)_free/.test(String(status.error_kind || ""))});
@@ -1725,26 +1987,77 @@
   }
 
   // After the hand-over the server reports whether the browser is reading
-  // the file. If nothing arrives, offer a plain link: a fresh click on it
-  // works where the automatic hand-over was blocked.
-  async function followHandoff(job) {
+  // the file. Never turn a stalled/waiting/paused job into "saved": only
+  // handoff === "delivered" counts as saved, and the job keeps its slot
+  // while receiving, making progress, or paused inside its resume window.
+  // Transient poll errors (network, 5xx, 503 drain/maintenance) never end a
+  // job or free its slot: back off (cap 30 s) until resumableUntil or
+  // HANDOFF_DEADLINE_MS. Only 404 / invalid_download_ref end it immediately.
+  async function followHandoff(job, runToken) {
     const startedAt = Date.now();
-    while (Date.now() - startedAt < HANDOFF_DEADLINE_MS) {
-      await sleep(pollDelay());
+    let misses = 0;
+    for (;;) {
+      if (misses > 0) await sleep(pollBackoffMs(misses, pollDelay()));
+      else await sleep(pollDelay());
+      if (job.runToken !== runToken) return;
       let status;
-      try { status = await poll(job); } catch (_) { updateJob(job, {phase: "handed"}); return; }  // the one-time link expired
-      if (status.handoff === "delivered") { updateJob(job, {phase: "saved"}); return; }
-      if (status.handoff === "receiving") updateJob(job, {phase: "receiving"});
-      else if (status.handoff === "stalled" || (status.handoff === "waiting" && Date.now() - startedAt > 10000)) {
-        if (job.phase !== "stalled") updateJob(job, {phase: "stalled"});
+      try {
+        status = await api("GET", "/api/download/" + encodeURIComponent(job.id) + "/status", null, 20000);
+        misses = 0;
+      } catch (error) {
+        if (job.runToken !== runToken) return;
+        if (isExpiredPollError(error)) {
+          updateJob(job, {phase: "unconfirmed", fileUrl: null, resumableUntil: null, retry: true});
+          return;
+        }
+        const now = Date.now();
+        if (isTransientPollError(error)) {
+          misses += 1;
+          if (handoffShouldContinue(job, null, startedAt, now)) continue;
+          updateJob(job, {phase: "unconfirmed", retry: Boolean(job.retry) || !job.fileUrl});
+          return;
+        }
+        updateJob(job, {phase: "unconfirmed", retry: Boolean(job.retry) || !job.fileUrl});
+        return;
+      }
+      if (job.runToken !== runToken) return;
+      noteMaintenance(status.maintenance);
+      const now = Date.now();
+      const rawSent = status.bytes_sent !== null && status.bytes_sent !== undefined ? Number(status.bytes_sent)
+        : (status.interrupted_bytes !== null && status.interrupted_bytes !== undefined ? Number(status.interrupted_bytes) : NaN);
+      const sent = Number.isFinite(rawSent) && rawSent >= 0 ? rawSent : (Number(job.bytesSent) || 0);
+      const total = Number(status.total_bytes) > 0 ? Number(status.total_bytes) : (job.totalBytes || null);
+      const resumableUntil = Number(status.resumable_until) > 0 ? Number(status.resumable_until) : (status.resumable_until === null ? null : job.resumableUntil || null);
+      const lastProgressAt = sent > (Number(job.bytesSent) || 0) ? now : (job.lastProgressAt || 0);
+      if (status.handoff === "delivered") {
+        updateJob(job, {phase: "saved", bytesSent: total || sent, totalBytes: total, resumableUntil: null, lastProgressAt});
+        return;
       }
       if (status.state === "failed") {
         if (status.error_kind === "rate_limited_active_downloads" && requeue(job, 15)) return;
-        updateJob(job, {phase: "failed", error: failureMessage(status.error_kind), retry: true});
+        updateJob(job, {phase: "failed", error: failureMessage(status.error_kind), errorKind: status.error_kind, retry: true, bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt});
+        return;
+      }
+      if (status.handoff === "receiving") {
+        updateJob(job, {phase: "receiving", bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt});
+      } else if (status.handoff === "stalled") {
+        if (sent > 0) {
+          updateJob(job, {phase: "paused", bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt});
+        } else {
+          updateJob(job, {phase: "stalled", bytesSent: 0, totalBytes: total, resumableUntil, lastProgressAt});
+        }
+        if (!jobHoldsSlot(job, now)) pump();
+      } else if (status.handoff === "waiting" && now - startedAt > 10000) {
+        updateJob(job, {phase: "stalled", bytesSent: 0, totalBytes: total, resumableUntil, lastProgressAt});
+      } else {
+        // Still waiting (< 10 s): still re-render in case maintenance banner window just opened.
+        render();
+      }
+      if (!handoffShouldContinue(job, status, startedAt, now)) {
+        updateJob(job, {phase: "unconfirmed"});
         return;
       }
     }
-    updateJob(job, {phase: "handed"});
   }
 
   // ── Bulk select and queue (2.7.0) ──────────────────────────────────────
@@ -1838,7 +2151,9 @@
     try {
       await checkSupporter();
       await siteLinkSettled();
-      b.config = bulkLimits(await api("GET", "/api/supporter/status", null, 15000));
+      const status = await api("GET", "/api/supporter/status", null, 15000);
+      noteMaintenance(status.maintenance);
+      b.config = bulkLimits(status);
       b.configAt = Date.now();
     } catch (error) {
       b.error = (error && error.message) || "Can't reach NSFWDL. Check your connection.";
@@ -1894,7 +2209,7 @@
     for (const url of urls) {
       state.jobs.push({
         bulk: true, choice: null, choiceAt: 0, target: {url}, title: titles.get(url) || "Video from this page", label: "", sizeBytes: null, sizeExact: false,
-        phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, fileUrl: null, error: "", retry: false, supporter: false,
+        phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
       });
     }
     if (b.config && b.config.left !== null) b.config.left = Math.max(0, b.config.left - urls.length);
@@ -1918,6 +2233,12 @@
 
   function resumeBulk() {
     Object.assign(state.bulk, {paused: false, pauseReason: "", notice: "", failStreak: 0});
+    for (const job of state.jobs) {
+      if (job.bulk && job.phase === "stalled" && job.fileUrl) {
+        job.phase = "saving";
+        saveFile(job.fileUrl);
+      }
+    }
     pump();
     renderDock();
     render();
@@ -1932,7 +2253,7 @@
 
   function retryBulk(jobs) {
     for (const job of jobs) {
-      Object.assign(job, {phase: "waiting", choice: null, choiceAt: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, fileUrl: null, id: null, error: "", retry: false, supporter: false, busyWait: false, refRetried: false});
+      Object.assign(job, {phase: "waiting", choice: null, choiceAt: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: (job.runToken || 0) + 1, note: "", fileUrl: null, id: null, error: "", retry: false, supporter: false, busyWait: false, refRetried: false});
     }
     Object.assign(state.bulk, {announced: false});
     resumeBulk();
@@ -1944,12 +2265,15 @@
     render();
   }
 
-  function bulkProgress(job, phase) {
+  function bulkProgress(job, phase, before) {
     const b = state.bulk;
-    if (phase === "saved" || phase === "handed" || phase === "receiving") {
+    if (phase === "saved" || phase === "receiving") {
       b.failStreak = 0;
-      // The visitor allowed the downloads: carry on by itself.
-      if (b.pauseReason === "stalled" && phase !== "handed") resumeBulk();
+      // Only auto-resume a "stalled" pause when the stalled job itself starts
+      // receiving or finishes, and no other bulk job is still held back.
+      if (b.pauseReason === "stalled" && before === "stalled" && !state.jobs.some((item) => item.bulk && item.phase === "stalled")) {
+        resumeBulk();
+      }
     } else if (phase === "failed") {
       b.failStreak += 1;
       if (b.failStreak >= BULK_FAIL_STREAK && !b.paused) {
@@ -1959,8 +2283,11 @@
     const counts = bulkCounts();
     if (counts && !counts.active && !b.announced) {
       b.announced = true;
-      const saved = state.jobs.filter((item) => item.bulk && (item.phase === "saved" || item.phase === "handed")).length;
-      notify("Bulk download finished: " + saved + " of " + counts.total + " saved.");
+      const saved = state.jobs.filter((item) => item.bulk && item.phase === "saved").length;
+      const unconfirmed = state.jobs.filter((item) => item.bulk && item.phase === "unconfirmed").length;
+      notify(unconfirmed
+        ? "Bulk download finished: " + saved + " saved, " + unconfirmed + " unconfirmed (of " + counts.total + ")."
+        : "Bulk download finished: " + saved + " of " + counts.total + " saved.");
     }
   }
 
@@ -1968,17 +2295,20 @@
     const jobs = state.jobs.filter((job) => job.bulk);
     if (!jobs.length) return null;
     const b = state.bulk;
-    const saved = jobs.filter((job) => job.phase === "saved" || job.phase === "handed").length;
+    const now = Date.now();
+    const savedJobs = jobs.filter((job) => job.phase === "saved");
+    const saved = savedJobs.length;
+    const unconfirmed = jobs.filter((job) => job.phase === "unconfirmed");
     const failed = jobs.filter((job) => job.phase === "failed");
-    const running = jobs.filter((job) => RUNNING.includes(job.phase) || job.phase === "stalled");
+    const active = jobs.filter((job) => jobHoldsSlot(job, now) || job.phase === "stalled" || job.phase === "paused");
     const waiting = jobs.filter((job) => job.phase === "waiting").length;
-    const finished = saved + failed.length;
+    const finished = saved + unconfirmed.length + failed.length;
     const bar = el("div", {class: "bar " + (finished === jobs.length ? "done" : "measured")});
     bar.style.width = ((finished / jobs.length) * 100).toFixed(1) + "%";
     const track = el("div", {class: "track", role: "progressbar", "aria-label": "Bulk download progress", "aria-valuemin": "0", "aria-valuemax": String(jobs.length), "aria-valuenow": String(finished)}, [bar]);
-    const parts = [saved + " saved", running.length ? running.length + " downloading" : "", waiting ? waiting + " waiting" : "", failed.length ? failed.length + " failed" : ""].filter(Boolean).join(" · ");
+    const parts = bulkSummaryLine(jobs, now);
     const box = el("div", {class: "bulk"}, [
-      el("h4", {text: (b.paused && (waiting || running.length) ? "Bulk download · paused · " : "Bulk download · ") + finished + " of " + jobs.length}),
+      el("h4", {text: (b.paused && (waiting || active.length) ? "Bulk download · paused · " : "Bulk download · ") + finished + " of " + jobs.length}),
       track,
       el("p", {class: "line", "aria-live": "polite", text: parts}),
     ]);
@@ -1987,31 +2317,35 @@
       box.append(el("p", {class: "note", role: "status", text: "The site is busy on NSFWDL, so the batch slows down and goes on by itself. Single downloads go first."}));
     }
     const actions = el("div", {class: "row"});
-    if (waiting || running.length) {
+    if (waiting || active.length) {
       actions.append(b.paused
         ? el("button", {class: "btn btn-primary", type: "button", text: "Resume", onclick: resumeBulk})
         : el("button", {class: "btn btn-ghost", type: "button", text: "Pause", onclick: () => pauseBulk("user", "Paused. Videos already downloading finish; the rest wait.")}));
     }
     if (waiting) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Cancel the rest", onclick: cancelBulk}));
-    const retryable = failed.filter((job) => job.retry);
+    const retryable = failed.filter((job) => job.retry && !isJobResumable(job, now));
     if (retryable.length) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Retry failed (" + retryable.length + ")", onclick: () => retryBulk(retryable)}));
-    if (!waiting && !running.length) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Clear", onclick: clearFinishedBulk}));
+    if (!waiting && !active.length) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Clear", onclick: clearFinishedBulk}));
     box.append(actions);
-    box.append(...running.map(jobRow));
+    box.append(...active.map(jobRow));
+    for (const item of savedJobs) {
+      if (item.note) box.append(el("p", {class: "note job-note", text: item.title + " — " + item.note}));
+    }
+    if (unconfirmed.length) box.append(el("details", {open: true}, [el("summary", {text: "Unconfirmed videos (" + unconfirmed.length + ")"}), ...unconfirmed.map(jobRow)]));
     if (failed.length) box.append(el("details", {}, [el("summary", {text: "Failed videos (" + failed.length + ")"}), ...failed.map(jobRow)]));
     return box;
   }
 
-  function bulkView() {
+  function bulkBody() {
     const b = state.bulk;
     const cfg = b.config;
-    const body = el("div", {class: "body"});
+    const items = [];
     if (b.loading) {
-      body.append(el("div", {class: "section"}, [el("div", {class: "spinner", "aria-hidden": "true"}), el("p", {class: "center", text: "Checking your limits on NSFWDL…"})]));
+      items.push(el("div", {class: "section"}, [el("div", {class: "spinner", "aria-hidden": "true"}), el("p", {class: "center", text: "Checking your limits on NSFWDL…"})]));
     } else if (b.error) {
-      body.append(el("div", {class: "section"}, [el("div", {class: "error", role: "alert", text: b.error}), el("div", {class: "row"}, [el("button", {class: "btn btn-primary", type: "button", text: "Try again", onclick: () => { b.configAt = 0; b.config = null; startSelecting(); }})])]));
+      items.push(el("div", {class: "section"}, [el("div", {class: "error", role: "alert", text: b.error}), el("div", {class: "row"}, [el("button", {class: "btn btn-primary", type: "button", text: "Try again", onclick: () => { b.configAt = 0; b.config = null; startSelecting(); }})])]));
     } else if (!cfg || !cfg.parallel || !cfg.maxItems) {
-      body.append(el("p", {class: "note", text: "Bulk download is switched off on NSFWDL right now. Single downloads work as usual."}));
+      items.push(el("p", {class: "note", text: "Bulk download is switched off on NSFWDL right now. Single downloads work as usual."}));
     } else {
       const selectable = b.links.filter((entry) => !entry.skip);
       const skipped = b.links.length - selectable.length;
@@ -2049,9 +2383,9 @@
         onclick: () => { if (plan.take.length) startBulk(plan.take); },
       })]));
       section.append(el("p", {class: "note", text: "Your browser may ask once to allow several downloads from this site: choose Allow. Keep this tab open while the batch runs."}));
-      body.append(section);
+      items.push(section);
     }
-    return [header("Select videos", site.name + " · bulk download"), body, footer()];
+    return items;
   }
 
   // ── Buttons on thumbnails and the player (desktop, hover only) ─────────
