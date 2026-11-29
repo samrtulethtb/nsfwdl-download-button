@@ -98,6 +98,8 @@ On a supported video page a small **⬇ Download** button appears in the
 corner. Open the panel, pick a quality that really exists (with its size),
 and the MP4 saves itself.
 
+**Prefer an app?** NSFWDL for Android: [nsfwdl.com/apps](https://nsfwdl.com/apps)
+
 ## ✨ What you get
 
 - **Real qualities, real sizes.** Every option (e.g. 720p · ~110 MB,
