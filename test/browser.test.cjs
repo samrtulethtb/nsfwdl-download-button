@@ -114,8 +114,8 @@ function defaultApi(overrides) {
   };
 }
 
-async function setup(browser, {viewport, pageHtml, api, hasTouch}) {
-  const context = await browser.newContext({viewport: viewport || {width: 1280, height: 800}, acceptDownloads: true, hasTouch: Boolean(hasTouch), isMobile: Boolean(hasTouch)});
+async function setup(browser, {viewport, pageHtml, api, hasTouch, userAgent}) {
+  const context = await browser.newContext({viewport: viewport || {width: 1280, height: 800}, acceptDownloads: true, hasTouch: Boolean(hasTouch), isMobile: Boolean(hasTouch), ...(userAgent ? {userAgent} : {})});
   const calls = [];
   const bodies = [];
   await context.route("**/*", async (route) => {
@@ -1241,6 +1241,44 @@ async function main() {
         return line && /1 saved/.test(line.textContent);
       }, null, {timeout: 10000}).then(() => check("M3: after 30s grace expires, pump() starts the next waiting bulk job", starts === 2, {starts}), () => check("M3: after 30s grace expires, pump() starts the next waiting bulk job", false, {starts}));
       check("M3: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 2.13.0: the app for this device is mentioned once, quietly.
+    const AGENTS = {
+      android: "Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0",
+      windows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      linux: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    };
+    for (const [kind, userAgent] of Object.entries(AGENTS)) {
+      const mobile = kind === "android" || kind === "iphone";
+      const {context, page, errors} = await setup(browser, {userAgent, api: defaultApi(), hasTouch: mobile, viewport: mobile ? {width: 360, height: 740} : undefined});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=apphint");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await page.waitForTimeout(500);
+      const hint = widget(page, ".app-hint");
+      if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + "/hint-" + kind + ".png"});
+      if (kind === "linux" || kind === "iphone") {
+        check("2.13: no app line on " + kind, await hint.count() === 0);
+      } else {
+        const expected = kind === "android" ? ["NSFWDL for Android is also available.", "#android"] : ["NSFWDL for Windows (beta) is also available.", "#windows"];
+        check("2.13: one app line on " + kind, await hint.count() === 1 && (await hint.textContent()).startsWith(expected[0]));
+        const href = await hint.locator("a").getAttribute("href");
+        check("2.13: app link on " + kind, href === "https://nsfwdl.com/apps?ref=userscript" + expected[1], href);
+        await hint.locator("button", {hasText: "Hide"}).click();
+        check("2.13: Hide removes the line on " + kind, await hint.count() === 0);
+        await widget(page, ".panel .btn-icon").click();
+        await widget(page, ".dock .btn-primary").click();
+        await page.waitForTimeout(300);
+        check("2.13: the line stays hidden on " + kind, await hint.count() === 0);
+      }
+      await widget(page, ".foot button", ).first().click();
+      const links = await widget(page, '.panel a[href^="https://nsfwdl.com/apps?ref=userscript"]').count();
+      check("2.13: Settings links both apps on " + kind, links === 2, links);
+      if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + "/settings-" + kind + ".png"});
+      check("2.13: no page errors on " + kind, errors.length === 0, errors);
       await context.close();
     }
   } finally {

@@ -5,7 +5,8 @@ pick a real quality with its file size, watch the live progress, and the
 file goes straight to your browser's downloads. Powered by
 [NSFWDL](https://nsfwdl.com/), the free downloader with no pop-ups.
 
-Prefer an app? NSFWDL for Android: <https://nsfwdl.com/apps#android>
+Prefer an app? [NSFWDL for Android](https://nsfwdl.com/apps#android) and
+[NSFWDL for Windows (beta)](https://nsfwdl.com/apps#windows).
 
 ## Install
 

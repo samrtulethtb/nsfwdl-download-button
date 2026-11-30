@@ -4,8 +4,16 @@ Press **Download** on a video, pick a real quality with its file size, and
 the MP4 goes straight to your browser's downloads. One click, no new tab, no
 copying links, no pop-ups — on desktop and on phones.
 
+**📱 Also available as an app:**
+[NSFWDL for Android](https://nsfwdl.com/apps#android) ·
+[NSFWDL for Windows (beta)](https://nsfwdl.com/apps#windows). Free, no
+account. The userscript keeps working as before.
+
 **🆕 What's new**
 
+- **2.13.0** — NSFWDL is now also available as an **Android app** and a
+  **Windows app (beta)**. On those devices the panel mentions the app in one
+  line you can hide, and ⚙ Settings links to both.
 - **2.12.0** — Clearer recovery for slow and interrupted downloads: paused
   transfers show progress and how long the file stays ready for browser Resume,
   bulk batches no longer miscount unconfirmed transfers as saved or exceed the
@@ -89,7 +97,8 @@ On a supported video page a small **⬇ Download** button appears in the
 corner. Open the panel, pick a quality that really exists (with its size),
 and the MP4 saves itself.
 
-**Prefer an app?** NSFWDL for Android: [nsfwdl.com/apps](https://nsfwdl.com/apps)
+**Prefer an app?** NSFWDL for Android and for Windows (beta):
+[nsfwdl.com/apps](https://nsfwdl.com/apps)
 
 ## ✨ What you get
 

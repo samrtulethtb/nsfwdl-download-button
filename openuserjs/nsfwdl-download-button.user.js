@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.12.0
+// @version      2.13.0
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 8 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 8 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 8 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -1109,6 +1109,8 @@
     .error-text { color: #fecaca; }
     .rate { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(167,139,250,.12); font-size: 12px; color: #ddd6fe; }
     .rate a { color: #f9a8d4; font-weight: 800; }
+    .app-hint { margin-top: 10px; font-size: 11.5px; color: #a99bc8; }
+    .app-hint a { color: #f9a8d4; }
     .sponsor-slot[hidden] { display: none; }
     .bulk { padding: 10px 12px; border: 1px solid rgba(196,181,253,.22); border-radius: 12px; background: rgba(46,26,77,.35); }
     .bulk + .bulk, .bulk + h4 { margin-top: 14px; }
@@ -1149,6 +1151,31 @@
     const a = el("a", {class: className, href, target: "_blank", rel: "noopener noreferrer", text});
     a.referrerPolicy = "no-referrer";
     return a;
+  }
+
+  // NSFWDL's own apps: only the one that runs on this device is mentioned in
+  // the panel (nothing on iPhone, macOS or Linux); Settings lists both.
+  const APPS_PAGE = NSFWDL + "/apps?ref=userscript";
+
+  function deviceApp() {
+    const agent = navigator.userAgent || "";
+    if (/Android/i.test(agent)) return {name: "NSFWDL for Android", anchor: "#android"};
+    if (/Windows NT/i.test(agent)) return {name: "NSFWDL for Windows (beta)", anchor: "#windows"};
+    return null;
+  }
+
+  // One quiet line under the panel until it is followed or hidden, never next
+  // to the rating request.
+  function appHintSection(otherPrompt) {
+    const app = deviceApp();
+    if (!app || otherPrompt || readValue("appHintDismissed", false) === true) return [];
+    const dismiss = () => { writeValue("appHintDismissed", true); render(); };
+    const link = externalLink(APPS_PAGE + app.anchor, "See the app ↗");
+    link.addEventListener("click", dismiss);
+    return [el("div", {class: "app-hint"}, [
+      app.name + " is also available. ", link, " · ",
+      el("button", {class: "linkbtn", type: "button", text: "Hide", onclick: dismiss}),
+    ])];
   }
 
   function deviceClass() {
@@ -1604,6 +1631,10 @@
         remembered ? el("button", {class: "linkbtn", type: "button", text: "Clear the list", onclick: () => { clearHistory(); renderDock(); render(); }}) : null,
       ]),
       supporterSetting(),
+      el("p", {class: "note"}, [
+        "Also available as an app: ", externalLink(APPS_PAGE + "#android", "Android"), " · ",
+        externalLink(APPS_PAGE + "#windows", "Windows (beta)"), ".",
+      ]),
       el("p", {class: "note", text: "Shortcut: Alt+Shift+D opens the downloader on a video page."}),
     ];
   }
@@ -1707,7 +1738,10 @@
       const title = info.title || (state.target && state.target.url !== state.pageUrl ? "Video from this page" : !state.target && !state.pageUrl ? "Your downloads" : site.name + " video");
       const sub = [site.name, formatDuration(info.duration)].filter(Boolean).join(" · ");
       updateHeader(title, sub);
-      panelContent.replaceChildren(...pickSection(), ...jobsSection());
+      const pick = pickSection();
+      const jobs = jobsSection();
+      const rating = jobs.some((node) => node.querySelector(".rate"));
+      panelContent.replaceChildren(...pick, ...jobs, ...appHintSection(rating));
       updateFooter(state.target && state.target.url);
       panelBody.scrollTop = keepScroll;
     }
