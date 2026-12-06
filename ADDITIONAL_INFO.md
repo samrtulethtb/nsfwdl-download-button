@@ -11,6 +11,8 @@ account. The userscript keeps working as before.
 
 **🆕 What's new**
 
+- **2.13.1** — Clearer parallel-download limit messages and retry pacing when
+  hitting rate limits.
 - **2.13.0** — NSFWDL is now also available as an **Android app** and a
   **Windows app (beta)**. On those devices the panel mentions the app in one
   line you can hide, and ⚙ Settings links to both.

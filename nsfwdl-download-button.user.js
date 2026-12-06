@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.13.0
+// @version      2.13.1
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 8 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 8 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 8 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -674,7 +674,11 @@
     switch (job.phase) {
       case "waiting":
         if (job.busyWait) return {mode: "waiting", text: "The site is busy on NSFWDL. Trying again shortly…"};
-        if (job.slotWaitSince) return {mode: "waiting", text: "Waiting for one of your downloads to finish…"};
+        if (job.slotWaitSince) {
+          if (job.slotLimit === FREE_PARALLEL) return {mode: "waiting", text: "Free runs 3 downloads at once — waiting for one to finish…"};
+          if (job.slotLimit > FREE_PARALLEL) return {mode: "waiting", text: "Up to " + job.slotLimit + " downloads run at once — waiting for one to finish…"};
+          return {mode: "waiting", text: "Waiting for one of your downloads to finish…"};
+        }
         return {mode: "waiting", text: job.ahead > 0 ? "Waiting its turn · " + job.ahead + " ahead" : "Waiting its turn…"};
       case "starting": return {mode: "waiting", text: "Starting…"};
       case "queued": return {mode: "waiting", text: "Waiting for a free slot on NSFWDL…"};
@@ -757,11 +761,14 @@
           const message = typeof data.message === "string" && data.message.trim()
             ? data.message.trim().slice(0, 300)
             : status === 429 ? "Too many requests right now. Wait a moment and try again." : "NSFWDL couldn't process this video.";
+          const retryHeaderMatch = String(response.responseHeaders || "").match(/^retry-after:\s*(\d+)/im);
+          const headerRetryAfter = retryHeaderMatch ? Number(retryHeaderMatch[1]) || 0 : 0;
+          const retryAfter = Number(data.retry_after_seconds) || headerRetryAfter;
           reject(Object.assign(new Error(message), {
             status,
             kind: typeof data.error_kind === "string" ? data.error_kind : "",
             transient: data.transient === true || status === 429 || status >= 500,
-            retryAfter: Number(data.retry_after_seconds) || 0,
+            retryAfter,
             supporter: (data.category === "size" && !supporterActive()) || (data.error_kind === "rate_limited_daily_downloads" && !supporterActive()),
           }));
         },
@@ -1673,9 +1680,26 @@
       } catch (error) {
         state.supporterMessage = "";
         input.value = "";
-        button.disabled = false;
         message.className = "note error-text";
         message.textContent = error.message || "That key could not be activated.";
+        if (error && (error.status === 429 || error.retryAfter > 0)) {
+          let waitLeft = Math.min(Math.max(Math.ceil(error.retryAfter || 10), 5), 60);
+          button.disabled = true;
+          button.textContent = "Wait " + waitLeft + "s";
+          const cooldown = setInterval(() => {
+            if (!button.isConnected) { clearInterval(cooldown); return; }
+            waitLeft -= 1;
+            if (waitLeft <= 0) {
+              clearInterval(cooldown);
+              button.disabled = false;
+              button.textContent = "Activate";
+              return;
+            }
+            button.textContent = "Wait " + waitLeft + "s";
+          }, 1000);
+        } else {
+          button.disabled = false;
+        }
         return;
       }
       render();
@@ -1877,7 +1901,8 @@
     if (!job.slotWaitSince) job.slotWaitSince = now;
     if (now - job.slotWaitSince > SLOT_WAIT_MS) return false;
     job.attempts += 1;
-    updateJob(job, {phase: "waiting", notBefore: now + slotRetrySeconds(job.attempts, seconds) * 1000, id: null, fileUrl: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
+    const slotLimit = job.busyWait ? job.slotLimit : (supporterActive() ? MAX_PARALLEL : FREE_PARALLEL);
+    updateJob(job, {phase: "waiting", slotLimit, notBefore: now + slotRetrySeconds(job.attempts, seconds) * 1000, id: null, fileUrl: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
     return true;
   }
 
