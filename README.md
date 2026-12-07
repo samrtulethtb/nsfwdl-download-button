@@ -122,9 +122,11 @@ script picks it up by itself (since 2.7.1).
 - **Nothing is sent until you click.** Hovering the player or thumbnails, or browsing
   sends nothing. When you open the panel, the video's public page link goes
   to nsfwdl.com to list its formats; choosing one starts the job and
-  follows its status. The requests carry a fixed `/userscript` marker so
-  NSFWDL can count downloads made from the script. Like any visit, they
-  reach NSFWDL from your IP address.
+  follows its status. The `/userscript` marker (`/userscript/bulk` for queued
+  videos) lets NSFWDL count downloads from the script and estimate how many
+  people use it each day, even if they only ask for formats. NSFWDL counts
+  people once per day using a daily code based on their IP address, device
+  type and browser family.
 - Supporter key (optional): many userscript managers don't send nsfwdl.com
   cookies, so a key entered in Settings is exchanged once on nsfwdl.com for
   a session token. The script stores that token (never the key) in your

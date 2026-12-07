@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.13.1
+// @version      2.13.2
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 8 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 8 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 8 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -174,10 +174,11 @@
 //   real formats. Choosing one starts the job on NSFWDL; the panel follows
 //   its status and hands the finished MP4 to your browser's downloads.
 // - Requests go to nsfwdl.com and its download host dl.nsfwdl.com, nowhere
-//   else. They carry a fixed "/userscript" marker so NSFWDL can count
-//   downloads made from this script ("/userscript/bulk" for videos queued
-//   with Select videos). Like any visit, they reach NSFWDL from
-//   your IP address.
+//   else. The "/userscript" marker ("/userscript/bulk" for queued videos)
+//   lets NSFWDL count downloads from the script and estimate how many people
+//   use it each day, even if they only ask for formats. NSFWDL counts people
+//   once per day using a daily code based on their IP address, device type
+//   and browser family.
 // - Supporter key (optional, Settings): many userscript managers don't send
 //   your nsfwdl.com cookies, so the key you enter is exchanged once on
 //   nsfwdl.com for a session token. The script keeps the token in your
@@ -774,6 +775,7 @@
         },
         onerror: () => fail("Can't reach NSFWDL. Check your connection."),
         ontimeout: () => fail("NSFWDL took too long to answer. Try again."),
+        onabort: () => fail("The request to NSFWDL was interrupted. Try again."),
       });
     });
   }
@@ -1018,10 +1020,12 @@
   const TITLE_MARK = /^(?:⬇ [^·]{1,20}(?:·\s*|$))+/;
   let titleOwned = false;
   function updateTitle() {
-    const running = state.jobs.filter((job) => !FINISHED.includes(job.phase));
+    const running = activeJobs();
     const counts = bulkCounts();
     let label = "";
-    if (counts && counts.active) {
+    if (hasStalledSingle()) {
+      label = "⬇ Save";
+    } else if (counts && counts.active) {
       label = "⬇ " + counts.done + "/" + counts.total;
     } else if (running.length === 1) {
       const view = jobView(running[0]);
@@ -1056,6 +1060,7 @@
     .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn:focus-visible, .card:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
     .pill { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: 20px; box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+    .pill.save-needed { width: auto; padding: 0 14px; border-radius: 24px; font-size: inherit; }
     .panel { position: absolute; bottom: calc(100% + 10px); width: min(370px, calc(100vw - 32px)); max-height: min(74vh, 640px); display: flex; flex-direction: column; border: 1px solid rgba(196,181,253,.25); border-radius: 18px; background: rgba(14,9,24,.98); box-shadow: 0 22px 48px rgba(0,0,0,.55); overflow: hidden; }
     .root.right .panel { right: 0; } .root.left .panel { left: 0; }
     .panel[hidden] { display: none; }
@@ -1330,6 +1335,10 @@
     return state.jobs.filter((job) => !FINISHED.includes(job.phase));
   }
 
+  function hasStalledSingle() {
+    return state.jobs.some((job) => !job.bulk && job.phase === "stalled");
+  }
+
   // {done, total, active} for the bulk batch, or null without one.
   function bulkCounts() {
     const jobs = state.jobs.filter((job) => job.bulk);
@@ -1339,6 +1348,7 @@
   }
 
   function dockLabel() {
+    if (hasStalledSingle()) return "⬇ Save";
     const counts = bulkCounts();
     if (counts && counts.active) return (state.bulk.paused ? "⏸ " : "⬇ ") + counts.done + "/" + counts.total;
     const active = activeJobs();
@@ -1355,10 +1365,17 @@
     dock.replaceChildren();
     if (state.collapsed) {
       dock.style.cssText = "padding:0;border:0;background:transparent;box-shadow:none";
-      dock.append(el("button", {
+      state.primaryButton = el("button", {
         class: "btn btn-primary pill", type: "button", "aria-label": "Show the NSFWDL download button", text: "⬇",
-        onclick: () => { state.collapsed = false; writeValue("collapsed", false); renderDock(); },
-      }));
+        onclick: () => {
+          state.collapsed = false;
+          writeValue("collapsed", false);
+          if (!state.open && hasStalledSingle()) dockAction();
+          else renderDock();
+        },
+      });
+      dock.append(state.primaryButton);
+      refreshDockLabel();
       return;
     }
     dock.removeAttribute("style");
@@ -1397,7 +1414,16 @@
   }
 
   function refreshDockLabel() {
-    if (state.primaryButton && state.primaryButton.isConnected) state.primaryButton.textContent = dockLabel();
+    const button = state.primaryButton;
+    if (!button || !button.isConnected) return;
+    if (state.collapsed) {
+      const save = hasStalledSingle();
+      button.textContent = save ? "⬇ Save" : "⬇";
+      button.classList.toggle("save-needed", save);
+      button.setAttribute("aria-label", save ? "Show the file to save" : "Show the NSFWDL download button");
+    } else {
+      button.textContent = dockLabel();
+    }
   }
 
   function updateHeader(titleText, subText) {
@@ -1411,6 +1437,11 @@
   }
 
   function dockAction() {
+    if (hasStalledSingle()) {
+      state.view = "pick";
+      openPanel();
+      return;
+    }
     if (FEEDS[site.id]) sync();   // the clip on screen now, not at the last tick
     if (state.pageUrl) openPanelFor(state.pageUrl, {oneClick: true});
     else openPanel();   // not a video page: show the downloads started from thumbnails
@@ -1796,6 +1827,11 @@
           // files nobody gets.
           pauseBulk("stalled", "Your browser held a file back instead of saving it. Allow multiple downloads for this site (the icon at the right of the address bar), and the batch continues.");
         } else {
+          if (!state.open) {
+            state.view = "pick";
+            state.open = true;
+            renderDock();
+          }
           notify("Your file is ready. Come back to the tab to save it: " + job.title);
         }
       } else if (changes.phase === "paused") {

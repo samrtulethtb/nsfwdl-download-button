@@ -427,6 +427,104 @@ async function main() {
       await context.close();
     }
 
+    // A held-back file needs a manual save, even when other jobs are running.
+    for (const width of [360, 390, 430]) {
+      const {handler} = multiApi();
+      const multiple = width === 430;
+      const minimized = width === 390;
+      const firstStatus = "/api/download/" + "job1".padEnd(24, "x") + "/status";
+      let handoff = "waiting";
+      const {context, page, calls} = await setup(browser, {
+        viewport: {width, height: 740}, hasTouch: true,
+        api: (route, url, requests) => {
+          if (/^\/api\/download\/[^/]+\/status$/.test(url.pathname)) {
+            return json(route, {state: "ready", handoff: url.pathname === firstStatus ? handoff : "receiving", bytes_sent: 0});
+          }
+          return handler(route, url, requests);
+        },
+      });
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=abc123");
+      await page.evaluate(() => {
+        document.title = "Mock video";
+        const main = document.querySelector("main");
+        main.tabIndex = 0;
+        window.__fileClicks = [];
+        document.addEventListener("click", (event) => {
+          const link = event.composedPath()[0];
+          if (link instanceof HTMLAnchorElement && link.hostname === "dl.nsfwdl.com") {
+            window.__fileClicks.push(link.search);
+            event.preventDefault();
+          }
+        });
+      });
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      if (multiple) await widget(page, ".card").filter({hasText: "240p"}).click();
+      const count = multiple ? 2 : 1;
+      await page.waitForFunction((count) => window.__fileClicks.length === count, count);
+      await widget(page, minimized ? "[aria-label='Minimize the NSFWDL button']" : "[aria-label=Close]").click();
+      await page.locator("main").focus();
+      handoff = "stalled";
+      const save = widget(page, ".job a").filter({hasText: "Save the file"});
+      await save.waitFor({timeout: 8000});
+      check(width + " px: a stalled single job reopens the panel without moving focus",
+        await page.evaluate(() => document.activeElement === document.querySelector("main")));
+      check(width + " px: tab and dock ask to save",
+        (await page.title()) === "⬇ Save · Mock video" && (await widget(page, ".dock .btn-primary").textContent()) === "⬇ Save");
+      const panelBox = await widget(page, ".panel").boundingBox();
+      const dockBox = await widget(page, ".dock").boundingBox();
+      check(width + " px: panel and dock fit the screen",
+        [panelBox, dockBox].every((box) => box && box.x >= 0 && box.x + box.width <= width));
+      await widget(page, "[aria-label=Close]").click();
+      const polls = calls.filter((path) => path === firstStatus).length;
+      await page.waitForResponse((response) =>
+        new URL(response.url()).pathname === firstStatus && calls.filter((path) => path === firstStatus).length >= polls + 2);
+      check(width + " px: repeat polls leave the panel closed", await widget(page, ".panel").isHidden());
+      check(width + " px: no second automatic save", await page.evaluate((count) => window.__fileClicks.length === count, count));
+      await widget(page, ".dock .btn-primary").click();
+      await save.click();
+      check(width + " px: manual save uses the existing file", await page.evaluate((count) =>
+        window.__fileClicks.length === count + 1 && window.__fileClicks.at(-1) === "?via=tap", count));
+      handoff = "delivered";
+      await page.waitForFunction(() => !document.title.startsWith("⬇ Save"));
+      check(width + " px: save labels clear once the file is delivered",
+        (await page.title()) === (multiple ? "⬇ … · Mock video" : "Mock video") &&
+        (await widget(page, ".dock .btn-primary").textContent()) === (multiple ? "…" : "✓ Saved"));
+      await context.close();
+    }
+
+    // A manager aborts one status request without calling onerror or ontimeout.
+    {
+      const serve = defaultApi();
+      const {context, page, calls} = await setup(browser, {api: serve});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=abc123");
+      await page.addScriptTag({content: GM_POLYFILL()});
+      await page.evaluate(() => {
+        const send = window.GM_xmlhttpRequest;
+        window.__abortedPolls = 0;
+        window.GM_xmlhttpRequest = (opts) => {
+          if (opts.url.endsWith("/status") && opts.url.includes("/api/download/") && !window.__abortedPolls) {
+            window.__abortedPolls += 1;
+            queueMicrotask(() => opts.onabort?.({}));
+          } else {
+            send(opts);
+          }
+        };
+      });
+      await inject(page, {gm: false});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await widget(page, ".job .line").filter({hasText: /^Saved/}).waitFor({timeout: 16000})
+        .then(() => check("an aborted status poll is retried and the file is saved", true),
+          () => check("an aborted status poll is retried and the file is saved", false));
+      check("the aborted status poll does not restart the download",
+        await page.evaluate(() => window.__abortedPolls === 1) &&
+        calls.filter((path) => path === "/api/download").length === 1 &&
+        calls.filter((path) => path === "/d/" + DOWNLOAD_ID).length === 1);
+      await context.close();
+    }
+
     // 8. The active-download limit refuses a hand-over: retried, not failed.
     {
       const {handler, gate} = multiApi({refuseFirst: true});
@@ -837,6 +935,34 @@ async function main() {
         return node && /3 of 3/.test(node.textContent);
       }, null, {timeout: 40000}).then(() => check("bulk Free: all three end saved", true), () => check("bulk Free: all three end saved", false));
       check("bulk Free: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // A held-back bulk file still pauses its batch and leaves the panel closed.
+    {
+      const {handler} = bulkApi({status: {tier: "free", bulk: {parallel: 1, max_items: 5, start_gap_ms: 300}, downloads_left_today: 3}});
+      let stalled = false;
+      const {context, page, calls} = await setup(browser, {
+        pageHtml: BULK_LISTING,
+        api: (route, url, requests) => {
+          if (/^\/api\/download\/[^/]+\/status$/.test(url.pathname)) {
+            return json(route, {state: "ready", handoff: stalled ? "stalled" : "waiting", bytes_sent: 0});
+          }
+          return handler(route, url, requests);
+        },
+      });
+      await page.goto("https://www.pornhub.com/video?o=mr");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page (6)").click();
+      await widget(page, "text=Download 3 videos").click();
+      await widget(page, "[aria-label=Close]").click();
+      stalled = true;
+      const dock = widget(page, ".dock .btn-primary");
+      await dock.filter({hasText: "⏸ 0/3"}).waitFor({timeout: 10000});
+      check("a stalled bulk job pauses its batch and leaves the panel closed",
+        await widget(page, ".panel").isHidden() && (await page.title()).startsWith("⬇ 0/3") &&
+        calls.filter((path) => path === "/api/download").length === 1);
       await context.close();
     }
 

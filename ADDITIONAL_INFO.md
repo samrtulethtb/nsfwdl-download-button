@@ -11,6 +11,9 @@ account. The userscript keeps working as before.
 
 **🆕 What's new**
 
+- **2.13.2** — If your browser holds back a single download, the panel
+  reopens so you can save the file. The download button and tab say
+  “⬇ Save”, and interrupted status requests are retried.
 - **2.13.1** — Clearer parallel-download limit messages and retry pacing when
   hitting rate limits.
 - **2.13.0** — NSFWDL is now also available as an **Android app** and a
@@ -191,9 +194,11 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
 - **Nothing is requested until you open the panel.** Browsing, or hovering
   the player and thumbnails, sends nothing. When you open the panel, the
   video's public page link goes to nsfwdl.com to list its real formats;
-  choosing one starts the job and the panel follows its status. Requests
-  carry a fixed `/userscript` marker so downloads made from this script can
-  be counted — and, like any visit, they reach NSFWDL from your IP address.
+  choosing one starts the job and the panel follows its status. The
+  `/userscript` marker (`/userscript/bulk` for queued videos) lets NSFWDL count
+  downloads from the script and estimate how many people use it each day,
+  even if they only ask for formats. NSFWDL counts people once per day using
+  a daily code based on their IP address, device type and browser family.
 - **Optional Supporter key.** Userscript managers don't send nsfwdl.com
   cookies, so a key you enter is exchanged once on nsfwdl.com for a session
   token. Only the token is stored (never the key), and it is sent only to
