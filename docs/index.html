@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NSFWDL Video Downloader userscript – download adult videos in the page</title>
-<meta name="description" content="Free, open-source userscript that adds a Download button to PornHub, xHamster, XVideos, XNXX, RedGifs and 15 more sites. Real qualities with real sizes, live progress, no pop-ups. Powered by NSFWDL.">
+<meta name="description" content="Free, open-source userscript that adds a Download button to PornHub, xHamster, XVideos, XNXX, RedGifs and 17 more sites. Real qualities with real sizes, live progress, no pop-ups. Powered by NSFWDL.">
 <meta name="rating" content="adult">
 <link rel="canonical" href="https://samrtulethtb.github.io/nsfwdl-download-button/">
 <style>
@@ -25,6 +25,10 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; padding: 0; list-style: none; }
   .grid li a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); text-decoration: none; }
   .grid li a:hover { border-color: var(--accent); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+  .shot { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption { padding: 8px 12px; font-size: .85rem; color: var(--muted); }
   ul.features li { margin: 6px 0; }
   footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
 </style>
@@ -33,7 +37,7 @@
 <main>
   <span class="age">18+ · adults only</span>
   <h1>NSFWDL Video Downloader userscript</h1>
-  <p class="lead">A free, open-source userscript that puts a <strong>Download</strong> button on adult video pages. Pick a real quality with its real file size and the MP4 goes straight to your browser's downloads: no new tab, no copied links, no pop-ups. Version 2.13.2, MIT licensed.</p>
+  <p class="lead">A free, open-source userscript that puts a <strong>Download</strong> button on adult video pages. Pick a real quality with its real file size and the MP4 goes straight to your browser's downloads: no new tab, no copied links, no pop-ups. Version 2.14.0, MIT licensed.</p>
   <div class="cta">
     <a class="btn" href="https://sleazyfork.org/en/scripts/597630">Install from Sleazy Fork</a>
     <a class="btn ghost" href="https://github.com/samrtulethtb/nsfwdl-download-button">Source on GitHub</a>
@@ -43,13 +47,20 @@
   <h2>What it does</h2>
   <ul class="features">
     <li><strong>Real qualities, real sizes.</strong> Every choice comes from the actual video (for example 720p · ~110 MB), measured by <a href="https://nsfwdl.com/">NSFWDL</a>.</li>
-    <li><strong>Live progress.</strong> Waiting, preparing with a real percentage, saved. The tab title shows the progress and a notification tells you when a file is ready.</li>
+    <li><strong>Live progress &amp; cross-page resume.</strong> Waiting, preparing with a real percentage, saved. Navigating to another page on the same site keeps following active downloads.</li>
     <li><strong>Queue as many as you like.</strong> Three run at a time (four with Supporter); the rest wait their turn and start on their own.</li>
     <li><strong>A button right on the player</strong>, and on thumbnails in listings, search results and profiles, without opening the video (desktop).</li>
     <li><strong>Select videos.</strong> Pick thumbnails on a listing page, or select all, and download them in one go (desktop; Free 5 per batch, Supporter up to 100).</li>
     <li><strong>See what you already have.</strong> Videos you saved get a green outline on their thumbnails.</li>
     <li><strong>Phones too:</strong> Firefox or Edge on Android, Safari with the free Userscripts app on iPhone.</li>
   </ul>
+
+  <h2>Screenshots</h2>
+  <div class="shots">
+    <figure class="shot"><img src="screenshots/panel-qualities.png" alt="Quality picker panel"><figcaption>Real formats with sizes and Supporter locks</figcaption></figure>
+    <figure class="shot"><img src="screenshots/panel-progress.png" alt="Live progress panel"><figcaption>Measured progress and instant browser save</figcaption></figure>
+    <figure class="shot"><img src="screenshots/bulk-select.png" alt="Bulk select mode"><figcaption>Select multiple videos on listing pages</figcaption></figure>
+  </div>
 
   <h2>Supported sites</h2>
   <p>Each link opens that site's downloader on nsfwdl.com, which also works without the script.</p>
@@ -86,10 +97,10 @@
   </ol>
 
   <h2>Privacy</h2>
-  <p>The script talks only to nsfwdl.com, and only after you click. It contains no analytics, ads or tracking code, and keeps its settings and the list of videos you saved in your userscript manager. The code is readable and unminified.</p>
+  <p>The script talks only to nsfwdl.com, and only after you open the panel or resume an active in-progress download across pages of the same site (polling <code>/api/download/&lt;id&gt;/status</code> without another click). It contains no analytics, ads or tracking code, and keeps its settings, brief active-download state (<code>activeJobs</code>: download ID, video URL, title, file link, quality and progress; removed when finished or expired on the next supported-site visit) and the list of videos you saved in your userscript manager. The code is readable and unminified.</p>
 
   <footer>
-    Free downloads, up to 30 a day, the first 10 in 1080p; more, qualities above 1440p and files over 500 MB need an optional <a href="https://nsfwdl.com/supporter">NSFWDL Supporter key</a>. Download only videos you are allowed to save. ·
+    Free downloads with <a href="https://nsfwdl.com/terms#supporter-passes">daily and regional limits</a>. For higher limits, get an optional <a href="https://nsfwdl.com/supporter">NSFWDL Supporter key</a>. Download only videos you are allowed to save. ·
     <a href="https://nsfwdl.com/">nsfwdl.com</a> · <a href="https://gitlab.com/smartulet-group/nsfwdl-download-button">GitLab mirror</a>
   </footer>
 </main>

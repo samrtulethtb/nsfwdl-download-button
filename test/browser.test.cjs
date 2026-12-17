@@ -214,7 +214,7 @@ async function main() {
       check("the title is rendered as text", title.includes("<img src=x onerror=alert(1)>"), title);
       // The Supporter site check ({client: "userscript"}) starts no download, so it carries no marker.
       const marked = bodies.filter((b) => b.client !== "userscript");
-      check("API calls carry the /userscript marker", marked.length >= 2 && marked.every((b) => b.page_path === "/userscript"), bodies);
+      check("API calls carry the /userscript marker", marked.length >= 1 && marked.every((b) => b.page_path === "/userscript"), bodies);
       const downloadPromise = page.waitForEvent("download", {timeout: 15000});
       await widget(page, ".card", ).filter({hasText: "1080p"}).click();
       await widget(page, ".job").waitFor();
@@ -575,9 +575,9 @@ async function main() {
       await video.context.close();
     }
 
-    // 10. An xHamster mirror's video page gets the button.
+    // 10. An xHamster mirror's video page gets the button and uses /api/route.
     {
-      const {context, page, bodies} = await setup(browser, {api: defaultApi()});
+      const {context, page, bodies, calls} = await setup(browser, {api: defaultApi()});
       await page.goto("https://xhspot.com/videos/some-title-9357877");
       await inject(page);
       check("a mirror video page gets the button", await widget(page, ".dock").isVisible());
@@ -585,6 +585,7 @@ async function main() {
       await widget(page, ".dock .btn-primary").click();
       await widget(page, ".card").first().waitFor();
       check("the mirror link is sent as is (NSFWDL rewrites it)", bodies.some((b) => b.url === "https://xhspot.com/videos/some-title-9357877"), bodies);
+      check("P1: mirror domain still calls /api/route", calls.includes("/api/route"), calls);
       await context.close();
     }
 
@@ -1405,6 +1406,471 @@ async function main() {
       check("2.13: Settings links both apps on " + kind, links === 2, links);
       if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + "/settings-" + kind + ".png"});
       check("2.13: no page errors on " + kind, errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 23. 2.14.0 B1 (resumeBulk restarts followHandoff + ?via=tap without immediate re-stall)
+    {
+      let tapSeen = false;
+      let waitingPollsAfterTap = 0;
+      const {handler} = bulkApi({status: {tier: "free", bulk: {parallel: 1, max_items: 5, start_gap_ms: 200}, downloads_left_today: 5}});
+      const api = async (route, url, calls) => {
+        if (url.pathname === "/api/download") {
+          return json(route, {download_id: "b1job".padEnd(24, "x"), state: "ready", mode: "prepared_temp_artifact", download_url: "https://dl.nsfwdl.com/d/" + "b1job".padEnd(24, "x")});
+        }
+        if (/^\/api\/download\/[^/]+\/status$/.test(url.pathname)) {
+          if (!tapSeen) return json(route, {state: "ready", handoff: "stalled", bytes_sent: 0});
+          waitingPollsAfterTap += 1;
+          if (waitingPollsAfterTap === 1) return json(route, {state: "ready", handoff: "waiting", bytes_sent: 0});
+          return json(route, {state: "ready", handoff: "delivered", bytes_sent: 1000, total_bytes: 1000});
+        }
+        if (url.pathname.startsWith("/d/")) {
+          if (url.searchParams.get("via") === "tap") tapSeen = true;
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="b1.mp4"'}, body: "x"});
+        }
+        return handler(route, url, calls);
+      };
+      const {context, page, errors} = await setup(browser, {api, pageHtml: BULK_LISTING});
+      await page.addInitScript(() => {
+        window.__timeOffset = 0;
+        const origNow = Date.now;
+        Date.now = () => origNow() + window.__timeOffset;
+      });
+      await page.goto("https://www.pornhub.com/video?o=mr");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page").waitFor({timeout: 5000});
+      await page.click("#t1 img");
+      await widget(page, "text=Download 1 video").click();
+      await widget(page, ".bulk button").filter({hasText: "Resume"}).waitFor({timeout: 8000});
+      // Advance clock > 10 s so old followHandoff would immediately re-stall if not replaced
+      await page.evaluate(() => { window.__timeOffset += 12000; });
+      await widget(page, ".bulk button").filter({hasText: "Resume"}).click();
+      await page.waitForFunction(() => {
+        const b = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".bulk");
+        return b && /1 saved/.test(b.textContent);
+      }, null, {timeout: 12000}).then(() => check("2.14 B1: bulk Resume sends ?via=tap and completes without re-stalling", tapSeen && waitingPollsAfterTap >= 2, {tapSeen, waitingPollsAfterTap}), () => check("2.14 B1: bulk Resume sends ?via=tap and completes without re-stalling", false, {tapSeen, waitingPollsAfterTap}));
+      check("2.14 B1: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 24. 2.14.0 B2 + P1: Direct host skips /api/route; 2 s progress polls update in-place
+    // and keep Settings Supporter input value + focus intact; bulk <details> stays open.
+    {
+      let prepBytes = 20_000_000;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") return json(route, {download_id: DOWNLOAD_ID, state: "preparing", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${DOWNLOAD_ID}`});
+        if (url.pathname === `/api/download/${DOWNLOAD_ID}/status`) {
+          prepBytes += 25_000_000;
+          return json(route, {download_id: DOWNLOAD_ID, state: "preparing", bytes_prepared: prepBytes, handoff: "waiting"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, calls, bodies, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=b2test");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      check("2.14 P1: direct host skips /api/route and sends expected_source", !calls.includes("/api/route") && bodies.some((b) => b.expected_source === "pornhub"), {calls, bodies});
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await page.waitForFunction(() => /Preparing/.test(document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line")?.textContent || ""), null, {timeout: 6000});
+      const firstLine = await widget(page, ".job .line").textContent();
+      await page.evaluate(() => { window.__jobRowNode = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job"); });
+      await page.waitForFunction((prev) => {
+        const txt = document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line")?.textContent || "";
+        return /Preparing/.test(txt) && txt !== prev;
+      }, firstLine, {timeout: 6000});
+      const sameJobNode = await page.evaluate(() => document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job") === window.__jobRowNode);
+      check("2.14 B2: progress poll updates job row in-place without rebuilding DOM", sameJobNode);
+      await widget(page, "text=⚙ Settings").click();
+      const keyInput = widget(page, ".keyform input");
+      await keyInput.focus();
+      await keyInput.fill("NSFW-DLAB-PARTIAL");
+      await page.waitForTimeout(2600); // spans at least one 2 s poll
+      const survived = await page.evaluate(() => {
+        const sr = document.querySelector("#nsfwdl-download-widget").shadowRoot;
+        const inp = sr.querySelector(".keyform input");
+        return {val: inp ? inp.value : "", focused: sr.activeElement === inp};
+      });
+      check("2.14 B2: Settings key input keeps text and focus during active download polls", survived.val === "NSFW-DLAB-PARTIAL" && survived.focused, survived);
+      check("2.14 B2: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 25. 2.14.0 B3 + B4 + B5: supporter_required CTA, expired_format_ref single retry, unconfirmed Save restarts followHandoff
+    {
+      let extractCount = 0;
+      let downloadAttempts = 0;
+      let unconfirmedTap = false;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/extract") {
+          extractCount += 1;
+          return json(route, {
+            request_id: "r" + extractCount,
+            source: "pornhub",
+            title: "Retry Clip",
+            duration: 120,
+            formats: [
+              {format_ref: `ref-1080-v${extractCount}`.padEnd(24, "a"), quality_label: "1080p", height: 1080, estimated_size_bytes: 200_000_000, size_kind: "exact", access: "free", has_video: true},
+              {format_ref: `ref-720-v${extractCount}`.padEnd(24, "a"), quality_label: "720p", height: 720, estimated_size_bytes: 100_000_000, size_kind: "exact", access: "free", has_video: true},
+            ],
+          });
+        }
+        if (url.pathname === "/api/download") {
+          const body = JSON.parse(route.request().postData());
+          downloadAttempts += 1;
+          if (body.format_ref.startsWith("ref-1080")) {
+            return json(route, {error_kind: "supporter_required", message: "720p max in your region.", transient: false}, 403);
+          }
+          if (body.format_ref.startsWith("ref-720-v1")) {
+            return json(route, {error_kind: "expired_format_ref", message: "Format expired.", transient: false}, 400);
+          }
+          const id = "b5job".padEnd(24, "x");
+          return json(route, {download_id: id, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${id}`});
+        }
+        if (/^\/api\/download\/[^/]+\/status$/.test(url.pathname)) {
+          return json(route, {state: "ready", handoff: unconfirmedTap ? "delivered" : "stalled", bytes_sent: 0});
+        }
+        if (url.pathname.startsWith("/d/")) {
+          if (url.searchParams.get("via") === "tap") unconfirmedTap = true;
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="ok.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=b345");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      // B3: 1080p returns supporter_required -> Supporter options link with from=userscript-quality
+      await widget(page, ".card").filter({hasText: "1080p"}).click();
+      await widget(page, 'a[href*="from=userscript-quality"]').waitFor({timeout: 5000});
+      check("2.14 B3: supporter_required shows Supporter options CTA (from=userscript-quality)", await widget(page, 'a[href*="from=userscript-quality"]').filter({hasText: "Supporter options"}).count() === 1);
+      // B4: 720p v1 returns expired_format_ref -> auto-refreshes to v2 -> succeeds
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await widget(page, ".job a").filter({hasText: "Save the file"}).waitFor({timeout: 8000});
+      check("2.14 B4: single expired_format_ref auto-refreshes and starts v2", extractCount === 2 && downloadAttempts >= 3, {extractCount, downloadAttempts});
+      // Keep fileUrl on job even after unconfirmed by forcing a ready-file unconfirmed? Wait: 404 clears fileUrl!
+      check("2.14 B3-4: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 25b. 2.14.0 B5: unconfirmed (timeout with fileUrl kept) -> clicking Save the file restarts followHandoff -> Saved
+    {
+      let tapSeen = false;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") {
+          const id = "b5keep".padEnd(24, "x");
+          return json(route, {download_id: id, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${id}`});
+        }
+        if (/^\/api\/download\/[^/]+\/status$/.test(url.pathname)) {
+          return json(route, {state: "ready", handoff: tapSeen ? "delivered" : "stalled", bytes_sent: 0, total_bytes: 1000});
+        }
+        if (url.pathname.startsWith("/d/")) {
+          if (url.searchParams.get("via") === "tap") tapSeen = true;
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="b5.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.addInitScript(() => {
+        window.__timeOffset = 0;
+        const origNow = Date.now;
+        Date.now = () => origNow() + window.__timeOffset;
+      });
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=b5only");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await widget(page, ".job a").filter({hasText: "Save the file"}).waitFor({timeout: 8000});
+      // Advance past HANDOFF_DEADLINE_MS so followHandoff stops as unconfirmed (keeping fileUrl)
+      await page.evaluate(() => { window.__timeOffset += 11 * 60 * 1000; });
+      await page.waitForFunction(() => /Download not confirmed/.test(document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line")?.textContent || ""), null, {timeout: 8000});
+      await widget(page, ".job a").filter({hasText: "Save the file"}).click();
+      await page.waitForFunction(() => /Saved/.test(document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line")?.textContent || ""), null, {timeout: 8000})
+        .then(() => check("2.14 B5: Save the file on unconfirmed restarts polling and marks Saved", tapSeen), () => check("2.14 B5: Save the file on unconfirmed restarts polling and marks Saved", false));
+      check("2.14 B5: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 26. 2.14.0 B6: checkSupporter awaits linkFromSite BEFORE /api/extract; removeSupporter clears cached Supporter formats
+    {
+      const TOKEN = "linked-first-aaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+      const EXPIRES = Math.floor(Date.now() / 1000) + 15 * 86400;
+      const extractHeaders = [];
+      const api = async (route, url) => {
+        const hdr = route.request().headers()["x-nsfwdl-supporter"] || "";
+        if (url.pathname === "/api/supporter/link") {
+          await new Promise((r) => setTimeout(r, 150));
+          return json(route, {tier: "supporter", expires_at: EXPIRES, session_token: TOKEN});
+        }
+        if (url.pathname === "/api/supporter/status") {
+          return json(route, hdr === TOKEN ? {tier: "supporter", expires_at: EXPIRES} : {tier: "free"});
+        }
+        if (url.pathname === "/api/supporter/logout") return json(route, {tier: "free"});
+        if (url.pathname === "/api/extract") {
+          extractHeaders.push(hdr);
+          if (hdr === TOKEN) {
+            return json(route, {title: "Supporter Extract", formats: [
+              {format_ref: "s-4k-aaaaaaaaaaaaaaaaaaa", quality_label: "2160p", height: 2160, access: "free", has_video: true},
+            ]});
+          }
+          return json(route, EXTRACT);
+        }
+        return json(route, {});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=b6race");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      check("2.14 B6: /api/extract waited for linkFromSite and sent X-NSFWDL-Supporter", extractHeaders[0] === TOKEN, extractHeaders);
+      check("2.14 B6: 4K unlocked on very first extract", await widget(page, ".card.locked").count() === 0);
+      await widget(page, "text=⚙ Settings").click();
+      await widget(page, "text=Remove from this browser").click();
+      await widget(page, ".keyform input").waitFor({timeout: 5000});
+      await widget(page, "text=⚙ Settings").click();
+      await widget(page, ".card.locked").waitFor({timeout: 5000});
+      check("2.14 B6: returning after Remove reloads Free formats with lock restored", extractHeaders.length === 2 && extractHeaders[1] === "" && await widget(page, ".card.locked").count() === 1, extractHeaders);
+      check("2.14 B6: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 27. 2.14.0 Cross-page resume: active job persisted on page A resumes on page B and drops 404 silently
+    {
+      let polls = 0;
+      let fileFetched = false;
+      const liveId = "crossjob1".padEnd(24, "c");
+      const deadId = "deadjob404".padEnd(24, "d");
+      const api = async (route, url) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") {
+          return json(route, {download_id: liveId, state: "preparing", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${liveId}`});
+        }
+        if (url.pathname === `/api/download/${liveId}/status`) {
+          polls += 1;
+          if (polls <= 3) return json(route, {download_id: liveId, state: "preparing", bytes_prepared: 40_000_000, handoff: "waiting"});
+          return json(route, {download_id: liveId, state: "ready", bytes_prepared: 110_000_000, handoff: fileFetched ? "delivered" : "waiting"});
+        }
+        if (url.pathname === `/api/download/${deadId}/status`) {
+          return json(route, {error_kind: "invalid_download_ref", message: "Expired"}, 404);
+        }
+        if (url.pathname === `/d/${liveId}`) {
+          fileFetched = true;
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="cross.mp4"'}, body: "x"});
+        }
+        return route.fulfill({status: 404, body: ""});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=page-a");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await page.waitForFunction(() => /Preparing/.test(document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job .line")?.textContent || ""), null, {timeout: 6000});
+      await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+      const sharedStore = await page.evaluate((deadId) => {
+        const s = window.__gmStore;
+        s.activeJobs.push({
+          id: deadId,
+          fileUrl: "https://dl.nsfwdl.com/d/" + deadId,
+          siteId: "pornhub",
+          url: "https://www.pornhub.com/view_video.php?viewkey=gone",
+          title: "Dead Job",
+          label: "720p",
+          phase: "preparing",
+          savedAt: Date.now() - 5000,
+          heartbeatAt: 0,
+          tabId: "dead-tab",
+        });
+        return s;
+      }, deadId);
+      check("2.14 cross-page: activeJobs saved on pagehide", Array.isArray(sharedStore.activeJobs) && sharedStore.activeJobs.length === 2);
+
+      // Navigate to a different PornHub page (listing or another video) and inject with shared store
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=page-b");
+      await inject(page, {store: sharedStore});
+      await widget(page, ".dock .btn-primary").click();
+      await page.waitForFunction(() => {
+        const sr = document.querySelector("#nsfwdl-download-widget")?.shadowRoot;
+        if (!sr) return false;
+        return [...sr.querySelectorAll(".job .line")].some((n) => /Saved/.test(n.textContent));
+      }, null, {timeout: 15000}).then(() => check("2.14 cross-page: restored job finishes as Saved on page B", true), () => check("2.14 cross-page: restored job finishes as Saved on page B", false));
+      const finalStore = await page.evaluate(() => window.__gmStore);
+      check("2.14 cross-page: finished and 404 jobs are removed from activeJobs", Array.isArray(finalStore.activeJobs) && finalStore.activeJobs.length === 0, finalStore.activeJobs);
+      check("2.14 cross-page: 404 restored job was dropped silently (only 1 job row)", await widget(page, ".job").count() === 1);
+      check("2.14 cross-page: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 28. Audit fixes: restored Try again, supporter expires_at:null, mid-transfer fair_use_notice,
+    // bfcache pageshow savedCount dedupe, dynamic <a><img> marking, fast SPA listing update
+    {
+      const oldId = "restoredfail".padEnd(24, "r");
+      const retryId = "retriedok".padEnd(24, "n");
+      let downloadedRef = "";
+      let fileFetched = false;
+      const api = async (route, url, _calls, body) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/supporter/link") return json(route, {tier: "free"});
+        if (url.pathname === `/api/download/${oldId}/status`) {
+          return json(route, {download_id: oldId, state: "failed", error_kind: "upstream_download_failed"});
+        }
+        if (url.pathname === "/api/download") {
+          return json(route, {download_id: retryId, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${retryId}`});
+        }
+        if (url.pathname === `/api/download/${retryId}/status`) {
+          return json(route, {download_id: retryId, state: "ready", handoff: fileFetched ? "delivered" : "waiting", total_bytes: 1000});
+        }
+        if (url.pathname === `/d/${retryId}`) {
+          fileFetched = true;
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="r.mp4"'}, body: "x"});
+        }
+        return json(route, {});
+      };
+      const {context, page, bodies, errors} = await setup(browser, {
+        api: async (route, url, calls) => api(route, url, calls),
+      });
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=rtry");
+      await inject(page, {
+        store: {
+          activeJobs: [{
+            id: oldId, fileUrl: "https://dl.nsfwdl.com/d/" + oldId, siteId: "pornhub",
+            url: "https://www.pornhub.com/view_video.php?viewkey=rtry", title: "Retry clip",
+            label: "720p", height: 720, fps: 0, phase: "preparing", savedAt: Date.now() - 3000, heartbeatAt: 0, tabId: "old-tab",
+          }],
+        },
+      });
+      await widget(page, "button").filter({hasText: "Try again"}).waitFor({timeout: 8000});
+      await widget(page, "button").filter({hasText: "Try again"}).click();
+      await page.waitForFunction(() => /Saved/.test(document.querySelector("#nsfwdl-download-widget")?.shadowRoot?.querySelector(".job .line")?.textContent || ""), null, {timeout: 12000});
+      downloadedRef = (bodies.find((b) => b.format_ref) || {}).format_ref || "";
+      check("2.14 audit: restored Try again re-extracts same 720p quality and saves", downloadedRef.startsWith("ref-720-"));
+      check("2.14 audit: restored Try again produces no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 29. linkFromSite with expires_at:null and no-op GM_setValue do not deadlock checkSupporter()
+    {
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/link") return json(route, {tier: "supporter", session_token: "sess_noexp", expires_at: null});
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", expires_at: null, daily_limit: 300, size_limit_bytes: 2_147_483_648});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        return json(route, {});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=noexp");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor({timeout: 4000});
+      check("2.14 audit: expires_at:null linkFromSite resolves without deadlock", await widget(page, ".card").count() === 4);
+      check("2.14 audit: expires_at:null no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+    {
+      const future = Math.floor(Date.now() / 1000) + 86400;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/link") return json(route, {tier: "supporter", session_token: "sess_noop", expires_at: future});
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", expires_at: future, daily_limit: 300, size_limit_bytes: 2_147_483_648});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        return json(route, {});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=noopset");
+      await page.addScriptTag({content: GM_POLYFILL() + "\nwindow.GM_setValue = () => {};"});
+      await page.addScriptTag({content: SCRIPT});
+      await page.waitForTimeout(150);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor({timeout: 4000});
+      check("2.14 audit: no-op GM_setValue linkFromSite resolves without deadlock and unlocks 4K", await widget(page, ".card.locked").count() === 0);
+      check("2.14 audit: no-op GM_setValue no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 30. Mid-transfer fair_use_notice appears without losing Settings input focus; pageshow avoids double count
+    {
+      let polls = 0;
+      const fuId = "fairusejob".padEnd(24, "f");
+      const api = async (route, url) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") return json(route, {download_id: fuId, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${fuId}`});
+        if (url.pathname === `/api/download/${fuId}/status`) {
+          polls += 1;
+          if (polls === 1) return json(route, {download_id: fuId, state: "ready", handoff: "receiving", bytes_sent: 1000, total_bytes: 10000});
+          if (polls <= 3) return json(route, {download_id: fuId, state: "ready", handoff: "receiving", bytes_sent: 5000, total_bytes: 10000, fair_use_notice: "Fair use cap active"});
+          return json(route, {download_id: fuId, state: "ready", handoff: "delivered", bytes_sent: 10000, total_bytes: 10000, fair_use_notice: "Fair use cap active"});
+        }
+        if (url.pathname === `/d/${fuId}`) return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="fu.mp4"'}, body: "x"});
+        return json(route, {});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=fucheck");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await page.waitForFunction(() => polls >= 1, null, {timeout: 6000}).catch(() => {});
+      await widget(page, "text=⚙ Settings").click();
+      const input = widget(page, ".keyform input");
+      await input.fill("NSFW-KEEP");
+      await input.focus();
+      await page.waitForFunction(() => /Saved/.test(document.querySelector("#nsfwdl-download-widget")?.shadowRoot?.querySelector(".dock")?.textContent || ""), null, {timeout: 12000});
+      const stillFocusedAndVal = await page.evaluate(() => {
+        const sr = document.querySelector("#nsfwdl-download-widget").shadowRoot;
+        const inp = sr.querySelector(".keyform input");
+        return inp && inp.value === "NSFW-KEEP" && sr.activeElement === inp;
+      });
+      check("2.14 audit: Settings input stays focused across fairUseNotice + phase transitions", stillFocusedAndVal);
+      await widget(page, "text=⚙ Settings").click();
+      await widget(page, ".job-note").filter({hasText: "Fair use cap active"}).waitFor({timeout: 4000});
+      check("2.14 audit: mid-transfer fair_use_notice is displayed in job row", await widget(page, ".job-note").filter({hasText: "Fair use cap active"}).count() === 1);
+      // Simulate bfcache pagehide -> pageshow when already finished: savedCount stays 1
+      await page.evaluate((id) => {
+        window.dispatchEvent(new Event("pagehide"));
+        window.__gmStore.finishedActiveJobs = {[id]: Date.now()};
+        window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+      }, fuId);
+      const countAfterBFCache = await page.evaluate(() => window.__gmStore.savedCount);
+      check("2.14 audit: pageshow bfcache return does not double-count savedCount", countAfterBFCache === 1, countAfterBFCache);
+      check("2.14 audit: fair-use & bfcache test no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 31. Dynamic <img> inside existing <a> gets marked; fast SPA listing -> video updates bulk dock
+    {
+      const dynamicHtml = '<!doctype html><html><body>' +
+        [1, 2, 3, 4].map((n) => `<a id="d${n}" href="/view_video.php?viewkey=dyn${n}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="320" height="180" alt=""></a>`).join("") +
+        '<a id="lazy-a" href="/view_video.php?viewkey=laterimg"></a>' +
+        "</body></html>";
+      const {context, page, errors} = await setup(browser, {pageHtml: dynamicHtml, api: async (route) => json(route, {})});
+      await page.goto("https://www.pornhub.com/video");
+      await inject(page, {store: {history: {"pornhub:laterimg": 20400}}});
+      check("2.14 audit: Select videos button appears on listing", await widget(page, "button").filter({hasText: "Select videos"}).count() === 1);
+      await page.evaluate(() => {
+        const img = document.createElement("img");
+        img.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+        img.width = 320;
+        img.height = 180;
+        document.getElementById("lazy-a").appendChild(img);
+      });
+      await page.waitForFunction(() => Boolean(document.querySelector("#lazy-a img[data-nsfwdl-saved]")), null, {timeout: 3000})
+        .then(() => check("2.14 audit: dynamically appended <img> inside existing <a> is marked", true),
+          () => check("2.14 audit: dynamically appended <img> inside existing <a> is marked", false));
+      // Fast SPA navigation to single video clearing thumbnails immediately updates listing state
+      await page.evaluate(() => {
+        history.pushState({}, "", "/view_video.php?viewkey=spa1");
+        for (const a of document.querySelectorAll("a[href]")) a.remove();
+      });
+      await page.waitForFunction(() => {
+        const sr = document.querySelector("#nsfwdl-download-widget")?.shadowRoot;
+        return sr && ![...sr.querySelectorAll("button")].some((b) => /Select videos/.test(b.textContent));
+      }, null, {timeout: 2000})
+        .then(() => check("2.14 audit: fast SPA navigation drops listing bulk button quickly", true),
+          () => check("2.14 audit: fast SPA navigation drops listing bulk button quickly", false));
+      check("2.14 audit: dynamic mark & SPA listing test no page errors", errors.length === 0, errors);
       await context.close();
     }
   } finally {

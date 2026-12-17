@@ -40,47 +40,47 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.13.2
-// @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 8 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
-// @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 8 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
-// @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 8 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
-// @description:pt-BR  Grátis, sem cadastro. Baixe vídeos sem sair da página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX e mais 8 sites. Escolha uma qualidade real com o tamanho do arquivo e o MP4 vai direto para seus downloads. Botões de download no player e nas miniaturas, salve em um clique na sua qualidade preferida. Desktop, Android e iPhone. Sem pop-ups nem redirecionamentos.
-// @description:pt  Grátis, sem registo. Descarregue vídeos sem sair da página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX e mais 8 sites. Escolha uma qualidade real com o tamanho do ficheiro e o MP4 vai diretamente para as suas transferências. Botões de transferência no leitor e nas miniaturas, guarde num clique na sua qualidade preferida. Computador, Android e iPhone. Sem pop-ups nem redirecionamentos.
-// @description:fr  Gratuit, sans inscription. Téléchargez des vidéos sans quitter la page : PornHub (Shorties inclus), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX et 8 autres sites. Choisissez une vraie qualité avec sa taille, le MP4 arrive directement dans vos téléchargements. Boutons de téléchargement sur le lecteur et les miniatures, enregistrement en un clic dans votre qualité préférée. Ordinateur, Android et iPhone. Sans pop-up ni redirection.
-// @description:fr-CA  Gratuit, sans inscription. Téléchargez des vidéos sans quitter la page : PornHub (Shorties inclus), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX et 8 autres sites. Choisissez une vraie qualité avec sa taille, le MP4 arrive directement dans vos téléchargements. Boutons de téléchargement sur le lecteur et les miniatures, enregistrement en un clic dans votre qualité préférée. Ordinateur, Android et iPhone. Sans pop-up ni redirection.
-// @description:de  Kostenlos, ohne Anmeldung. Videos herunterladen, ohne die Seite zu verlassen: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX und 8 weitere Seiten. Echte Qualität mit Dateigröße wählen, die MP4 landet direkt in den Downloads. Download-Buttons im Player und auf Vorschaubildern, Speichern mit einem Klick in der Wunschqualität. Desktop, Android und iPhone. Ohne Pop-ups, ohne Weiterleitungen.
-// @description:it  Gratis, senza registrazione. Scarica video senza lasciare la pagina: PornHub (Shorties inclusi), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX e altri 8 siti. Scegli una qualità reale con la dimensione del file e l'MP4 finisce direttamente nei tuoi download. Pulsanti di download sul player e sulle miniature, salvataggio con un clic nella qualità preferita. Desktop, Android e iPhone. Niente pop-up né reindirizzamenti.
-// @description:nl  Gratis, zonder account. Download video's zonder de pagina te verlaten: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX en 8 andere sites. Kies een echte kwaliteit met bestandsgrootte en de MP4 gaat direct naar je downloads. Downloadknoppen op de speler en op miniaturen, opslaan met één klik in je voorkeurskwaliteit. Desktop, Android en iPhone. Geen pop-ups, geen doorverwijzingen.
-// @description:ru  Бесплатно, без регистрации. Скачивайте видео, не уходя со страницы: PornHub (вкл. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX и ещё 8 сайтов. Выберите реальное качество с размером файла, и MP4 сохранится прямо в загрузки. Кнопки скачивания на плеере и на миниатюрах, сохранение в один клик в любимом качестве. ПК, Android и iPhone. Без всплывающих окон и редиректов.
-// @description:uk  Безкоштовно, без реєстрації. Завантажуйте відео, не залишаючи сторінку: PornHub (з Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX і ще 8 сайтів. Обирайте реальну якість із розміром файлу, і MP4 збережеться просто в завантаження. Кнопки завантаження на плеєрі та на мініатюрах, збереження в один клік в улюбленій якості. ПК, Android і iPhone. Без спливаючих вікон і переадресацій.
-// @description:be  Бясплатна, без рэгістрацыі. Спампоўвайце відэа, не пакідаючы старонку: PornHub (з Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX і яшчэ 8 сайтаў. Выбірайце сапраўдную якасць з памерам файла, і MP4 захаваецца проста ў спампоўкі. Кнопкі спампоўкі на плэеры і на мініяцюрах, захаванне адным клікам у любімай якасці. ПК, Android і iPhone. Без усплывальных вокнаў і перанакіраванняў.
-// @description:pl  Za darmo, bez rejestracji. Pobieraj filmy bez opuszczania strony: PornHub (z Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX i 8 innych serwisów. Wybierz prawdziwą jakość z rozmiarem pliku, a MP4 trafi prosto do pobranych. Przyciski pobierania na odtwarzaczu i na miniaturach, zapis jednym kliknięciem w ulubionej jakości. Komputer, Android i iPhone. Bez pop-upów i przekierowań.
-// @description:cs  Zdarma, bez registrace. Stahujte videa bez opuštění stránky: PornHub (vč. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX a 8 dalších webů. Vyberte skutečnou kvalitu s velikostí souboru a MP4 se uloží rovnou do stažených souborů. Tlačítka pro stažení na přehrávači i na náhledech, uložení jedním kliknutím v oblíbené kvalitě. Počítač, Android i iPhone. Bez pop-upů a přesměrování.
-// @description:sk  Zadarmo, bez registrácie. Sťahujte videá bez opustenia stránky: PornHub (vrát. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX a 8 ďalších webov. Vyberte si skutočnú kvalitu s veľkosťou súboru a MP4 sa uloží priamo do stiahnutých súborov. Tlačidlá na stiahnutie na prehrávači aj na náhľadoch, uloženie jedným kliknutím v obľúbenej kvalite. Počítač, Android aj iPhone. Bez pop-upov a presmerovaní.
-// @description:hu  Ingyenes, regisztráció nélkül. Töltsd le a videókat az oldal elhagyása nélkül: PornHub (Shorties is), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX és még 8 oldal. Válassz valódi minőséget a fájlmérettel, és az MP4 egyenesen a letöltésekhez kerül. Letöltőgombok a lejátszón és a bélyegképeken, mentés egy kattintással a kedvenc minőségben. Asztali gép, Android és iPhone. Felugró ablakok és átirányítások nélkül.
-// @description:bg  Безплатно, без регистрация. Изтегляйте видеа, без да напускате страницата: PornHub (вкл. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX и още 8 сайта. Изберете реално качество с размера на файла и MP4 файлът отива направо в изтеглянията. Бутони за изтегляне върху плейъра и миниатюрите, запазване с едно щракване в любимото качество. Компютър, Android и iPhone. Без изскачащи прозорци и пренасочвания.
-// @description:hr  Besplatno, bez registracije. Preuzimajte videozapise bez napuštanja stranice: PornHub (uklj. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX i još 8 stranica. Odaberite stvarnu kvalitetu s veličinom datoteke, a MP4 ide ravno u vaša preuzimanja. Gumbi za preuzimanje na playeru i na sličicama, spremanje jednim klikom u omiljenoj kvaliteti. Računalo, Android i iPhone. Bez skočnih prozora i preusmjeravanja.
-// @description:sr  Бесплатно, без регистрације. Преузимајте видео записе без напуштања странице: PornHub (укључујући Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX и још 8 сајтова. Изаберите стварни квалитет са величином фајла, а MP4 иде право у преузимања. Дугмад за преузимање на плејеру и на сличицама, чување једним кликом у омиљеном квалитету. Рачунар, Android и iPhone. Без искачућих прозора и преусмеравања.
-// @description:el  Δωρεάν, χωρίς εγγραφή. Κατεβάστε βίντεο χωρίς να φύγετε από τη σελίδα: PornHub (μαζί με Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX και 8 ακόμη ιστότοποι. Διαλέξτε πραγματική ποιότητα με το μέγεθος αρχείου και το MP4 πηγαίνει κατευθείαν στις λήψεις σας. Κουμπιά λήψης στο player και στις μικρογραφίες, αποθήκευση με ένα κλικ στην αγαπημένη σας ποιότητα. Υπολογιστής, Android και iPhone. Χωρίς αναδυόμενα παράθυρα και ανακατευθύνσεις.
-// @description:tr  Ücretsiz, kayıt gerektirmez. Sayfadan ayrılmadan video indirin: PornHub (Shorties dahil), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX ve 8 site daha. Dosya boyutuyla gerçek bir kalite seçin; MP4 doğrudan indirilenlere gelir. Oynatıcıda ve küçük resimlerde indirme düğmeleri, tercih ettiğiniz kalitede tek tıkla kaydetme. Masaüstü, Android ve iPhone. Açılır pencere ve yönlendirme yok.
-// @description:id  Gratis, tanpa daftar. Unduh video tanpa meninggalkan halaman: PornHub (termasuk Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX dan 8 situs lain. Pilih kualitas asli lengkap dengan ukuran file, dan MP4 langsung masuk ke unduhan. Tombol unduh di pemutar dan di thumbnail, simpan sekali klik dengan kualitas favorit. Desktop, Android, dan iPhone. Tanpa pop-up, tanpa pengalihan.
-// @description:vi  Miễn phí, không cần đăng ký. Tải video ngay trên trang: PornHub (gồm Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX và 8 trang khác. Chọn chất lượng thật kèm dung lượng tệp, tệp MP4 được lưu thẳng vào mục tải xuống. Nút tải trên trình phát và ảnh thu nhỏ, lưu bằng một cú nhấp với chất lượng ưa thích. Máy tính, Android và iPhone. Không pop-up, không chuyển hướng.
-// @description:fil  Libre, walang sign-up. Mag-download ng mga video nang hindi umaalis sa page: PornHub (kasama ang Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX at 8 pang site. Pumili ng totoong kalidad kasama ang laki ng file, at diretso sa iyong mga download ang MP4. May download button sa player at sa mga thumbnail, isang click na pag-save sa paborito mong kalidad. Desktop, Android at iPhone. Walang pop-up, walang redirect.
-// @description:th  ฟรี ไม่ต้องสมัคร ดาวน์โหลดวิดีโอโดยไม่ต้องออกจากหน้า: PornHub (รวม Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX และอีก 8 เว็บไซต์ เลือกคุณภาพจริงพร้อมขนาดไฟล์ แล้ว MP4 จะถูกบันทึกลงในโฟลเดอร์ดาวน์โหลดทันที มีปุ่มดาวน์โหลดบนเครื่องเล่นและภาพขนาดย่อ บันทึกในคลิกเดียวด้วยคุณภาพที่ชอบ ใช้ได้บนคอมพิวเตอร์ Android และ iPhone ไม่มีป๊อปอัป ไม่มีการเปลี่ยนเส้นทาง
-// @description:ar  مجاني وبدون تسجيل. نزّل الفيديوهات دون مغادرة الصفحة: PornHub (مع Shorties) وxHamster وXVideos وXNXX وRedGifs وEporner وSpankBang وYouPorn وRedTube وErome وThisVid وTXXX و8 مواقع أخرى. اختر جودة حقيقية مع حجم الملف، ويُحفظ ملف MP4 مباشرة في التنزيلات. أزرار تنزيل على المشغّل وعلى الصور المصغّرة، وحفظ بنقرة واحدة بالجودة المفضّلة. الكمبيوتر وAndroid وiPhone. دون نوافذ منبثقة أو إعادة توجيه.
-// @description:he  חינם, בלי הרשמה. הורידו סרטונים בלי לעזוב את הדף: PornHub (כולל Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX ועוד 8 אתרים. בחרו איכות אמיתית עם גודל הקובץ, וקובץ ה-MP4 נשמר ישירות בהורדות. כפתורי הורדה על הנגן ועל התמונות הממוזערות, שמירה בלחיצה אחת באיכות המועדפת. מחשב, Android ו-iPhone. בלי חלונות קופצים ובלי הפניות.
-// @description:ja  無料・登録不要。ページを離れずに動画を保存：PornHub（Shorties含む）・xHamster・XVideos・XNXX・RedGifs・Eporner・SpankBang・YouPorn・RedTube・Erome・ThisVid・TXXX ほか8サイト。実際の画質とファイルサイズを選ぶだけで、MP4 はそのままダウンロードへ。プレーヤーとサムネイルに保存ボタン、好みの画質でワンクリック保存。PC・Android・iPhone 対応。ポップアップもリダイレクトもなし。
-// @description:ko  무료, 가입 불필요. 페이지를 떠나지 않고 동영상 저장: PornHub(Shorties 포함), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX 외 8개 사이트. 실제 화질과 파일 크기를 고르면 MP4가 다운로드 폴더로 바로 저장됩니다. 플레이어와 썸네일에 다운로드 버튼, 선호 화질로 원클릭 저장. PC, Android, iPhone 지원. 팝업도 리디렉션도 없음.
-// @description:zh-CN  免费，无需注册。无需离开页面即可下载视频：PornHub（含 Shorties）、xHamster、XVideos、XNXX、RedGifs、Eporner、SpankBang、YouPorn、RedTube、Erome、ThisVid、TXXX 等 20 个网站。选择真实画质并查看文件大小，MP4 直接保存到下载。播放器和缩略图上都有下载按钮，可按偏好画质一键保存。支持电脑、安卓和 iPhone。无弹窗，无跳转。
-// @description:zh-TW  免費，無需註冊。無需離開頁面即可下載影片：PornHub（含 Shorties）、xHamster、XVideos、XNXX、RedGifs、Eporner、SpankBang、YouPorn、RedTube、Erome、ThisVid、TXXX 等 20 個網站。選擇真實畫質並查看檔案大小，MP4 直接存到下載資料夾。播放器和縮圖上都有下載按鈕，可依偏好畫質一鍵儲存。支援電腦、Android 和 iPhone。無彈出視窗，無跳轉。
-// @description:sv  Gratis, utan konto. Ladda ner videor utan att lämna sidan: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX och 8 andra sajter. Välj en verklig kvalitet med filstorlek så hamnar MP4-filen direkt i dina nedladdningar. Nedladdningsknappar på spelaren och på miniatyrer, spara med ett klick i önskad kvalitet. Dator, Android och iPhone. Inga popup-fönster, inga omdirigeringar.
-// @description:da  Gratis, uden konto. Download videoer uden at forlade siden: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX og 8 andre sider. Vælg en ægte kvalitet med filstørrelse, og MP4-filen lander direkte i dine overførsler. Downloadknapper på afspilleren og på miniaturer, gem med ét klik i din foretrukne kvalitet. Computer, Android og iPhone. Ingen pop-ups, ingen omdirigeringer.
-// @description:fi  Ilmainen, ei rekisteröitymistä. Lataa videoita poistumatta sivulta: PornHub (myös Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX ja 8 muuta sivustoa. Valitse todellinen laatu tiedostokoon kanssa, ja MP4 tallentuu suoraan latauksiin. Latauspainikkeet soittimessa ja pikkukuvissa, tallennus yhdellä klikkauksella suosikkilaadussa. Tietokone, Android ja iPhone. Ei ponnahdusikkunoita, ei uudelleenohjauksia.
-// @description:nb  Gratis, uten konto. Last ned videoer uten å forlate siden: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX og 8 andre nettsteder. Velg en ekte kvalitet med filstørrelse, og MP4-filen havner rett i nedlastingene dine. Nedlastingsknapper på avspilleren og på miniatyrbilder, lagre med ett klikk i foretrukket kvalitet. PC, Android og iPhone. Ingen popup-vinduer, ingen omdirigeringer.
-// @description:ka  უფასო, რეგისტრაციის გარეშე. ჩამოტვირთეთ ვიდეოები გვერდის დატოვების გარეშე: PornHub (Shorties-ის ჩათვლით), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX და კიდევ 8 საიტი. აირჩიეთ რეალური ხარისხი ფაილის ზომით და MP4 პირდაპირ ჩამოტვირთვებში მოხვდება. ჩამოტვირთვის ღილაკები პლეერზე და მინიატურებზე, შენახვა ერთი დაწკაპუნებით სასურველ ხარისხში. კომპიუტერი, Android და iPhone. ამომხტარი ფანჯრებისა და გადამისამართებების გარეშე.
-// @description:eo  Senpage, sen registriĝo. Elŝutu videojn sen forlasi la paĝon: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX kaj 8 aliaj retejoj. Elektu veran kvaliton kun dosiergrandeco, kaj la MP4 iras rekte al viaj elŝutaĵoj. Elŝutbutonoj sur la ludilo kaj sur bildetoj, konservado per unu klako en via preferata kvalito. Komputilo, Android kaj iPhone. Sen ŝprucfenestroj, sen alidirektoj.
-// @description:mr  मोफत, साइन-अप नाही. पेज न सोडता व्हिडिओ डाउनलोड करा: PornHub (Shorties सह), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX आणि आणखी 8 साइट्स. फाइल आकारासह खरी क्वालिटी निवडा, आणि MP4 थेट तुमच्या डाउनलोड्समध्ये जाते. प्लेअरवर आणि थंबनेलवर डाउनलोड बटणे, आवडत्या क्वालिटीत एका क्लिकमध्ये सेव्ह. डेस्कटॉप, Android आणि iPhone. पॉप-अप नाहीत, रीडायरेक्ट नाहीत.
-// @description:ne  निःशुल्क, साइन-अप चाहिँदैन। पेज नछोडी भिडियो डाउनलोड गर्नुहोस्: PornHub (Shorties सहित), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX र थप 8 साइटहरू। फाइल साइजसहित वास्तविक गुणस्तर छान्नुहोस्, र MP4 सिधै तपाईंको डाउनलोडमा जान्छ। प्लेयर र थम्बनेलमा डाउनलोड बटन, मनपर्ने गुणस्तरमा एक क्लिकमा सेभ। डेस्कटप, Android र iPhone। पप-अप छैन, रिडाइरेक्ट छैन।
+// @version      2.14.0
+// @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 10 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
+// @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 10 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
+// @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 10 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
+// @description:pt-BR  Grátis, sem cadastro. Baixe vídeos sem sair da página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX e mais 10 sites. Escolha uma qualidade real com o tamanho do arquivo e o MP4 vai direto para seus downloads. Botões de download no player e nas miniaturas, salve em um clique na sua qualidade preferida. Desktop, Android e iPhone. Sem pop-ups nem redirecionamentos.
+// @description:pt  Grátis, sem registo. Descarregue vídeos sem sair da página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX e mais 10 sites. Escolha uma qualidade real com o tamanho do ficheiro e o MP4 vai diretamente para as suas transferências. Botões de transferência no leitor e nas miniaturas, guarde num clique na sua qualidade preferida. Computador, Android e iPhone. Sem pop-ups nem redirecionamentos.
+// @description:fr  Gratuit, sans inscription. Téléchargez des vidéos sans quitter la page : PornHub (Shorties inclus), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX et 10 autres sites. Choisissez une vraie qualité avec sa taille, le MP4 arrive directement dans vos téléchargements. Boutons de téléchargement sur le lecteur et les miniatures, enregistrement en un clic dans votre qualité préférée. Ordinateur, Android et iPhone. Sans pop-up ni redirection.
+// @description:fr-CA  Gratuit, sans inscription. Téléchargez des vidéos sans quitter la page : PornHub (Shorties inclus), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX et 10 autres sites. Choisissez une vraie qualité avec sa taille, le MP4 arrive directement dans vos téléchargements. Boutons de téléchargement sur le lecteur et les miniatures, enregistrement en un clic dans votre qualité préférée. Ordinateur, Android et iPhone. Sans pop-up ni redirection.
+// @description:de  Kostenlos, ohne Anmeldung. Videos herunterladen, ohne die Seite zu verlassen: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX und 10 weitere Seiten. Echte Qualität mit Dateigröße wählen, die MP4 landet direkt in den Downloads. Download-Buttons im Player und auf Vorschaubildern, Speichern mit einem Klick in der Wunschqualität. Desktop, Android und iPhone. Ohne Pop-ups, ohne Weiterleitungen.
+// @description:it  Gratis, senza registrazione. Scarica video senza lasciare la pagina: PornHub (Shorties inclusi), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX e altri 10 siti. Scegli una qualità reale con la dimensione del file e l'MP4 finisce direttamente nei tuoi download. Pulsanti di download sul player e sulle miniature, salvataggio con un clic nella qualità preferita. Desktop, Android e iPhone. Niente pop-up né reindirizzamenti.
+// @description:nl  Gratis, zonder account. Download video's zonder de pagina te verlaten: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX en 10 andere sites. Kies een echte kwaliteit met bestandsgrootte en de MP4 gaat direct naar je downloads. Downloadknoppen op de speler en op miniaturen, opslaan met één klik in je voorkeurskwaliteit. Desktop, Android en iPhone. Geen pop-ups, geen doorverwijzingen.
+// @description:ru  Бесплатно, без регистрации. Скачивайте видео, не уходя со страницы: PornHub (вкл. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX и ещё 10 сайтов. Выберите реальное качество с размером файла, и MP4 сохранится прямо в загрузки. Кнопки скачивания на плеере и на миниатюрах, сохранение в один клик в любимом качестве. ПК, Android и iPhone. Без всплывающих окон и редиректов.
+// @description:uk  Безкоштовно, без реєстрації. Завантажуйте відео, не залишаючи сторінку: PornHub (з Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX і ще 10 сайтів. Обирайте реальну якість із розміром файлу, і MP4 збережеться просто в завантаження. Кнопки завантаження на плеєрі та на мініатюрах, збереження в один клік в улюбленій якості. ПК, Android і iPhone. Без спливаючих вікон і переадресацій.
+// @description:be  Бясплатна, без рэгістрацыі. Спампоўвайце відэа, не пакідаючы старонку: PornHub (з Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX і яшчэ 10 сайтаў. Выбірайце сапраўдную якасць з памерам файла, і MP4 захаваецца проста ў спампоўкі. Кнопкі спампоўкі на плэеры і на мініяцюрах, захаванне адным клікам у любімай якасці. ПК, Android і iPhone. Без усплывальных вокнаў і перанакіраванняў.
+// @description:pl  Za darmo, bez rejestracji. Pobieraj filmy bez opuszczania strony: PornHub (z Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX i 10 innych serwisów. Wybierz prawdziwą jakość z rozmiarem pliku, a MP4 trafi prosto do pobranych. Przyciski pobierania na odtwarzaczu i na miniaturach, zapis jednym kliknięciem w ulubionej jakości. Komputer, Android i iPhone. Bez pop-upów i przekierowań.
+// @description:cs  Zdarma, bez registrace. Stahujte videa bez opuštění stránky: PornHub (vč. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX a 10 dalších webů. Vyberte skutečnou kvalitu s velikostí souboru a MP4 se uloží rovnou do stažených souborů. Tlačítka pro stažení na přehrávači i na náhledech, uložení jedním kliknutím v oblíbené kvalitě. Počítač, Android i iPhone. Bez pop-upů a přesměrování.
+// @description:sk  Zadarmo, bez registrácie. Sťahujte videá bez opustenia stránky: PornHub (vrát. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX a 10 ďalších webov. Vyberte si skutočnú kvalitu s veľkosťou súboru a MP4 sa uloží priamo do stiahnutých súborov. Tlačidlá na stiahnutie na prehrávači aj na náhľadoch, uloženie jedným kliknutím v obľúbenej kvalite. Počítač, Android aj iPhone. Bez pop-upov a presmerovaní.
+// @description:hu  Ingyenes, regisztráció nélkül. Töltsd le a videókat az oldal elhagyása nélkül: PornHub (Shorties is), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX és még 10 oldal. Válassz valódi minőséget a fájlmérettel, és az MP4 egyenesen a letöltésekhez kerül. Letöltőgombok a lejátszón és a bélyegképeken, mentés egy kattintással a kedvenc minőségben. Asztali gép, Android és iPhone. Felugró ablakok és átirányítások nélkül.
+// @description:bg  Безплатно, без регистрация. Изтегляйте видеа, без да напускате страницата: PornHub (вкл. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX и още 10 сайта. Изберете реално качество с размера на файла и MP4 файлът отива направо в изтеглянията. Бутони за изтегляне върху плейъра и миниатюрите, запазване с едно щракване в любимото качество. Компютър, Android и iPhone. Без изскачащи прозорци и пренасочвания.
+// @description:hr  Besplatno, bez registracije. Preuzimajte videozapise bez napuštanja stranice: PornHub (uklj. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX i još 10 stranica. Odaberite stvarnu kvalitetu s veličinom datoteke, a MP4 ide ravno u vaša preuzimanja. Gumbi za preuzimanje na playeru i na sličicama, spremanje jednim klikom u omiljenoj kvaliteti. Računalo, Android i iPhone. Bez skočnih prozora i preusmjeravanja.
+// @description:sr  Бесплатно, без регистрације. Преузимајте видео записе без напуштања странице: PornHub (укључујући Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX и још 10 сајтова. Изаберите стварни квалитет са величином фајла, а MP4 иде право у преузимања. Дугмад за преузимање на плејеру и на сличицама, чување једним кликом у омиљеном квалитету. Рачунар, Android и iPhone. Без искачућих прозора и преусмеравања.
+// @description:el  Δωρεάν, χωρίς εγγραφή. Κατεβάστε βίντεο χωρίς να φύγετε από τη σελίδα: PornHub (μαζί με Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX και 10 ακόμη ιστότοποι. Διαλέξτε πραγματική ποιότητα με το μέγεθος αρχείου και το MP4 πηγαίνει κατευθείαν στις λήψεις σας. Κουμπιά λήψης στο player και στις μικρογραφίες, αποθήκευση με ένα κλικ στην αγαπημένη σας ποιότητα. Υπολογιστής, Android και iPhone. Χωρίς αναδυόμενα παράθυρα και ανακατευθύνσεις.
+// @description:tr  Ücretsiz, kayıt gerektirmez. Sayfadan ayrılmadan video indirin: PornHub (Shorties dahil), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX ve 10 site daha. Dosya boyutuyla gerçek bir kalite seçin; MP4 doğrudan indirilenlere gelir. Oynatıcıda ve küçük resimlerde indirme düğmeleri, tercih ettiğiniz kalitede tek tıkla kaydetme. Masaüstü, Android ve iPhone. Açılır pencere ve yönlendirme yok.
+// @description:id  Gratis, tanpa daftar. Unduh video tanpa meninggalkan halaman: PornHub (termasuk Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX dan 10 situs lain. Pilih kualitas asli lengkap dengan ukuran file, dan MP4 langsung masuk ke unduhan. Tombol unduh di pemutar dan di thumbnail, simpan sekali klik dengan kualitas favorit. Desktop, Android, dan iPhone. Tanpa pop-up, tanpa pengalihan.
+// @description:vi  Miễn phí, không cần đăng ký. Tải video ngay trên trang: PornHub (gồm Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX và 10 trang khác. Chọn chất lượng thật kèm dung lượng tệp, tệp MP4 được lưu thẳng vào mục tải xuống. Nút tải trên trình phát và ảnh thu nhỏ, lưu bằng một cú nhấp với chất lượng ưa thích. Máy tính, Android và iPhone. Không pop-up, không chuyển hướng.
+// @description:fil  Libre, walang sign-up. Mag-download ng mga video nang hindi umaalis sa page: PornHub (kasama ang Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX at 10 pang site. Pumili ng totoong kalidad kasama ang laki ng file, at diretso sa iyong mga download ang MP4. May download button sa player at sa mga thumbnail, isang click na pag-save sa paborito mong kalidad. Desktop, Android at iPhone. Walang pop-up, walang redirect.
+// @description:th  ฟรี ไม่ต้องสมัคร ดาวน์โหลดวิดีโอโดยไม่ต้องออกจากหน้า: PornHub (รวม Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX และอีก 10 เว็บไซต์ เลือกคุณภาพจริงพร้อมขนาดไฟล์ แล้ว MP4 จะถูกบันทึกลงในโฟลเดอร์ดาวน์โหลดทันที มีปุ่มดาวน์โหลดบนเครื่องเล่นและภาพขนาดย่อ บันทึกในคลิกเดียวด้วยคุณภาพที่ชอบ ใช้ได้บนคอมพิวเตอร์ Android และ iPhone ไม่มีป๊อปอัป ไม่มีการเปลี่ยนเส้นทาง
+// @description:ar  مجاني وبدون تسجيل. نزّل الفيديوهات دون مغادرة الصفحة: PornHub (مع Shorties) وxHamster وXVideos وXNXX وRedGifs وEporner وSpankBang وYouPorn وRedTube وErome وThisVid وTXXX و10 مواقع أخرى. اختر جودة حقيقية مع حجم الملف، ويُحفظ ملف MP4 مباشرة في التنزيلات. أزرار تنزيل على المشغّل وعلى الصور المصغّرة، وحفظ بنقرة واحدة بالجودة المفضّلة. الكمبيوتر وAndroid وiPhone. دون نوافذ منبثقة أو إعادة توجيه.
+// @description:he  חינם, בלי הרשמה. הורידו סרטונים בלי לעזוב את הדף: PornHub (כולל Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX ועוד 10 אתרים. בחרו איכות אמיתית עם גודל הקובץ, וקובץ ה-MP4 נשמר ישירות בהורדות. כפתורי הורדה על הנגן ועל התמונות הממוזערות, שמירה בלחיצה אחת באיכות המועדפת. מחשב, Android ו-iPhone. בלי חלונות קופצים ובלי הפניות.
+// @description:ja  無料・登録不要。ページを離れずに動画を保存：PornHub（Shorties含む）・xHamster・XVideos・XNXX・RedGifs・Eporner・SpankBang・YouPorn・RedTube・Erome・ThisVid・TXXX ほか10サイト。実際の画質とファイルサイズを選ぶだけで、MP4 はそのままダウンロードへ。プレーヤーとサムネイルに保存ボタン、好みの画質でワンクリック保存。PC・Android・iPhone 対応。ポップアップもリダイレクトもなし。
+// @description:ko  무료, 가입 불필요. 페이지를 떠나지 않고 동영상 저장: PornHub(Shorties 포함), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX 외 10개 사이트. 실제 화질과 파일 크기를 고르면 MP4가 다운로드 폴더로 바로 저장됩니다. 플레이어와 썸네일에 다운로드 버튼, 선호 화질로 원클릭 저장. PC, Android, iPhone 지원. 팝업도 리디렉션도 없음.
+// @description:zh-CN  免费，无需注册。无需离开页面即可下载视频：PornHub（含 Shorties）、xHamster、XVideos、XNXX、RedGifs、Eporner、SpankBang、YouPorn、RedTube、Erome、ThisVid、TXXX 等 22 个网站。选择真实画质并查看文件大小，MP4 直接保存到下载。播放器和缩略图上都有下载按钮，可按偏好画质一键保存。支持电脑、安卓和 iPhone。无弹窗，无跳转。
+// @description:zh-TW  免費，無需註冊。無需離開頁面即可下載影片：PornHub（含 Shorties）、xHamster、XVideos、XNXX、RedGifs、Eporner、SpankBang、YouPorn、RedTube、Erome、ThisVid、TXXX 等 22 個網站。選擇真實畫質並查看檔案大小，MP4 直接存到下載資料夾。播放器和縮圖上都有下載按鈕，可依偏好畫質一鍵儲存。支援電腦、Android 和 iPhone。無彈出視窗，無跳轉。
+// @description:sv  Gratis, utan konto. Ladda ner videor utan att lämna sidan: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX och 10 andra sajter. Välj en verklig kvalitet med filstorlek så hamnar MP4-filen direkt i dina nedladdningar. Nedladdningsknappar på spelaren och på miniatyrer, spara med ett klick i önskad kvalitet. Dator, Android och iPhone. Inga popup-fönster, inga omdirigeringar.
+// @description:da  Gratis, uden konto. Download videoer uden at forlade siden: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX og 10 andre sider. Vælg en ægte kvalitet med filstørrelse, og MP4-filen lander direkte i dine overførsler. Downloadknapper på afspilleren og på miniaturer, gem med ét klik i din foretrukne kvalitet. Computer, Android og iPhone. Ingen pop-ups, ingen omdirigeringer.
+// @description:fi  Ilmainen, ei rekisteröitymistä. Lataa videoita poistumatta sivulta: PornHub (myös Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX ja 10 muuta sivustoa. Valitse todellinen laatu tiedostokoon kanssa, ja MP4 tallentuu suoraan latauksiin. Latauspainikkeet soittimessa ja pikkukuvissa, tallennus yhdellä klikkauksella suosikkilaadussa. Tietokone, Android ja iPhone. Ei ponnahdusikkunoita, ei uudelleenohjauksia.
+// @description:nb  Gratis, uten konto. Last ned videoer uten å forlate siden: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX og 10 andre nettsteder. Velg en ekte kvalitet med filstørrelse, og MP4-filen havner rett i nedlastingene dine. Nedlastingsknapper på avspilleren og på miniatyrbilder, lagre med ett klikk i foretrukket kvalitet. PC, Android og iPhone. Ingen popup-vinduer, ingen omdirigeringer.
+// @description:ka  უფასო, რეგისტრაციის გარეშე. ჩამოტვირთეთ ვიდეოები გვერდის დატოვების გარეშე: PornHub (Shorties-ის ჩათვლით), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX და კიდევ 10 საიტი. აირჩიეთ რეალური ხარისხი ფაილის ზომით და MP4 პირდაპირ ჩამოტვირთვებში მოხვდება. ჩამოტვირთვის ღილაკები პლეერზე და მინიატურებზე, შენახვა ერთი დაწკაპუნებით სასურველ ხარისხში. კომპიუტერი, Android და iPhone. ამომხტარი ფანჯრებისა და გადამისამართებების გარეშე.
+// @description:eo  Senpage, sen registriĝo. Elŝutu videojn sen forlasi la paĝon: PornHub (inkl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX kaj 10 aliaj retejoj. Elektu veran kvaliton kun dosiergrandeco, kaj la MP4 iras rekte al viaj elŝutaĵoj. Elŝutbutonoj sur la ludilo kaj sur bildetoj, konservado per unu klako en via preferata kvalito. Komputilo, Android kaj iPhone. Sen ŝprucfenestroj, sen alidirektoj.
+// @description:mr  मोफत, साइन-अप नाही. पेज न सोडता व्हिडिओ डाउनलोड करा: PornHub (Shorties सह), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX आणि आणखी 10 साइट्स. फाइल आकारासह खरी क्वालिटी निवडा, आणि MP4 थेट तुमच्या डाउनलोड्समध्ये जाते. प्लेअरवर आणि थंबनेलवर डाउनलोड बटणे, आवडत्या क्वालिटीत एका क्लिकमध्ये सेव्ह. डेस्कटॉप, Android आणि iPhone. पॉप-अप नाहीत, रीडायरेक्ट नाहीत.
+// @description:ne  निःशुल्क, साइन-अप चाहिँदैन। पेज नछोडी भिडियो डाउनलोड गर्नुहोस्: PornHub (Shorties सहित), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX र थप 10 साइटहरू। फाइल साइजसहित वास्तविक गुणस्तर छान्नुहोस्, र MP4 सिधै तपाईंको डाउनलोडमा जान्छ। प्लेयर र थम्बनेलमा डाउनलोड बटन, मनपर्ने गुणस्तरमा एक क्लिकमा सेभ। डेस्कटप, Android र iPhone। पप-अप छैन, रिडाइरेक्ट छैन।
 // @author       NSFWDL
 // @icon         https://nsfwdl.com/static/app-icons/icon-192.png
 // @homepageURL  https://nsfwdl.com/
@@ -161,7 +161,7 @@
 // @grant        GM.notification
 // @connect      nsfwdl.com
 // @connect      dl.nsfwdl.com
-// @antifeature  membership Downloads are free, up to 30 a day. 1080p is free for the first 10 of them. More a day, more 1080p, qualities above 1440p and files over 500 MB need a paid NSFWDL Supporter key (entered in Settings); without one, those qualities are shown with a lock and never started.
+// @antifeature  membership Free downloads have daily, quality and file-size limits that vary by region. Locked formats require a paid NSFWDL Supporter key (entered in Settings).
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
@@ -193,10 +193,15 @@
 //   manager and sends it only to nsfwdl.com, in an X-NSFWDL-Client header.
 //   It is not linked to you, an account or your IP.
 // - The script stores only its settings, that random value, whether you
-//   minimized the button and, unless you turn it off, a list of the videos
-//   you saved with it, to mark them as downloaded (GM_setValue; only the
-//   random value is ever sent, as above). No analytics, ads or tracking
-//   code.
+//   minimized the button, active in-progress downloads briefly (activeJobs:
+//   download ID, source video URL, title, file link, quality and progress, so
+//   navigating to another page on the same site can resume them without
+//   another click by polling /api/download/<id>/status; finished IDs are
+//   noted briefly in finishedActiveJobs; expired entries are cleared when
+//   finished or on the next visit to a supported site) and, unless you turn
+//   it off, a list of the videos you saved with it, to mark them as
+//   downloaded (GM_setValue; only the random value is ever sent, as above).
+//   No analytics, ads or tracking code.
 // - Without GM_xmlhttpRequest (some managers), the button falls back to
 //   opening the video in NSFWDL in a new tab, as version 1 did.
 (function () {
@@ -247,7 +252,7 @@
   const SITES = [
     {id: "xnxx", name: "XNXX", route: "/xnxx-downloader", hosts: ['xnxx.com'], hostPatterns: [], video: /^\/video-/},
     {id: "xvideos", name: "XVideos", route: "/xvideos-downloader", hosts: ['xvideos.com'], hostPatterns: [], video: /^\/video[.\d]/},
-    {id: "xhamster", name: "xHamster", route: "/xhamster-downloader", hosts: ['xhamster.com', 'xhamster.one', 'xhamster.desi', 'xhms.pro', 'xhday.com', 'xhvid.com'], hostPatterns: [/(?:[a-z0-9-]+\.)*xhamster[0-9]{1,3}\.(?:com|desi)/], video: /^\/(?:videos\/|shorts\/[^/?#]+-xh[0-9A-Za-z]{4,12}\/?$)/},
+    {id: "xhamster", name: "xHamster", route: "/xhamster-downloader", hosts: ['xhamster.com', 'xhamster.one', 'xhamster.desi', 'xhms.pro', 'xhday.com', 'xhvid.com'], hostPatterns: [/(?:[a-z0-9-]+\.)*xhamster[0-9]{1,3}\.(?:com|desi)/], video: /^\/(?:videos\/|shorts\/[^/?#]+-xh[0-9A-Za-z]{4,12}\/?(?:\?|$))/},
     {id: "eporner", name: "Eporner", route: "/eporner-downloader", hosts: ['eporner.com'], hostPatterns: [], video: /^\/(?:video-|hd-porn\/)/},
     {id: "erome", name: "Erome", route: "/erome-downloader", hosts: ['erome.com'], hostPatterns: [], video: /^\/a\//},
     {id: "redgifs", name: "RedGifs", route: "/redgifs-downloader", hosts: ['redgifs.com'], hostPatterns: [], video: /^\/watch\//},
@@ -295,10 +300,8 @@
   // A stable key for "this video" across a site's domains and mirrors, for
   // the downloaded marks: PornHub's viewkey, xHamster's video ID, otherwise
   // the site and the page path.
-  function videoKey(site, href) {
-    let url;
-    try { url = new URL(href); } catch (_) { return ""; }
-    if (!site) return "";
+  function videoKeyFromUrl(site, url) {
+    if (!site || !url) return "";
     if (site.id === "pornhub") {
       const key = url.searchParams.get("viewkey");
       if (key) return "pornhub:" + key;
@@ -308,6 +311,18 @@
       if (id) return "xhamster:" + id;
     }
     return site.id + ":" + url.pathname.replace(/\/+$/, "").toLowerCase();
+  }
+
+  function videoKey(site, href) {
+    let url;
+    try { url = new URL(href); } catch (_) { return ""; }
+    return videoKeyFromUrl(site, url);
+  }
+
+  function needsRouteLookup(href) {
+    let url;
+    try { url = new URL(String(href || "")); } catch (_) { return true; }
+    return !siteFor(url.hostname);
   }
 
   // ── Feeds ──────────────────────────────────────────────────────────────
@@ -336,21 +351,37 @@
   // the first clip of the bare /shorts feed has no link of its own; the page
   // names it in "firstMomentProps" (slashes escaped). It is used only while
   // the clip on screen is that one (div[data-id] = its numeric id).
+  const shortsFirstCache = new WeakMap();
   function xhamsterShortsUrl(doc) {
     if (!/^\/shorts\/?$/.test(doc.location.pathname)) return undefined;
-    let first = null;
-    for (const script of doc.querySelectorAll("script:not([src])")) {
-      const text = script.textContent || "";
-      const at = text.indexOf('"firstMomentProps":{"id":');
-      if (at < 0) continue;
-      const chunk = text.slice(at, at + 20000);
-      const id = (chunk.match(/^"firstMomentProps":\{"id":(\d{3,12})\b/) || [])[1];
-      const page = (chunk.match(/"pageURL":"(https:\\\/\\\/[^"]{10,300})"/) || [])[1];
-      // Keep looking otherwise: a userscript manager may add this very
-      // script inline, and its text names "firstMomentProps" too.
-      if (id && page) { first = {id, url: page.replace(/\\\//g, "/")}; break; }
+    const href = doc.location.href || "/shorts";
+    const cached = shortsFirstCache.get(doc);
+    let first = cached && cached.href === href ? cached.first : undefined;
+    if (first === undefined) {
+      first = null;
+      for (const script of doc.querySelectorAll("script:not([src])")) {
+        const text = script.textContent || "";
+        const at = text.indexOf('"firstMomentProps":{"id":');
+        if (at < 0) continue;
+        const chunk = text.slice(at, at + 20000);
+        const id = (chunk.match(/^"firstMomentProps":\{"id":(\d{3,12})\b/) || [])[1];
+        const page = (chunk.match(/"pageURL":"(https:\\\/\\\/[^"]{10,300})"/) || [])[1];
+        // Keep looking otherwise: a userscript manager may add this very
+        // script inline, and its text names "firstMomentProps" too.
+        if (id && page) { first = {id, url: page.replace(/\\\//g, "/")}; break; }
+      }
+      if (first) shortsFirstCache.set(doc, {href, first});
     }
-    if (!first || !/^https:\/\/[^/]+\/shorts\/[^/?#]+-xh[0-9A-Za-z]{4,12}\/?$/.test(first.url)) return "";
+    let validFirstUrl = false;
+    if (first && first.url) {
+      try {
+        const parsed = new URL(first.url);
+        validFirstUrl = parsed.protocol === "https:"
+          && siteForUrl(parsed)?.id === "xhamster"
+          && /^\/shorts\/[^/?#]+-xh[0-9A-Za-z]{4,12}\/?$/.test(parsed.pathname);
+      } catch (_) {}
+    }
+    if (!validFirstUrl) return "";
     const view = doc.defaultView;
     let best = null;
     let bestArea = 0;
@@ -379,14 +410,19 @@
   }
 
   // A link on a listing, search or profile page that leads to a single
-  // video of the same site, as an absolute URL; null for anything else.
-  function videoLinkTarget(site, href, baseHref) {
+  // video of the same site, as an absolute URL and stable key; null for anything else.
+  function videoLinkInfo(site, href, baseHref) {
     let url;
     try { url = new URL(href, baseHref); } catch (_) { return null; }
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     if (siteForUrl(url) !== site || !isVideoPage(site, url)) return null;
     url.hash = "";
-    return url.href;
+    return {href: url.href, key: videoKeyFromUrl(site, url)};
+  }
+
+  function videoLinkTarget(site, href, baseHref) {
+    const info = videoLinkInfo(site, href, baseHref);
+    return info ? info.href : null;
   }
 
   // ── Formats ────────────────────────────────────────────────────────────
@@ -458,7 +494,13 @@
   }
 
   function bestFittingFormat(choices, failed) {
-    return (choices || []).find((choice) => (!failed || choice.ref !== failed.ref) && !choice.locked && !choice.overPlanLimit && !choice.estimatedOverPlanLimit && !choice.sizeRefused && choice.sizeBytes > 0) || null;
+    return (choices || []).find((choice) => {
+      if (failed && choice.ref === failed.ref) return false;
+      if (choice.locked || choice.overPlanLimit || choice.estimatedOverPlanLimit || choice.sizeRefused || !(choice.sizeBytes > 0)) return false;
+      if (failed && Number(failed.height) > 0 && choice.height > Number(failed.height)) return false;
+      if (failed && Number(failed.height) > 0 && choice.height === Number(failed.height) && Number(failed.sizeBytes) > 0 && choice.sizeBytes >= Number(failed.sizeBytes)) return false;
+      return true;
+    }) || null;
   }
 
   function skippedUnknownFormat(choices, picked, preference) {
@@ -590,12 +632,16 @@
   }
 
   // One sentence per lock reason present in the list, in a fixed order.
-  function lockReasons(choices) {
+  function lockReasons(choices, limits = {}) {
     const reasons = new Set(choices.filter((c) => c.locked).map((c) => c.reason));
     const text = {
       hd_allowance: "You've used today's free 1080p downloads; 720p and lower stay free.",
-      quality: "Qualities above 1440p are for Supporters.",
-      file_size: "Files over 500 MB are for Supporters.",
+      quality: limits.free_max_quality > 0
+        ? `Qualities above ${limits.free_max_quality}p are for Supporters.`
+        : "Higher qualities are for Supporters.",
+      file_size: limits.free_size_limit_bytes > 0
+        ? `Files over ${limits.free_size_limit_bytes / 1e6} MB are for Supporters.`
+        : "Larger files are for Supporters.",
     };
     const known = Object.keys(text).filter((reason) => reasons.has(reason)).map((reason) => text[reason]);
     return (known.length ? known : [text.file_size]).join(" ");
@@ -715,8 +761,98 @@
     }
   }
 
+  const TARGET_MAX_AGE_MS = BULK_REF_MAX_AGE_MS;
+  const ACTIVE_JOB_TTL_MS = 35 * 60 * 1000;
+  const ACTIVE_JOB_HEARTBEAT_MS = 5000;
+  const ACTIVE_JOB_STALE_MS = 65000;
+  const ACTIVE_JOB_MAX = 12;
+  const FINISHED_JOB_TTL_MS = 60 * 60 * 1000;
+  const FINISHED_JOB_MAX = 50;
+  const ACTIVE_JOB_PHASES = Object.freeze(["queued", "preparing", "saving", "receiving", "stalled", "paused"]);
+
+  function serializeActiveJob(job, siteId, tabId, now) {
+    const ts = now !== undefined ? now : Date.now();
+    if (!job || !siteId || !ACTIVE_JOB_PHASES.includes(job.phase)) return null;
+    const id = /^[A-Za-z0-9_-]{20,128}$/.test(String(job.id || "")) ? job.id : "";
+    const fileUrl = safeDownloadUrl(job.fileUrl);
+    if (!id || !fileUrl) return null;
+    return {
+      id,
+      fileUrl,
+      siteId: String(siteId),
+      url: job.target && typeof job.target.url === "string" ? job.target.url : "",
+      title: typeof job.title === "string" ? job.title.slice(0, 200) : "Video",
+      label: typeof job.label === "string" ? job.label.slice(0, 40) : "",
+      height: Number(job.height || (job.choice && job.choice.height)) || 0,
+      fps: Number(job.fps || (job.choice && job.choice.fps)) || 0,
+      sizeBytes: Number(job.sizeBytes) > 0 ? Number(job.sizeBytes) : null,
+      sizeExact: Boolean(job.sizeExact),
+      phase: job.phase,
+      handoffStarted: Boolean(job.handoffStarted || ["saving", "receiving", "stalled", "paused"].includes(job.phase)),
+      bytesPrepared: Number(job.bytesPrepared) || 0,
+      bytesSent: Number(job.bytesSent) || 0,
+      totalBytes: Number(job.totalBytes) > 0 ? Number(job.totalBytes) : null,
+      resumableUntil: Number(job.resumableUntil) > 0 ? Number(job.resumableUntil) : null,
+      savedAt: Number(job.savedAt) > 0 ? Number(job.savedAt) : ts,
+      heartbeatAt: Number.isFinite(job.heartbeatAt) ? Number(job.heartbeatAt) : ts,
+      tabId: String(tabId || ""),
+    };
+  }
+
+  function pruneFinishedActiveJobs(map, now) {
+    const ts = now !== undefined ? now : Date.now();
+    if (!map || typeof map !== "object" || Array.isArray(map)) return {};
+    const entries = [];
+    for (const [id, val] of Object.entries(map)) {
+      if (!/^[A-Za-z0-9_-]{20,128}$/.test(id)) continue;
+      const isObj = val && typeof val === "object";
+      const numAt = isObj ? (Number(val.at) || 0) : (Number(val) || 0);
+      const outcome = isObj && val.outcome === "gone" ? "gone" : "saved";
+      if (numAt <= 0 || ts - numAt > FINISHED_JOB_TTL_MS || numAt > ts + 60000) continue;
+      entries.push([id, {at: numAt, outcome}]);
+    }
+    entries.sort((a, b) => b[1].at - a[1].at);
+    return Object.fromEntries(entries.slice(0, FINISHED_JOB_MAX));
+  }
+
+  function pruneActiveJobs(list, now, finishedMap) {
+    const ts = now !== undefined ? now : Date.now();
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const kept = [];
+    for (const entry of list) {
+      if (!entry || typeof entry !== "object") continue;
+      const id = /^[A-Za-z0-9_-]{20,128}$/.test(String(entry.id || "")) ? entry.id : "";
+      const fileUrl = safeDownloadUrl(entry.fileUrl);
+      if (!id || !fileUrl || seen.has(id)) continue;
+      if (finishedMap && Object.prototype.hasOwnProperty.call(finishedMap, id)) continue;
+      const savedAt = Number(entry.savedAt) || 0;
+      const hb = Number(entry.heartbeatAt) || 0;
+      const activityAt = Math.max(savedAt, hb);
+      const resumableFuture = Number(entry.resumableUntil) > 0 && Number(entry.resumableUntil) * 1000 > ts;
+      const withinTtl = activityAt > 0 && ts - activityAt <= ACTIVE_JOB_TTL_MS && activityAt <= ts + 60000;
+      if (!withinTtl && !resumableFuture) continue;
+      if (!entry.siteId || !ACTIVE_JOB_PHASES.includes(entry.phase)) continue;
+      seen.add(id);
+      kept.push(Object.assign({}, entry, {id, fileUrl}));
+    }
+    kept.sort((a, b) => Math.max(Number(b.heartbeatAt) || 0, Number(b.savedAt) || 0) - Math.max(Number(a.heartbeatAt) || 0, Number(a.savedAt) || 0));
+    return kept.slice(0, ACTIVE_JOB_MAX);
+  }
+
+  function adoptableActiveJobs(list, siteId, existingIds, tabId, now) {
+    const ts = now !== undefined ? now : Date.now();
+    const existing = existingIds instanceof Set ? existingIds : new Set(existingIds || []);
+    return pruneActiveJobs(list, ts).filter((entry) =>
+      entry.siteId === siteId
+      && !existing.has(entry.id)
+      && entry.tabId !== tabId
+      && ts - (Number(entry.heartbeatAt) || 0) > ACTIVE_JOB_STALE_MS
+    );
+  }
+
   if (typeof module === "object" && module.exports) {
-    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, isVideoPage, targetUrl, videoLinkTarget, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
+    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, videoKeyFromUrl, needsRouteLookup, isVideoPage, targetUrl, videoLinkTarget, videoLinkInfo, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, TARGET_MAX_AGE_MS, ACTIVE_JOB_TTL_MS, ACTIVE_JOB_HEARTBEAT_MS, ACTIVE_JOB_STALE_MS, ACTIVE_JOB_MAX, FINISHED_JOB_TTL_MS, FINISHED_JOB_MAX, serializeActiveJob, pruneFinishedActiveJobs, pruneActiveJobs, adoptableActiveJobs, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
     return;
   }
 
@@ -770,7 +906,8 @@
             kind: typeof data.error_kind === "string" ? data.error_kind : "",
             transient: data.transient === true || status === 429 || status >= 500,
             retryAfter,
-            supporter: (data.category === "size" && !supporterActive()) || (data.error_kind === "rate_limited_daily_downloads" && !supporterActive()),
+            supporter: !supporterActive() && (data.category === "size" ||
+              ["rate_limited_daily_downloads", "tier_3_free_paused", "supporter_required", "free_hd_allowance_used"].includes(data.error_kind)),
           }));
         },
         onerror: () => fail("Can't reach NSFWDL. Check your connection."),
@@ -830,6 +967,8 @@
   let supporterCheckedAt = 0;
   let supporterLimitBytes = null;
   let supporterDailyLimit = null;
+  let supporterFairUse = "";
+  let supporterCanUpgrade = false;
   const SUPPORTER_STATUS_TTL_MS = 30000;
   let supporterStatusRequest = null;
   let supporterStatusToken = "";
@@ -857,22 +996,18 @@
     supporter = null;
     supporterLimitBytes = null;
     supporterDailyLimit = null;
+    supporterFairUse = "";
+    supporterCanUpgrade = false;
     supporterChecked = false;
     supporterCheckedAt = 0;
     writeValue("supporter", null);
   }
 
-  // Checks a stored session once per page, before the first format list.
-  // Re-reads the storage first: another tab may have added or removed it.
-  async function checkSupporter() {
-    const stored = readSupporter();
-    if (!stored || !supporter || stored.token !== supporter.token) {
-      supporterChecked = false;
-      supporterLimitBytes = null;
-      supporterCheckedAt = 0;
-    }
-    supporter = stored;
-    if (!supporterToken()) { linkFromSite(); return; }
+  // Checks the active Supporter session once per page without ever calling
+  // linkFromSite(), preventing any re-entrant await cycle when called from
+  // inside linkFromSite().
+  async function fetchSupporterStatus() {
+    if (!supporterToken()) return;
     if (supporterChecked && Date.now() - supporterCheckedAt < SUPPORTER_STATUS_TTL_MS) return;
     const checkedToken = supporterToken();
     if (supporterStatusRequest && supporterStatusToken === checkedToken) return supporterStatusRequest;
@@ -881,8 +1016,9 @@
     supporterStatusRequest = (async () => {
       try {
         const status = await api("GET", "/api/supporter/status", null, 15000);
-        if (supporterToken() !== checkedToken || readSupporter()?.token !== checkedToken) {
-          supporter = readSupporter();
+        const storedNow = readSupporter();
+        if (supporterToken() !== checkedToken || (storedNow && storedNow.token !== checkedToken)) {
+          supporter = storedNow;
           supporterLimitBytes = null;
           supporterChecked = false;
           supporterCheckedAt = 0;
@@ -893,13 +1029,18 @@
           if (Number(status.expires_at)) supporter = {token: supporter.token, expiresAt: Number(status.expires_at)};
           supporterLimitBytes = Number(status.size_limit_bytes) > 0 ? Number(status.size_limit_bytes) : null;
           supporterDailyLimit = resolveSupporterDailyLimit(status);
+          supporterCanUpgrade = Number(status.plus?.upgrade_cents) > 0;
+          supporterFairUse = status.supporter_daily_bytes > 0 && status.supporter_plus_daily_bytes > 0
+            ? `Fair use ${status.supporter_daily_bytes / 1e9} GB/day (Plus ${status.supporter_plus_daily_bytes / 1e9} GB/day), then reduced speed.`
+            : "";
           supporterCheckedAt = Date.now();
           writeValue("supporter", supporter);
         }
         noteMaintenance(status.maintenance);
       } catch (error) {
-        if (supporterToken() !== checkedToken || readSupporter()?.token !== checkedToken) {
-          supporter = readSupporter();
+        const storedNow = readSupporter();
+        if (supporterToken() !== checkedToken || (storedNow && storedNow.token !== checkedToken)) {
+          supporter = storedNow;
           supporterLimitBytes = null;
           supporterChecked = false;
           supporterCheckedAt = 0;
@@ -917,6 +1058,20 @@
     return supporterStatusRequest;
   }
 
+  // Checks a stored session once per page, before the first format list.
+  // Re-reads the storage first: another tab may have added or removed it.
+  async function checkSupporter() {
+    const stored = readSupporter();
+    if (!stored || !supporter || stored.token !== supporter.token) {
+      supporterChecked = false;
+      supporterLimitBytes = null;
+      supporterCheckedAt = 0;
+    }
+    supporter = stored;
+    if (!supporterToken()) { await linkFromSite(); return; }
+    return fetchSupporterStatus();
+  }
+
   // With no session of its own, asks nsfwdl.com (at most every 20 s, and
   // again when the tab comes back into view) whether this browser has a key
   // active on the site. That works only when the manager sends the site's
@@ -927,13 +1082,14 @@
     if (siteLink) return siteLink;
     if (Date.now() - siteLinkAt < SITE_LINK_EVERY_MS) return Promise.resolve(false);
     siteLinkAt = Date.now();
-    siteLink = api("POST", "/api/supporter/link", {client: "userscript"}, 8000).then(async (data) => {
+    siteLink = api("POST", "/api/supporter/link", {client: "userscript"}, 4000).then(async (data) => {
+      if (readValue("siteLink", true) === false) return false;
       if (supporterToken() || data.tier !== "supporter" || typeof data.session_token !== "string" || !data.session_token) return false;
       supporter = {token: data.session_token, expiresAt: Number(data.expires_at) || 0};
       writeValue("supporter", supporter);
       supporterChecked = false;
       supporterCheckedAt = 0;
-      await checkSupporter();
+      await fetchSupporterStatus();
       return supporterActive();
     }, () => false).finally(() => { siteLink = null; });
     return siteLink;
@@ -992,7 +1148,7 @@
     if (keys.length > HISTORY_LIMIT) for (const old of keys.slice(0, keys.length - HISTORY_LIMIT)) delete history[old];
     writeValue("history", history);
     marksSeen = new WeakMap();
-    scheduleMarks();
+    scheduleMarks(true);
   }
 
   function clearHistory() {
@@ -1000,6 +1156,7 @@
     marksSeen = new WeakMap();
     writeValue("history", {});
     for (const img of document.querySelectorAll("[data-nsfwdl-saved]")) img.removeAttribute("data-nsfwdl-saved");
+    scheduleMarks(true);
   }
 
   // ── Telling the visitor when they're elsewhere ─────────────────────────
@@ -1071,12 +1228,13 @@
     .body { padding: 12px 14px; overflow-y: auto; }
     h4 { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a99bc8; }
     .section + .section { margin-top: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 7px; }
-    .card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 58px; padding: 9px 10px; border: 1px solid rgba(196,181,253,.22); border-radius: 12px; background: rgba(46,26,77,.5); color: #fff; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
+    .card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 58px; padding: 9px 10px; border: 1px solid rgba(196,181,253,.22); border-radius: 12px; background: rgba(46,26,77,.5); color: #fff; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
     .card:hover { border-color: #fa2abf; background: rgba(250,42,191,.12); transform: translateY(-1px); }
-    .card .q { font-size: 15px; font-weight: 850; }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; width: 100%; }
+    .card .q { font-size: 14.5px; font-weight: 850; }
     .card .s { font-size: 11px; font-weight: 600; color: #a99bc8; }
-    .card .badge { position: absolute; top: 7px; right: 7px; padding: 1px 5px; border-radius: 6px; background: rgba(250,42,191,.16); color: #f9a8d4; font-size: 9px; font-weight: 800; }
+    .card .badge { flex: none; padding: 1px 5px; border-radius: 6px; background: rgba(250,42,191,.16); color: #f9a8d4; font-size: 8.5px; font-weight: 800; white-space: nowrap; }
     .card.rec { border-color: rgba(167,139,250,.6); }
     .card.locked { border-style: dashed; background: rgba(245,158,11,.06); }
     .card.locked .s { color: #fbbf24; }
@@ -1233,19 +1391,35 @@
   const maintRegion = el("div", {class: "maint-region", role: "status", "aria-live": "polite"});
   const panelContent = el("div", {class: "panel-content"});
   const panelBody = el("div", {class: "body"}, [maintRegion, panelContent]);
-  const footSettingsBtn = el("button", {class: "linkbtn", type: "button", text: "⚙ Settings", onclick: () => { state.view = state.view === "settings" ? (state.bulk.selecting ? "bulk" : "pick") : "settings"; state.supporterMessage = ""; render(); }});
+  const footSettingsBtn = el("button", {class: "linkbtn", type: "button", text: "⚙ Settings", onclick: () => {
+    if (state.view === "settings") {
+      state.supporterMessage = "";
+      const reloadUrl = state.reloadTargetUrl || state.pageUrl;
+      state.reloadTargetUrl = "";
+      if (state.bulk.selecting) { state.view = "bulk"; render(); }
+      else if (!state.target && reloadUrl) openPanelFor(reloadUrl, {oneClick: false});
+      else { state.view = "pick"; render(); }
+      return;
+    }
+    state.view = "settings";
+    state.supporterMessage = "";
+    render();
+  }});
   const footOpenLink = externalLink(NSFWDL, "Open on NSFWDL ↗");
   const panelFoot = el("div", {class: "foot"}, [el("span", {text: "No pop-ups. No redirects."}), el("span", {class: "links"}, [footSettingsBtn, footOpenLink])]);
   panel.append(panelHead, panelBody, panelFoot);
   const dock = el("div", {class: "dock", role: "group", "aria-label": "NSFWDL download button"});
   root.append(panel, dock);
 
+  let nextJobUid = 1;
+  const TAB_ID = Math.random().toString(36).slice(2, 12);
   const state = {
     open: false,
     collapsed: readValue("collapsed", false) === true,
     view: "pick",          // "pick" | "settings"
     pageUrl: "",           // the video page this button is for
-    target: null,          // {url, info, choices, error, loading, token}
+    target: null,          // {url, info, choices, error, loading, loadedAt}
+    reloadTargetUrl: "",   // thumbnail/video URL to reload on return after Logout
     jobs: [],
     token: 0,
     primaryButton: null,
@@ -1268,6 +1442,8 @@
       holdUntil: 0,        // a busy answer holds the whole batch until then
       failStreak: 0,
       announced: false,
+      unconfirmedOpen: true,
+      failedOpen: false,
       preset: settings.quality === "ask" ? "best" : settings.quality,
       skipSaved: true,
     },
@@ -1465,32 +1641,46 @@
   // open starts that quality straight away.
   function openPanelFor(url, options) {
     state.view = "pick";
-    const sameTarget = state.target && state.target.url === url && (state.target.choices || state.target.loading);
-    if (!sameTarget) loadFormats(url, Boolean(options && options.oneClick));
+    state.reloadTargetUrl = "";
+    const freshTarget = state.target && state.target.url === url && (
+      state.target.loading
+      || (state.target.choices && Date.now() - (state.target.loadedAt || 0) < TARGET_MAX_AGE_MS)
+    );
+    if (!freshTarget) loadFormats(url, Boolean(options && options.oneClick));
     else refreshSupporterEntitlement();
     openPanel();
   }
 
+  async function extractForUrl(url, pagePath) {
+    const payload = {url, mode: "validated", device: deviceClass(), page_path: pagePath};
+    if (needsRouteLookup(url)) {
+      const route = await api("POST", "/api/route", {url, page_path: pagePath}, 20000);
+      payload.mode = route.mode || "validated";
+      if (route.source) payload.expected_source = route.source;
+    } else {
+      const directSite = siteFor(new URL(url).hostname);
+      if (directSite) payload.expected_source = directSite.id;
+    }
+    return api("POST", "/api/extract", payload, 60000);
+  }
+
   async function loadFormats(url, oneClick) {
     const token = ++state.token;
-    state.target = {url, info: null, choices: null, error: null, loading: true};
+    state.target = {url, info: null, choices: null, error: null, loading: true, loadedAt: 0};
     render();
     try {
       await checkSupporter();
-      const route = await api("POST", "/api/route", {url, page_path: PAGE_PATH}, 20000);
-      const payload = {url, mode: route.mode || "validated", device: deviceClass(), page_path: PAGE_PATH};
-      if (route.source) payload.expected_source = route.source;
-      const data = await api("POST", "/api/extract", payload, 60000);
       await siteLinkSettled();
+      const data = await extractForUrl(url, PAGE_PATH);
       if (token !== state.token) return;
       const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
-      state.target = {url, info: data, choices, error: null, loading: false, sizeRefusal: null};
+      state.target = {url, info: data, choices, error: null, loading: false, sizeRefusal: null, loadedAt: Date.now()};
       const preferred = oneClick ? pickPreferred(choices, settings.quality) : null;
       if (preferred) startJob(preferred);
       else render();
     } catch (error) {
       if (token !== state.token) return;
-      state.target = {url, info: null, choices: null, error, loading: false};
+      state.target = {url, info: null, choices: null, error, loading: false, loadedAt: 0};
       render();
     }
   }
@@ -1513,7 +1703,7 @@
       type: "button", "aria-label": label,
       disabled: choice.overPlanLimit || choice.sizeRefused,
       onclick: () => (choice.locked ? window.open(NSFWDL + "/supporter?from=userscript", "_blank", "noopener,noreferrer") : startJob(choice)),
-    }, [choice.badge ? el("span", {class: "badge", text: choice.badge}) : null, el("span", {class: "q", text: choice.label}), el("span", {class: "s", text: sub})]);
+    }, [el("span", {class: "card-top"}, [el("span", {class: "q", text: choice.label}), choice.badge ? el("span", {class: "badge", text: choice.badge}) : null]), el("span", {class: "s", text: sub})]);
   }
 
   function formatCapText() {
@@ -1548,7 +1738,7 @@
     }
     if (choices.some((c) => c.locked)) {
       section.append(el("p", {class: "note"}, [
-        "🔒 " + lockReasons(choices) + " A paid ", externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (from $3) unlocks them. Have a key? ",
+        "🔒 " + lockReasons(choices, target.info || {}) + " A paid ", externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " unlocks them. Have a key? ",
         el("button", {class: "linkbtn", type: "button", text: "Enter it in Settings", onclick: () => { state.view = "settings"; render(); }}),
       ]));
     }
@@ -1559,6 +1749,8 @@
     if (!job || !job.fileUrl) return false;
     const runToken = (job.runToken || 0) + 1;
     job.runToken = runToken;
+    job.handoffStarted = true;
+    job.resaveGraceUntil = Date.now() + 8000;
     updateJob(job, {phase: "saving"});
     saveFile(job.fileUrl + "?via=tap");
     followHandoff(job, runToken);
@@ -1573,23 +1765,31 @@
     const track = el("div", {class: "track", role: "progressbar", "aria-label": "Download progress", "aria-valuemin": "0", "aria-valuemax": "100"}, [bar]);
     if (view.mode === "measured" || (view.mode === "paused" && view.fraction > 0)) track.setAttribute("aria-valuenow", String(Math.floor(view.fraction * 100)));
     if (view.mode === "done") track.setAttribute("aria-valuenow", "100");
-    const row = el("div", {class: "job"}, [
+    const resumable = isJobResumable(job, now) && (Number(job.bytesSent) > 0 || job.phase === "paused");
+    const rowSig = [job.fairUseNotice || "", job.note || "", resumable ? "1" : "0", supporterCanUpgrade ? "1" : "0"].join("|");
+    const row = el("div", {class: "job", "data-job-uid": String(job.uid), "data-job-sig": rowSig}, [
       el("div", {class: "jt", text: job.title}),
       el("div", {class: "jq", text: [job.label, job.sizeBytes ? (job.sizeExact ? "" : "~") + formatBytes(job.sizeBytes) : ""].filter(Boolean).join(" · ")}),
       track,
       el("p", {class: "line" + (view.mode === "error" ? " error" : ""), "aria-live": "polite", text: view.text}),
     ]);
+    if (job.fairUseNotice) row.append(el("p", {class: "note job-note", role: "status", text: job.fairUseNotice}));
     if (job.note) row.append(el("p", {class: "note job-note", text: job.note}));
     // Reserved for a possible sponsor message while a file is prepared. It
     // stays empty and hidden: the script shows no ads and loads nothing from
     // third parties. Adding anything here would require declaring
     // "@antifeature ads" in the header first.
     if (job.phase === "queued" || job.phase === "preparing") row.append(el("div", {class: "sponsor-slot", "data-slot": "reserved", hidden: true}));
-    const resumable = isJobResumable(job, now) && (Number(job.bytesSent) > 0 || job.phase === "paused");
     const startNewJob = () => {
       job.runToken = (job.runToken || 0) + 1;
       if (job.bulk) retryBulk([job]);
-      else { removeJob(job); startJob(job.choice, job.target); }
+      else if (job.choice) { removeJob(job); startJob(job.choice, job.target); }
+      else if (job.target && job.target.url) {
+        Object.assign(job, {phase: "waiting", id: null, fileUrl: null, error: "", errorKind: "", supporter: false, sizeAlternative: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, handoffStarted: false, resaveGraceUntil: 0, refRetried: false, slotWaitSince: 0, notBefore: 0});
+        syncStoredActiveJobs();
+        pump();
+        render();
+      }
     };
     const startOver = () => {
       if (job.fileUrl && job.phase !== "failed") {
@@ -1610,7 +1810,25 @@
       if (job.fileUrl && ["saving", "receiving", "stalled", "saved", "unconfirmed"].includes(job.phase)) {
         const primarySave = job.phase === "stalled" || job.phase === "unconfirmed";
         const label = primarySave ? "⬇ Save the file" : "Didn't start? Save again";
-        const again = el("a", {class: "btn " + (primarySave ? "btn-primary" : "btn-ghost"), href: job.fileUrl + "?via=tap", rel: "noopener noreferrer", text: label, onclick: noteHandOver});
+        const restartUnconfirmed = job.phase === "unconfirmed";
+        const again = el("a", {
+          class: "btn " + (primarySave ? "btn-primary" : "btn-ghost"),
+          href: job.fileUrl + "?via=tap",
+          rel: "noopener noreferrer",
+          text: label,
+          onclick: restartUnconfirmed ? () => {
+            noteHandOver();
+            setTimeout(() => {
+              if (job.phase !== "unconfirmed") return;
+              const runToken = (job.runToken || 0) + 1;
+              job.runToken = runToken;
+              job.handoffStarted = true;
+              job.resaveGraceUntil = Date.now() + 8000;
+              updateJob(job, {phase: "saving"});
+              followHandoff(job, runToken);
+            }, 0);
+          } : noteHandOver,
+        });
         again.referrerPolicy = "no-referrer";
         actions.append(again);
       }
@@ -1620,6 +1838,7 @@
     if (job.phase === "failed" && job.sizeAlternative) actions.append(el("button", {class: "btn btn-primary", type: "button", text: `Download ${job.sizeAlternative.label} instead`, onclick: () => startJob(job.sizeAlternative, job.target)}));
     if (job.phase === "failed" && job.errorKind === "expired_format_ref" && job.target) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Refresh formats", onclick: () => loadFormats(job.target.url, false)}));
     if (job.phase === "failed" && job.supporter) actions.append(externalLink(NSFWDL + "/supporter?from=" + (job.supporterFrom || "userscript"), "Supporter options", "btn btn-ghost"));
+    if (job.fairUseNotice && supporterCanUpgrade) actions.append(externalLink(NSFWDL + "/supporter?from=userscript#activation-form", "Upgrade to Plus", "btn btn-ghost"));
     if (actions.children.length) row.append(actions);
     return row;
   }
@@ -1628,11 +1847,11 @@
     if (!state.jobs.length) return [];
     const single = state.jobs.filter((job) => !job.bulk);
     const section = el("div", {class: "section"}, [bulkSummary(), single.length ? el("h4", {text: "Your downloads"}) : null, ...single.slice().reverse().map(jobRow)]);
-    if (hasUnsavedJobs()) section.append(el("p", {class: "note keep-open", text: "Stay on this page until your files start saving. You can open other videos in a new tab."}));
+    if (hasUnsavedJobs()) section.append(el("p", {class: "note keep-open", text: "Keep this tab open until your files finish saving (closing the tab stops active jobs; navigating to another page on this site resumes them automatically, or open other videos in a new tab)."}));
     if (state.dailyLeft !== null && state.dailyLeft !== undefined && !supporterActive()) {
       section.append(el("p", {class: "note"}, [
         (state.dailyLeft === 1 ? "1 free download" : state.dailyLeft + " free downloads") + " left today. A ",
-        externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (from $3, card or PayPal) raises it to 300 a day.",
+        externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (card, PayPal or crypto) raises it to " + (supporterDailyLimit || 300) + " a day.",
       ]));
     }
     const saved = Number(readValue("savedCount", 0)) || 0;
@@ -1655,8 +1874,8 @@
     const position = el("select", {"aria-label": "Button position", onchange: (event) => { settings.position = event.target.value === "left" ? "left" : "right"; saveSettings(); applyPosition(); }},
       [["right", "Bottom right"], ["left", "Bottom left"]].map(([value, text]) => el("option", {value, text, selected: settings.position === value})));
     const thumbs = el("input", {type: "checkbox", checked: settings.thumbs, onchange: (event) => { settings.thumbs = event.target.checked; saveSettings(); }});
-    const marks = el("input", {type: "checkbox", checked: settings.marks, onchange: (event) => { settings.marks = event.target.checked; saveSettings(); marksSeen = new WeakMap(); scheduleMarks(); renderDock(); }});
-    const bulk = el("input", {type: "checkbox", checked: settings.bulk, onchange: (event) => { settings.bulk = event.target.checked; saveSettings(); listingCheckedAt = 0; lastHref = ""; sync(); }});
+    const marks = el("input", {type: "checkbox", checked: settings.marks, onchange: (event) => { settings.marks = event.target.checked; saveSettings(); marksSeen = new WeakMap(); scheduleMarks(true); renderDock(); }});
+    const bulk = el("input", {type: "checkbox", checked: settings.bulk, onchange: (event) => { settings.bulk = event.target.checked; saveSettings(); listingCheckedAt = 0; listingHref = ""; lastHref = ""; sync(); }});
     const remembered = Object.keys(history).length;
     return [
       el("label", {class: "setting"}, ["Preferred quality", quality, el("small", {text: "With a preferred quality, one click on Download starts it straight away."})]),
@@ -1680,16 +1899,26 @@
   // Supporter key: entered once, exchanged for a session token on nsfwdl.com.
   function supporterSetting() {
     const message = el("p", {class: "note", role: "status", "aria-live": "polite", text: state.supporterMessage || ""});
+    const terms = el("small", {}, [
+      supporterFairUse ? supporterFairUse + " " : "", "Limits may change. See the ",
+      externalLink(NSFWDL + "/terms#supporter-passes", "Supporter pass terms"), ".",
+    ]);
     if (supporterActive()) {
       const until = new Date(supporter.expiresAt * 1000).toLocaleString();
       const dailyLimitText = supporterDailyLimit ? "Up to " + supporterDailyLimit + " downloads a day" : "Up to 300 downloads a day";
       return el("div", {class: "setting supporter"}, [
         el("span", {text: "Supporter key"}),
         el("small", {text: "✓ Supporter active until " + until + ". " + dailyLimitText + " (including 1080p and 4K) and files up to " + formatCapText() + " are unlocked."}),
+        terms,
         el("div", {class: "row"}, [el("button", {class: "btn btn-ghost", type: "button", text: "Remove from this browser", onclick: async () => {
+          state.token += 1;
+          state.reloadTargetUrl = (state.target && state.target.url) || state.reloadTargetUrl || state.pageUrl || "";
+          state.target = null;
+          siteLink = null;
           await removeSupporter();
           state.supporterMessage = "Supporter session removed. A key active on nsfwdl.com isn't picked up again until you enter one here.";
-          resetTargetLocks();
+          state.target = null;
+          if (state.bulk.config) state.bulk.configAt = 0;
           render();
         }})]),
         message,
@@ -1738,7 +1967,8 @@
     return el("div", {class: "setting supporter"}, [
       el("span", {text: "Supporter key"}),
       form,
-      el("small", {}, ["Unlocks up to 300 downloads a day (including 1080p and 4K) and files over 500 MB. ", externalLink(NSFWDL + "/supporter?from=userscript", "Get a key"), ". The key is exchanged on nsfwdl.com for a session; only that session is kept here. A key works in up to 3 browsers or devices at once. Activated it on nsfwdl.com in this browser? Most managers let the script pick it up by itself."]),
+      el("small", {}, ["Unlocks higher daily limits, larger files, and 1080p and 4K when available. ", externalLink(NSFWDL + "/supporter?from=userscript", "Get a key"), ". The key is exchanged on nsfwdl.com for a session; only that session is kept here. A key works in up to 3 browsers or devices at once. Activated it on nsfwdl.com in this browser? Most managers let the script pick it up by itself."]),
+      terms,
       message,
     ]);
   }
@@ -1773,12 +2003,48 @@
     root.className = "root " + settings.position;
   }
 
-  function render() {
+  function updateJobRowInPlace(job) {
+    if (!job || !job.uid) return false;
+    const row = panelContent.querySelector('.job[data-job-uid="' + job.uid + '"]');
+    if (!row) return false;
+    const now = Date.now();
+    const resumable = isJobResumable(job, now) && (Number(job.bytesSent) > 0 || job.phase === "paused");
+    const rowSig = [job.fairUseNotice || "", job.note || "", resumable ? "1" : "0", supporterCanUpgrade ? "1" : "0"].join("|");
+    if (row.getAttribute("data-job-sig") !== rowSig) {
+      row.replaceWith(jobRow(job));
+      return true;
+    }
+    const view = jobView(job, now);
+    const bar = row.querySelector(".bar");
+    const track = row.querySelector(".track");
+    const line = row.querySelector(".line");
+    if (!bar || !track || !line) return false;
+    const nextClass = "bar " + view.mode;
+    const modeChanged = bar.className !== nextClass;
+    if (modeChanged) bar.style.transition = "none";
+    bar.className = nextClass;
+    if (view.mode === "measured" || (view.mode === "paused" && view.fraction > 0)) {
+      bar.style.width = (view.fraction * 100).toFixed(1) + "%";
+      track.setAttribute("aria-valuenow", String(Math.floor(view.fraction * 100)));
+    } else {
+      bar.style.width = "";
+      if (view.mode === "done") track.setAttribute("aria-valuenow", "100");
+      else track.removeAttribute("aria-valuenow");
+    }
+    if (modeChanged) { void bar.offsetWidth; bar.style.transition = ""; }
+    line.className = "line" + (view.mode === "error" ? " error" : "");
+    line.textContent = view.text;
+    return true;
+  }
+
+  function render(opts) {
     refreshDockLabel();
     updateTitle();
     if (!state.open) { panel.hidden = true; return; }
-    const keepScroll = panelBody.scrollTop;
     updateMaintenanceBanner();
+    if (opts && opts.fromJob && (state.view === "settings" || state.view === "bulk")) return;
+    if (opts && opts.fromJob && opts.progressOnly && state.view === "pick" && opts.job && updateJobRowInPlace(opts.job)) return;
+    const keepScroll = panelBody.scrollTop;
     if (state.view === "settings") {
       updateHeader("Settings", "Stored only in your userscript manager");
       panelContent.replaceChildren(...settingsBody());
@@ -1803,6 +2069,68 @@
     panel.hidden = false;
   }
 
+  function readFinishedActiveJobs(now) {
+    return pruneFinishedActiveJobs(readValue("finishedActiveJobs", {}), now !== undefined ? now : Date.now());
+  }
+
+  function markFinishedActiveJob(id, outcome, now) {
+    if (!id) return;
+    const ts = now !== undefined ? now : Date.now();
+    const map = readFinishedActiveJobs(ts);
+    map[id] = {at: ts, outcome: outcome === "gone" ? "gone" : "saved"};
+    writeValue("finishedActiveJobs", pruneFinishedActiveJobs(map, ts));
+  }
+
+  function isJobOwnedByOtherTab(id, now) {
+    if (!inPage || !id) return false;
+    const ts = now !== undefined ? now : Date.now();
+    const stored = readValue("activeJobs", []);
+    if (!Array.isArray(stored)) return false;
+    const entry = stored.find((item) => item && item.id === id);
+    return Boolean(entry && entry.tabId !== TAB_ID && Number(entry.heartbeatAt) > 0 && ts - Number(entry.heartbeatAt) <= ACTIVE_JOB_STALE_MS);
+  }
+
+  let activeHeartbeatTimer = 0;
+  function syncStoredActiveJobs(options) {
+    if (!inPage) return;
+    const releasing = Boolean(options && options.releasing);
+    const now = Date.now();
+    const finishedMap = readFinishedActiveJobs(now);
+    const stored = pruneActiveJobs(readValue("activeJobs", []), now, finishedMap);
+    const finishedIds = new Set(state.jobs.filter((job) => job.id && FINISHED.includes(job.phase)).map((job) => job.id));
+    const foreignFresh = new Set();
+    for (const entry of stored) {
+      if (entry.tabId !== TAB_ID && Number(entry.heartbeatAt) > 0 && now - Number(entry.heartbeatAt) <= ACTIVE_JOB_STALE_MS) {
+        foreignFresh.add(entry.id);
+      }
+    }
+    const localMap = new Map();
+    for (const job of state.jobs) {
+      const serialized = serializeActiveJob(job, site.id, TAB_ID, now);
+      if (!serialized || foreignFresh.has(serialized.id)) continue;
+      if (releasing) {
+        serialized.heartbeatAt = 0;
+        serialized.savedAt = now;
+      } else {
+        serialized.heartbeatAt = now;
+      }
+      localMap.set(serialized.id, serialized);
+    }
+    const merged = [];
+    for (const entry of stored) {
+      if (foreignFresh.has(entry.id)) { merged.push(entry); continue; }
+      if (finishedIds.has(entry.id) || localMap.has(entry.id) || entry.tabId === TAB_ID) continue;
+      merged.push(entry);
+    }
+    for (const entry of localMap.values()) merged.push(entry);
+    const next = pruneActiveJobs(merged, now, finishedMap);
+    writeValue("activeJobs", next);
+    clearTimeout(activeHeartbeatTimer);
+    if (!releasing && next.some((entry) => entry.tabId === TAB_ID)) {
+      activeHeartbeatTimer = setTimeout(() => syncStoredActiveJobs(), ACTIVE_JOB_HEARTBEAT_MS);
+    }
+  }
+
   function removeJob(job) {
     state.jobs = state.jobs.filter((item) => item !== job);
   }
@@ -1810,9 +2138,15 @@
   function updateJob(job, changes) {
     const before = job.phase;
     Object.assign(job, changes);
-    if (changes.phase === "saved" && !job.counted) {
-      job.counted = true;
-      writeValue("savedCount", (Number(readValue("savedCount", 0)) || 0) + 1);
+    if (changes.phase === "saved") {
+      const now = Date.now();
+      const finished = readFinishedActiveJobs(now);
+      const alreadySaved = Boolean(job.id && finished[job.id] && finished[job.id].outcome === "saved");
+      if (job.id) markFinishedActiveJob(job.id, "saved", now);
+      if (!job.counted) {
+        job.counted = true;
+        if (!alreadySaved) writeValue("savedCount", (Number(readValue("savedCount", 0)) || 0) + 1);
+      }
     }
     if (changes.phase && changes.phase !== before) {
       // A batch notifies once when it pauses or ends, not for every video.
@@ -1825,7 +2159,7 @@
           // The browser held the file back (0 bytes fetched: Chrome asks once
           // per site before several downloads). Stop so NSFWDL doesn't prepare
           // files nobody gets.
-          pauseBulk("stalled", "Your browser held a file back instead of saving it. Allow multiple downloads for this site (the icon at the right of the address bar), and the batch continues.");
+          pauseBulk("stalled", "Your browser held a file back instead of saving it. Allow multiple downloads for this site (the icon at the right of the address bar), and the batch continues.", true);
         } else {
           if (!state.open) {
             state.view = "pick";
@@ -1846,7 +2180,8 @@
       // A slot may have freed up, or a paused job needs a wake timer for its release.
       if (!jobHoldsSlot(job) || changes.phase === "paused") pump();
     }
-    render();
+    if (job.id) syncStoredActiveJobs();
+    render({fromJob: true, progressOnly: !changes.phase || changes.phase === before, job});
   }
 
   // Starts waiting jobs, oldest first, while fewer than the limit run.
@@ -1915,7 +2250,8 @@
     }
     const title = (target && target.info && target.info.title) || site.name + " video";
     const job = {
-      choice, target, title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact,
+      uid: nextJobUid++,
+      choice, target, title, label: choice.label, height: choice.height || 0, fps: choice.fps || 0, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact, handoffStarted: false,
       phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
     };
     state.jobs.push(job);
@@ -1946,12 +2282,9 @@
   // and take the batch's quality preset.
   async function resolveBulkChoice(job) {
     await checkSupporter();
-    const url = job.target.url;
-    const route = await api("POST", "/api/route", {url, page_path: BULK_PAGE_PATH}, 20000);
-    const payload = {url, mode: route.mode || "validated", device: deviceClass(), page_path: BULK_PAGE_PATH};
-    if (route.source) payload.expected_source = route.source;
-    const data = await api("POST", "/api/extract", payload, 60000);
     await siteLinkSettled();
+    const url = job.target.url;
+    const data = await extractForUrl(url, BULK_PAGE_PATH);
     const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
     job.target.choices = choices;
     job.target.info = data;
@@ -1962,16 +2295,66 @@
     Object.assign(job, {choice, choiceAt: Date.now(), title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact, note});
   }
 
+  // Single restored job retrying without a cached format_ref: re-extracts
+  // the video's formats and picks the same height/fps (never upgrading above
+  // the user's chosen height when recorded).
+  async function resolveRestoredChoice(job) {
+    await checkSupporter();
+    await siteLinkSettled();
+    const url = job.target.url;
+    const data = await extractForUrl(url, PAGE_PATH);
+    const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
+    job.target.choices = choices;
+    job.target.info = data;
+    job.target.loadedAt = Date.now();
+    const unlocked = choices.filter((c) => !c.locked && !c.overPlanLimit && !c.sizeRefused);
+    const h = Number(job.height) || 0;
+    const fps = Number(job.fps) || 0;
+    const choice = h > 0
+      ? (unlocked.find((c) => c.height === h && (!fps || c.fps === fps))
+        || unlocked.find((c) => c.height === h)
+        || unlocked.find((c) => c.height > 0 && c.height <= h))
+      : (pickPreferred(choices, "best") || unlocked[unlocked.length - 1]);
+    if (!choice) throw Object.assign(new Error("No unlocked format was found for this video."), {transient: false});
+    const title = typeof data.title === "string" && data.title.trim() ? data.title.trim().slice(0, 200) : job.title;
+    Object.assign(job, {choice, title, label: choice.label, height: choice.height || 0, fps: choice.fps || 0, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact});
+  }
+
+  function failJob(job, error) {
+    const supporterSizeFailure = ["file_too_large_supporter", "file_exceeded_supporter_safety_ceiling"].includes(error && error.kind);
+    const freeSizeFailure = ["file_too_large_free", "file_exceeded_free_safety_ceiling"].includes(error && error.kind);
+    const sizeFailure = supporterSizeFailure || freeSizeFailure;
+    const sizeAlternative = sizeFailure && job.target && job.target.choices ? bestFittingFormat(job.target.choices, job.choice) : null;
+    if (sizeFailure && job.choice) {
+      job.choice.sizeRefused = true;
+      if (job.target) job.target.sizeRefusal = job.choice;
+    }
+    const permanentKind = ["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(error && error.kind);
+    updateJob(job, {
+      phase: "failed",
+      error: sizeFailure ? failureMessage(error.kind) : (error && error.message) || "This download failed.",
+      errorKind: error && error.kind,
+      retry: Boolean((error && error.transient) || (job.restored && job.target && job.target.url && !permanentKind)),
+      supporter: Boolean(error && error.supporter) || freeSizeFailure,
+      supporterFrom: error && error.kind === "rate_limited_daily_downloads" ? "userscript-cap"
+        : error && ["supporter_required", "free_hd_allowance_used"].includes(error.kind) ? "userscript-quality"
+        : "userscript-size",
+      sizeAlternative,
+    });
+    if (!state.open && !job.bulk) { state.open = true; renderDock(); render(); }
+  }
+
   async function runJob(job) {
     const runToken = (job.runToken || 0) + 1;
     job.runToken = runToken;
     job.phase = "starting";   // holds its slot from this moment
     job.notBefore = 0;
     job.busyWait = false;
-    render();
+    render({fromJob: true});
     try {
       if (job.bulk && job.choice && Date.now() - (job.choiceAt || 0) > BULK_REF_MAX_AGE_MS) job.choice = null;
-      if (!job.choice) await resolveBulkChoice(job);
+      if (job.bulk && !job.choice) await resolveBulkChoice(job);
+      else if (!job.bulk && !job.choice) await resolveRestoredChoice(job);
       if (job.runToken !== runToken) return;
       const started = await api("POST", "/api/download", {format_ref: job.choice.ref, page_path: job.bulk ? BULK_PAGE_PATH : PAGE_PATH}, 30000);
       if (job.runToken !== runToken) return;
@@ -1985,15 +2368,70 @@
         render();
         return;
       }
-      updateJob(job, {id, fileUrl, phase: started.state === "ready" ? "saving" : started.state === "queued" ? "queued" : "preparing", bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
-      if (started.state !== "ready") await waitUntilReady(job, runToken);
+      updateJob(job, {id, fileUrl, savedAt: Date.now(), handoffStarted: started.state === "ready", fairUseNotice: started.fair_use_notice, phase: started.state === "ready" ? "saving" : started.state === "queued" ? "queued" : "preparing", bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
+      let readyStatus = null;
+      if (started.state !== "ready") readyStatus = await waitUntilReady(job, runToken);
       if (job.runToken !== runToken) return;
+      if (isJobOwnedByOtherTab(job.id)) {
+        removeJob(job);
+        pump();
+        renderDock();
+        render();
+        return;
+      }
+      if (readyStatus && readyStatus.handoff === "delivered") {
+        const total = Number(readyStatus.total_bytes) > 0 ? Number(readyStatus.total_bytes) : (job.totalBytes || null);
+        updateJob(job, {phase: "saved", bytesSent: total || job.bytesSent || 0, totalBytes: total, resumableUntil: null});
+        return;
+      }
+      if (readyStatus && readyStatus.handoff === "receiving" && Number(readyStatus.bytes_sent) > 0) {
+        job.handoffStarted = true;
+        updateJob(job, {phase: "receiving"});
+        await followHandoff(job, runToken);
+        return;
+      }
+      job.handoffStarted = true;
       updateJob(job, {phase: "saving"});
       saveFile(fileUrl);
       await followHandoff(job, runToken);
-    } catch (error) {
+    } catch (thrown) {
       if (job.runToken !== runToken) return;
+      let error = thrown;
       if (error && error.kind === "rate_limited_active_downloads" && requeue(job, error.retryAfter)) return;
+      if (!job.bulk && error && error.kind === "expired_format_ref" && !job.refRetried && job.target && job.target.url) {
+        job.refRetried = true;
+        try {
+          await checkSupporter();
+          await siteLinkSettled();
+          const freshData = await extractForUrl(job.target.url, PAGE_PATH);
+          if (job.runToken !== runToken) return;
+          const freshChoices = normalizeFormats(freshData, supporterActive(), supporterLimitBytes);
+          job.target.info = freshData;
+          job.target.choices = freshChoices;
+          job.target.loadedAt = Date.now();
+          const prevChoice = job.choice;
+          const unlocked = freshChoices.filter((c) => !c.locked && !c.overPlanLimit && !c.sizeRefused);
+          const h = prevChoice && Number(prevChoice.height) > 0 ? Number(prevChoice.height) : 0;
+          const refreshedChoice = h > 0
+            ? (unlocked.find((c) => c.height === h && c.fps === prevChoice.fps)
+              || unlocked.find((c) => c.height === h)
+              || unlocked.find((c) => c.height > 0 && c.height <= h))
+            : (unlocked.find((c) => prevChoice && c.label === prevChoice.label) || pickPreferred(freshChoices, "best"));
+          if (refreshedChoice) {
+            job.choice = refreshedChoice;
+            job.label = refreshedChoice.label;
+            job.height = refreshedChoice.height || 0;
+            job.fps = refreshedChoice.fps || 0;
+            job.sizeBytes = refreshedChoice.sizeBytes;
+            job.sizeExact = refreshedChoice.sizeExact;
+            updateJob(job, {phase: "waiting", slotWaitSince: 0, notBefore: Date.now() + 50, id: null, fileUrl: null, handoffStarted: false, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
+            pump();
+            return;
+          }
+        } catch (refreshError) {
+          if (refreshError && refreshError.message) error = refreshError;
+        }
+      }
       if (job.bulk && error) {
         // The site or NSFWDL is busy: wait and try again, it is not a failure.
         if (BULK_WAIT_KINDS.includes(error.kind)) {
@@ -2014,24 +2452,11 @@
           job.choice = null;
           if (requeue(job, 1)) return;
         }
-        if (error.kind === "rate_limited_daily_downloads") pauseBulk("daily", "Today's downloads are used up, so the rest of this batch can't start today.");
+        if (["rate_limited_daily_downloads", "tier_3_free_paused"].includes(error.kind)) {
+          pauseBulk("daily", error.message, true);
+        }
       }
-      const sizeFailure = ["file_too_large_supporter", "file_exceeded_supporter_safety_ceiling"].includes(error && error.kind);
-      const sizeAlternative = sizeFailure && job.target ? bestFittingFormat(job.target.choices, job.choice) : null;
-      if (sizeFailure && job.choice) {
-        job.choice.sizeRefused = true;
-        if (job.target) job.target.sizeRefusal = job.choice;
-      }
-      updateJob(job, {
-        phase: "failed",
-        error: sizeFailure ? failureMessage(error.kind) : (error && error.message) || "This download failed.",
-        errorKind: error && error.kind,
-        retry: Boolean(error && error.transient),
-        supporter: Boolean(error && error.supporter),
-        supporterFrom: error && error.kind === "rate_limited_daily_downloads" ? "userscript-cap" : "userscript-size",
-        sizeAlternative,
-      });
-      if (!state.open && !job.bulk) { state.open = true; renderDock(); render(); }
+      failJob(job, error);
     }
   }
 
@@ -2041,22 +2466,23 @@
     while (Date.now() < deadline) {
       if (misses > 0) await sleep(pollBackoffMs(misses, pollDelay()));
       else await sleep(pollDelay());
-      if (job.runToken !== runToken) return;
+      if (job.runToken !== runToken) return null;
       let status;
       try {
         status = await api("GET", "/api/download/" + encodeURIComponent(job.id) + "/status", null, 20000);
         misses = 0;
       } catch (error) {
-        if (job.runToken !== runToken) return;
+        if (job.runToken !== runToken) return null;
         if (isTransientPollError(error)) {
           misses += 1;
           continue;
         }
         throw error;
       }
-      if (job.runToken !== runToken) return;
+      if (job.runToken !== runToken) return null;
       noteMaintenance(status.maintenance);
-      if (status.state === "ready") return;
+      job.fairUseNotice = status.fair_use_notice;
+      if (status.state === "ready") return status;
       if (status.state === "failed") {
         throw Object.assign(new Error(failureMessage(status.error_kind)), {kind: status.error_kind, transient: !["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(status.error_kind), supporter: /^file_(too_large|exceeded)_free/.test(String(status.error_kind || ""))});
       }
@@ -2067,7 +2493,7 @@
 
   function failureMessage(kind) {
     const messages = {
-      file_too_large_free: "This file is over the 500 MB free limit. Choose a smaller quality.",
+      file_too_large_free: "This file is over the free size limit. Choose a smaller quality.",
       file_exceeded_free_safety_ceiling: "This file turned out larger than the free allowance. Choose a smaller quality.",
       file_too_large_supporter: `This file exceeds your Supporter plan size limit (${formatCapText()}). Choose a smaller quality.`,
       file_exceeded_supporter_safety_ceiling: `This file exceeded your Supporter plan size limit (${formatCapText()}). Choose a smaller quality.`,
@@ -2117,6 +2543,7 @@
       }
       if (job.runToken !== runToken) return;
       noteMaintenance(status.maintenance);
+      job.fairUseNotice = status.fair_use_notice;
       const now = Date.now();
       const rawSent = status.bytes_sent !== null && status.bytes_sent !== undefined ? Number(status.bytes_sent)
         : (status.interrupted_bytes !== null && status.interrupted_bytes !== undefined ? Number(status.interrupted_bytes) : NaN);
@@ -2130,7 +2557,15 @@
       }
       if (status.state === "failed") {
         if (status.error_kind === "rate_limited_active_downloads" && requeue(job, 15)) return;
-        updateJob(job, {phase: "failed", error: failureMessage(status.error_kind), errorKind: status.error_kind, retry: true, bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt});
+        job.bytesSent = sent;
+        job.totalBytes = total;
+        job.resumableUntil = resumableUntil;
+        job.lastProgressAt = lastProgressAt;
+        failJob(job, Object.assign(new Error(failureMessage(status.error_kind)), {
+          kind: status.error_kind,
+          transient: !["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(status.error_kind),
+          supporter: /^file_(too_large|exceeded)_free/.test(String(status.error_kind || "")),
+        }));
         return;
       }
       if (status.handoff === "receiving") {
@@ -2138,6 +2573,8 @@
       } else if (status.handoff === "stalled") {
         if (sent > 0) {
           updateJob(job, {phase: "paused", bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt});
+        } else if (now < (job.resaveGraceUntil || 0)) {
+          render({fromJob: true, progressOnly: true, job});
         } else {
           updateJob(job, {phase: "stalled", bytesSent: 0, totalBytes: total, resumableUntil, lastProgressAt});
         }
@@ -2146,7 +2583,7 @@
         updateJob(job, {phase: "stalled", bytesSent: 0, totalBytes: total, resumableUntil, lastProgressAt});
       } else {
         // Still waiting (< 10 s): still re-render in case maintenance banner window just opened.
-        render();
+        render({fromJob: true, progressOnly: true, job});
       }
       if (!handoffShouldContinue(job, status, startedAt, now)) {
         updateJob(job, {phase: "unconfirmed"});
@@ -2164,6 +2601,7 @@
   let pickObserver = null;
   let pickTimer = 0;
   let listingCheckedAt = 0;
+  let listingHref = "";
 
   function linkTitle(anchor) {
     const img = anchor.querySelector("img[alt]");
@@ -2174,26 +2612,29 @@
   // One entry per video on the page, in page order. Without media it only
   // reads links (cheap, no layout); with media it keeps the ones whose
   // thumbnail is big enough to click.
-  function pageVideoLinks(withMedia) {
+  function pageVideoLinks(withMedia, limit) {
     const byKey = new Map();
     for (const anchor of document.querySelectorAll("a[href]")) {
       if (host.contains(anchor)) continue;
-      const url = videoLinkTarget(site, anchor.getAttribute("href"), location.href);
-      if (!url || url === state.pageUrl) continue;
-      const key = videoKey(site, url) || url;
+      const info = videoLinkInfo(site, anchor.getAttribute("href"), location.href);
+      if (!info || info.href === state.pageUrl) continue;
+      const key = info.key || info.href;
       let entry = byKey.get(key);
-      if (!entry) { entry = {key, url, media: null, title: "", skip: false}; byKey.set(key, entry); }
+      if (!entry) { entry = {key, url: info.href, media: null, title: "", skip: false}; byKey.set(key, entry); }
       if (withMedia && !entry.media) entry.media = biggestMedia(anchor);
       if (!entry.title) entry.title = linkTitle(anchor);
+      if (!withMedia && limit > 0 && byKey.size >= limit) break;
     }
     const list = Array.from(byKey.values());
     return withMedia ? list.filter((entry) => entry.media) : list;
   }
 
   function checkListing() {
-    if (Date.now() - listingCheckedAt < 3000) return state.listing;
+    if (!inPage || !settings.bulk || !canHover) { state.listing = false; listingHref = ""; return false; }
+    if (listingHref === location.href && Date.now() - listingCheckedAt < 3000) return state.listing;
     listingCheckedAt = Date.now();
-    state.listing = Boolean(inPage && settings.bulk && canHover) && pageVideoLinks(false).length >= LISTING_MIN;
+    state.listing = pageVideoLinks(false, LISTING_MIN).length >= LISTING_MIN;
+    listingHref = location.href;
     return state.listing;
   }
 
@@ -2303,6 +2744,7 @@
     const titles = new Map(b.links.map((entry) => [entry.url, entry.title]));
     for (const url of urls) {
       state.jobs.push({
+        uid: nextJobUid++,
         bulk: true, choice: null, choiceAt: 0, target: {url}, title: titles.get(url) || "Video from this page", label: "", sizeBytes: null, sizeExact: false,
         phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
       });
@@ -2317,21 +2759,20 @@
     render();
   }
 
-  function pauseBulk(reason, text) {
+  function pauseBulk(reason, text, fromJob) {
     const b = state.bulk;
     if (b.paused && b.pauseReason === reason) return;
     Object.assign(b, {paused: true, pauseReason: reason, notice: text});
     if (reason !== "user") notify(text);
     renderDock();
-    render();
+    render(fromJob ? {fromJob: true} : undefined);
   }
 
   function resumeBulk() {
     Object.assign(state.bulk, {paused: false, pauseReason: "", notice: "", failStreak: 0});
     for (const job of state.jobs) {
       if (job.bulk && job.phase === "stalled" && job.fileUrl) {
-        job.phase = "saving";
-        saveFile(job.fileUrl);
+        resaveReadyJob(job);
       }
     }
     pump();
@@ -2341,7 +2782,7 @@
 
   function cancelBulk() {
     state.jobs = state.jobs.filter((job) => !(job.bulk && job.phase === "waiting"));
-    Object.assign(state.bulk, {paused: false, pauseReason: "", notice: ""});
+    Object.assign(state.bulk, {paused: false, pauseReason: "", notice: "", configAt: 0});
     renderDock();
     render();
   }
@@ -2372,7 +2813,7 @@
     } else if (phase === "failed") {
       b.failStreak += 1;
       if (b.failStreak >= BULK_FAIL_STREAK && !b.paused) {
-        pauseBulk("failures", BULK_FAIL_STREAK + " videos in a row failed, so the batch is paused to go easy on the site. Resume to continue, or cancel the rest.");
+        pauseBulk("failures", BULK_FAIL_STREAK + " videos in a row failed, so the batch is paused to go easy on the site. Resume to continue, or cancel the rest.", true);
       }
     }
     const counts = bulkCounts();
@@ -2426,8 +2867,8 @@
     for (const item of savedJobs) {
       if (item.note) box.append(el("p", {class: "note job-note", text: item.title + " — " + item.note}));
     }
-    if (unconfirmed.length) box.append(el("details", {open: true}, [el("summary", {text: "Unconfirmed videos (" + unconfirmed.length + ")"}), ...unconfirmed.map(jobRow)]));
-    if (failed.length) box.append(el("details", {}, [el("summary", {text: "Failed videos (" + failed.length + ")"}), ...failed.map(jobRow)]));
+    if (unconfirmed.length) box.append(el("details", {open: state.bulk.unconfirmedOpen, ontoggle: (event) => { state.bulk.unconfirmedOpen = event.target.open; }}, [el("summary", {text: "Unconfirmed videos (" + unconfirmed.length + ")"}), ...unconfirmed.map(jobRow)]));
+    if (failed.length) box.append(el("details", {open: state.bulk.failedOpen, ontoggle: (event) => { state.bulk.failedOpen = event.target.open; }}, [el("summary", {text: "Failed videos (" + failed.length + ")"}), ...failed.map(jobRow)]));
     return box;
   }
 
@@ -2469,7 +2910,7 @@
       if (!supporterActive()) {
         section.append(el("p", {class: "note"}, [
           "Free: " + cfg.maxItems + " videos per batch, one at a time. A ",
-          externalLink(NSFWDL + "/supporter?from=userscript-bulk", "Supporter key"), " (from $3) queues up to 100, 3 at a time, and 300 a day.",
+          externalLink(NSFWDL + "/supporter?from=userscript-bulk", "Supporter key"), " unlocks larger batches, parallel queue downloads, and higher daily limits.",
         ]));
       }
       section.append(el("div", {class: "row"}, [el("button", {
@@ -2598,12 +3039,15 @@
   const MARK_STYLE_ID = "nsfwdl-marks-style";
   let marksTimer = 0;
   let marksObserver = null;
+  let marksScrollBound = false;
   let marksLastRun = 0;
+  let pendingMarkNodes = null;
   // Links already looked at (and their href then), so a busy page that
   // keeps changing its DOM costs only the new links.
   let marksSeen = new WeakMap();
 
-  function scheduleMarks() {
+  function scheduleMarks(forceFull) {
+    if (forceFull) pendingMarkNodes = null;
     if (marksTimer) return;
     marksTimer = setTimeout(() => { marksTimer = 0; marksLastRun = Date.now(); applyMarks(); }, Math.max(400, 1500 - (Date.now() - marksLastRun)));
   }
@@ -2618,22 +3062,13 @@
     return area >= 120 * 68 ? best : null;
   }
 
-  function applyMarks() {
-    const enabled = settings.marks && Object.keys(history).length > 0;
-    if (!enabled) {
-      for (const node of document.querySelectorAll("[data-nsfwdl-saved]")) node.removeAttribute("data-nsfwdl-saved");
-      return;
-    }
-    if (!document.getElementById(MARK_STYLE_ID) && document.head) {
-      document.head.append(el("style", {id: MARK_STYLE_ID, text: "[data-nsfwdl-saved]{outline:3px solid #22c55e !important;outline-offset:-3px !important}"}));
-    }
-    for (const anchor of document.querySelectorAll("a[href]")) {
+  function markAnchors(anchors) {
+    for (const anchor of anchors) {
       const href = anchor.getAttribute("href");
       if (marksSeen.get(anchor) === href || host.contains(anchor)) continue;
-      const url = videoLinkTarget(site, href, location.href);
+      const info = videoLinkInfo(site, href, location.href);
       // Thumbnails that haven't laid out yet are looked at again later.
-      if (!url || !wasDownloaded(url)) { marksSeen.set(anchor, href); continue; }
-      if (!url || !wasDownloaded(url)) continue;
+      if (!info || !Object.prototype.hasOwnProperty.call(history, info.key)) { marksSeen.set(anchor, href); continue; }
       const media = biggestMedia(anchor);
       if (media) marksSeen.set(anchor, href);
       if (media && !media.hasAttribute("data-nsfwdl-saved")) {
@@ -2641,12 +3076,64 @@
         if (!media.getAttribute("title")) media.setAttribute("title", "Downloaded before with NSFWDL");
       }
     }
+  }
+
+  function onMarksScroll() {
+    scheduleMarks(true);
+  }
+
+  function applyMarks() {
+    const enabled = settings.marks && Object.keys(history).length > 0;
+    if (!enabled) {
+      if (marksObserver) { marksObserver.disconnect(); marksObserver = null; }
+      if (marksScrollBound) { window.removeEventListener("scroll", onMarksScroll); marksScrollBound = false; }
+      pendingMarkNodes = null;
+      for (const node of document.querySelectorAll("[data-nsfwdl-saved]")) {
+        node.removeAttribute("data-nsfwdl-saved");
+        if (node.getAttribute("title") === "Downloaded before with NSFWDL") node.removeAttribute("title");
+      }
+      return;
+    }
+    if (!document.getElementById(MARK_STYLE_ID) && document.head) {
+      document.head.append(el("style", {id: MARK_STYLE_ID, text: "[data-nsfwdl-saved]{outline:3px solid #22c55e !important;outline-offset:-3px !important}"}));
+    }
+    const batch = pendingMarkNodes;
+    pendingMarkNodes = new Set();
+    if (batch === null) {
+      markAnchors(document.querySelectorAll("a[href]"));
+    } else if (batch.size > 0) {
+      const seen = new Set();
+      const anchors = [];
+      for (const node of batch) {
+        if (!node.isConnected) continue;
+        const parentA = node.closest ? node.closest("a[href]") : null;
+        if (parentA && !seen.has(parentA)) { seen.add(parentA); anchors.push(parentA); }
+        if (node.tagName === "A" && node.hasAttribute("href") && !seen.has(node)) { seen.add(node); anchors.push(node); }
+        if (node.querySelectorAll) {
+          for (const a of node.querySelectorAll("a[href]")) if (!seen.has(a)) { seen.add(a); anchors.push(a); }
+        }
+      }
+      if (anchors.length) markAnchors(anchors);
+    }
     if (!marksObserver && typeof MutationObserver === "function" && document.body) {
       // Listings load more thumbnails as you scroll, and carousels reveal
       // thumbnails that were hidden (0x0) at the first look.
-      marksObserver = new MutationObserver(scheduleMarks);
+      marksObserver = new MutationObserver((records) => {
+        if (pendingMarkNodes !== null) {
+          for (const rec of records) {
+            for (const added of rec.addedNodes) {
+              if (added && added.nodeType === 1 && !host.contains(added)) pendingMarkNodes.add(added);
+            }
+          }
+          if (pendingMarkNodes.size === 0) return;
+        }
+        scheduleMarks(false);
+      });
       marksObserver.observe(document.body, {childList: true, subtree: true});
-      window.addEventListener("scroll", scheduleMarks, {passive: true});
+    }
+    if (!marksScrollBound) {
+      window.addEventListener("scroll", onMarksScroll, {passive: true});
+      marksScrollBound = true;
     }
   }
 
@@ -2682,10 +3169,198 @@
     if (!host.isConnected && document.body) document.body.appendChild(host);
   }
 
+  let restoreRetryTimer = 0;
+
+  async function finishWaitAndSave(job, runToken, readyStatus) {
+    if (job.runToken !== runToken) return;
+    if (isJobOwnedByOtherTab(job.id) || Object.prototype.hasOwnProperty.call(readFinishedActiveJobs(), job.id)) {
+      removeJob(job);
+      syncStoredActiveJobs();
+      pump();
+      renderDock();
+      render();
+      return;
+    }
+    if (readyStatus && readyStatus.handoff === "delivered") {
+      const total = Number(readyStatus.total_bytes) > 0 ? Number(readyStatus.total_bytes) : (job.totalBytes || null);
+      updateJob(job, {phase: "saved", bytesSent: total || job.bytesSent || 0, totalBytes: total, resumableUntil: null});
+      return;
+    }
+    if (readyStatus && readyStatus.handoff === "receiving" && (job.handoffStarted || Number(readyStatus.bytes_sent) > 0)) {
+      job.handoffStarted = true;
+      updateJob(job, {phase: "receiving"});
+      await followHandoff(job, runToken);
+      return;
+    }
+    job.handoffStarted = true;
+    updateJob(job, {phase: "saving"});
+    saveFile(job.fileUrl);
+    await followHandoff(job, runToken);
+  }
+
+  async function resumeRestoredJob(job) {
+    const runToken = job.runToken;
+    await sleep(60 + Math.floor(Math.random() * 60));
+    if (job.runToken !== runToken) return;
+    const storedNow = readValue("activeJobs", []);
+    const claimed = Array.isArray(storedNow) ? storedNow.find((entry) => entry && entry.id === job.id) : null;
+    if ((claimed && claimed.tabId !== TAB_ID) || Object.prototype.hasOwnProperty.call(readFinishedActiveJobs(), job.id)) {
+      removeJob(job);
+      pump();
+      renderDock();
+      render();
+      return;
+    }
+    let status;
+    try {
+      await checkSupporter();
+      status = await api("GET", "/api/download/" + encodeURIComponent(job.id) + "/status", null, 20000);
+    } catch (error) {
+      if (job.runToken !== runToken) return;
+      if (isExpiredPollError(error)) {
+        markFinishedActiveJob(job.id, "gone");
+        removeJob(job);
+        syncStoredActiveJobs();
+        pump();
+        renderDock();
+        render();
+        return;
+      }
+      if (["queued", "preparing"].includes(job.phase)) {
+        try {
+          const readyStatus = await waitUntilReady(job, runToken);
+          await finishWaitAndSave(job, runToken, readyStatus);
+        } catch (err) {
+          if (job.runToken !== runToken) return;
+          failJob(job, err);
+        }
+      } else {
+        await followHandoff(job, runToken);
+      }
+      return;
+    }
+    if (job.runToken !== runToken) return;
+    noteMaintenance(status.maintenance);
+    job.fairUseNotice = status.fair_use_notice;
+    const now = Date.now();
+    const rawSent = status.bytes_sent !== null && status.bytes_sent !== undefined ? Number(status.bytes_sent)
+      : (status.interrupted_bytes !== null && status.interrupted_bytes !== undefined ? Number(status.interrupted_bytes) : NaN);
+    const sent = Number.isFinite(rawSent) && rawSent >= 0 ? rawSent : (Number(job.bytesSent) || 0);
+    const total = Number(status.total_bytes) > 0 ? Number(status.total_bytes) : (job.totalBytes || null);
+    const resumableUntil = Number(status.resumable_until) > 0 ? Number(status.resumable_until) : (status.resumable_until === null ? null : job.resumableUntil || null);
+    if (status.handoff === "delivered") {
+      updateJob(job, {phase: "saved", bytesSent: total || sent, totalBytes: total, resumableUntil: null});
+      return;
+    }
+    if (status.state === "failed") {
+      job.bytesSent = sent;
+      job.totalBytes = total;
+      job.resumableUntil = resumableUntil;
+      failJob(job, Object.assign(new Error(failureMessage(status.error_kind)), {
+        kind: status.error_kind,
+        transient: !["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(status.error_kind),
+        supporter: /^file_(too_large|exceeded)_free/.test(String(status.error_kind || "")),
+      }));
+      return;
+    }
+    if (status.state === "queued" || status.state === "preparing") {
+      updateJob(job, {phase: status.state === "queued" ? "queued" : "preparing", bytesPrepared: Number(status.bytes_prepared) || 0});
+      try {
+        const readyStatus = await waitUntilReady(job, runToken);
+        await finishWaitAndSave(job, runToken, readyStatus);
+      } catch (err) {
+        if (job.runToken !== runToken) return;
+        failJob(job, err);
+      }
+      return;
+    }
+    if (status.handoff === "receiving") {
+      job.handoffStarted = true;
+      updateJob(job, {phase: "receiving", bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt: now});
+      await followHandoff(job, runToken);
+    } else if (status.handoff === "stalled" && sent > 0) {
+      job.handoffStarted = true;
+      updateJob(job, {phase: "paused", bytesSent: sent, totalBytes: total, resumableUntil, lastProgressAt: now});
+      await followHandoff(job, runToken);
+    } else if (status.handoff === "waiting" && !job.handoffStarted) {
+      await finishWaitAndSave(job, runToken, status);
+    } else {
+      updateJob(job, {phase: "stalled", bytesSent: 0, totalBytes: total, resumableUntil});
+      await followHandoff(job, runToken);
+    }
+  }
+
+  function restoreActiveJobs() {
+    if (!inPage) return;
+    const now = Date.now();
+    const raw = readValue("activeJobs", []);
+    const finishedMap = readFinishedActiveJobs(now);
+    const pruned = pruneActiveJobs(raw, now, finishedMap);
+    if (!Array.isArray(raw) || pruned.length !== raw.length) writeValue("activeJobs", pruned);
+    const existingIds = new Set(state.jobs.map((job) => job.id).filter(Boolean));
+    const entries = adoptableActiveJobs(pruned, site.id, existingIds, TAB_ID, now);
+    let soonestExpiry = 0;
+    for (const entry of pruned) {
+      if (entry.siteId !== site.id || existingIds.has(entry.id) || entry.tabId === TAB_ID) continue;
+      const hb = Number(entry.heartbeatAt) || 0;
+      if (hb > 0 && now - hb <= ACTIVE_JOB_STALE_MS) {
+        const exp = hb + ACTIVE_JOB_STALE_MS + 500;
+        if (!soonestExpiry || exp < soonestExpiry) soonestExpiry = exp;
+      }
+    }
+    clearTimeout(restoreRetryTimer);
+    if (soonestExpiry > now) {
+      restoreRetryTimer = setTimeout(() => { restoreRetryTimer = 0; restoreActiveJobs(); }, Math.max(500, soonestExpiry - now));
+    }
+    if (!entries.length) return;
+    const added = [];
+    for (const entry of entries) {
+      const job = {
+        uid: nextJobUid++,
+        restored: true,
+        id: entry.id,
+        fileUrl: entry.fileUrl,
+        choice: null,
+        target: entry.url ? {url: entry.url} : null,
+        title: entry.title || site.name + " video",
+        label: entry.label || "",
+        height: Number(entry.height) || 0,
+        fps: Number(entry.fps) || 0,
+        handoffStarted: Boolean(entry.handoffStarted),
+        sizeBytes: entry.sizeBytes,
+        sizeExact: entry.sizeExact,
+        phase: entry.phase,
+        ahead: 0,
+        attempts: 0,
+        slotWaitSince: 0,
+        notBefore: 0,
+        bytesPrepared: entry.bytesPrepared || 0,
+        bytesSent: entry.bytesSent || 0,
+        totalBytes: entry.totalBytes,
+        resumableUntil: entry.resumableUntil,
+        savedAt: entry.savedAt,
+        lastProgressAt: 0,
+        runToken: 1,
+        note: "",
+        error: "",
+        retry: Boolean(entry.url),
+        supporter: false,
+      };
+      state.jobs.push(job);
+      added.push(job);
+    }
+    syncStoredActiveJobs();
+    ensureWidget();
+    renderDock();
+    render();
+    for (const job of added) resumeRestoredJob(job);
+  }
+
   let lastHref = "";
   let lastVideo = null;
   let lastListing = false;
   function sync() {
+    if (location.href !== lastHref) { listingHref = ""; listingCheckedAt = 0; }
     const video = currentVideoUrl(site, location.href, document);
     const listing = checkListing();
     if (location.href === lastHref && video === lastVideo && listing === lastListing) return;
@@ -2707,6 +3382,7 @@
   }
   renderDock();
   sync();
+  restoreActiveJobs();
   // The SPA sync runs slower while the tab is hidden and catches up as soon
   // as it is visible again. try/finally: one throwing sync() must never stop
   // the chain.
@@ -2716,23 +3392,64 @@
     syncTimer = setTimeout(() => { try { sync(); } finally { scheduleSync(); } }, syncDelay());
   }
   scheduleSync();
+  window.addEventListener("pagehide", () => {
+    for (const job of state.jobs) {
+      if (job.id && !FINISHED.includes(job.phase)) job.runToken = (job.runToken || 0) + 1;
+    }
+    syncStoredActiveJobs({releasing: true});
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted || !inPage) return;
+    const now = Date.now();
+    const finished = readFinishedActiveJobs(now);
+    const toResume = [];
+    let removedAny = false;
+    for (const job of [...state.jobs]) {
+      if (!job.id || FINISHED.includes(job.phase)) continue;
+      if (Object.prototype.hasOwnProperty.call(finished, job.id)) {
+        if (finished[job.id].outcome === "saved") {
+          job.counted = true;
+          updateJob(job, {phase: "saved", resumableUntil: null});
+        } else {
+          job.runToken = (job.runToken || 0) + 1;
+          removeJob(job);
+          removedAny = true;
+        }
+      } else if (isJobOwnedByOtherTab(job.id, now)) {
+        job.runToken = (job.runToken || 0) + 1;
+        removeJob(job);
+        removedAny = true;
+      } else {
+        job.runToken = (job.runToken || 0) + 1;
+        toResume.push(job);
+      }
+    }
+    syncStoredActiveJobs();
+    if (removedAny) pump();
+    renderDock();
+    render();
+    for (const job of toResume) resumeRestoredJob(job);
+    restoreActiveJobs();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     try { sync(); } finally { scheduleSync(); }
-    if (supporterToken()) refreshSupporterEntitlement();
+    restoreActiveJobs();
+    if (supporterToken()) {
+      refreshSupporterEntitlement();
+    } else {
+      // Back from nsfwdl.com (say, after buying a key there): unlock an open
+      // panel without a reload when the site now has a key for this browser.
+      siteLinkAt = 0;
+      if (state.open) {
+        linkFromSite().then((linked) => {
+          if (!linked) return;
+          resetTargetLocks();
+          if (state.bulk.config) state.bulk.configAt = 0;
+          render();
+        });
+      }
+    }
   });
-  // Back from nsfwdl.com (say, after buying a key there): unlock an open
-  // panel without a reload when the site now has a key for this browser.
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden || supporterToken()) return;
-    siteLinkAt = 0;
-    if (!state.open) return;
-    linkFromSite().then((linked) => {
-      if (!linked) return;
-      resetTargetLocks();
-      if (state.bulk.config) state.bulk.configAt = 0;
-      render();
-    });
-  });
-  scheduleMarks();
+  scheduleMarks(true);
 })();

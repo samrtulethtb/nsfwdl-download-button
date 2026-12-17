@@ -8,6 +8,12 @@ file goes straight to your browser's downloads. Powered by
 Prefer an app? [NSFWDL for Android](https://nsfwdl.com/apps#android) and
 [NSFWDL for Windows (beta)](https://nsfwdl.com/apps#windows).
 
+## Screenshots
+
+| Quality picker | Live progress | Bulk select |
+|---|---|---|
+| ![Quality picker panel](screenshots/panel-qualities.png) | ![Live progress panel](screenshots/panel-progress.png) | ![Bulk select mode](screenshots/bulk-select.png) |
+
 ## Install
 
 See the [official NSFWDL userscript guide](https://nsfwdl.com/userscript) for
@@ -34,6 +40,9 @@ browser compatibility, installation instructions and the supported-site list.
   save link. A short notice also warns 30 minutes before the daily network
   refresh while a download is running or paused. You can close the panel while
   it runs: the button shows the progress.
+- **Cross-page download resume.** Active downloads are briefly remembered
+  while you browse to another page on the same site, so the dock keeps
+  tracking preparation and lets you save as soon as the file is ready.
 - **Buttons on the player and on thumbnails** (desktop). Point at the video
   you're watching and press ⬇ Download right on the player; hover a video on
   a listing, search or profile page and press ⬇ NSFWDL without opening it.
@@ -104,10 +113,9 @@ list: [supported sites](https://nsfwdl.com/supported-sites).
 
 ## Free and Supporter
 
-Downloads are free, up to 30 a day in each browser. 720p and lower are always
-free, and 1080p is free for the first 10 downloads of the day. More a day (300),
-more 1080p, qualities above 1440p and files over 500 MB need a paid
-[NSFWDL Supporter key](https://nsfwdl.com/supporter) (passes from $3); the panel
+Downloads are free within the [current daily and regional limits](https://nsfwdl.com/terms#supporter-passes). 720p and lower are always
+free, and 1080p is free for the first 10 downloads of the day. More a day (300), more 1080p, qualities above 1440p and files over 500 MB need a paid
+[NSFWDL Supporter key](https://nsfwdl.com/supporter) (card, PayPal or crypto); the panel
 shows those qualities with a 🔒, says why, and never starts them for a free session. This is
 declared as `@antifeature payment`. Have a key? Enter it once in the panel's
 ⚙ Settings → Supporter key, and the locked qualities unlock in the script.
@@ -119,10 +127,13 @@ script picks it up by itself (since 2.7.1).
 - `@grant GM_xmlhttpRequest` (+ `GM.xmlHttpRequest`) with
   `@connect nsfwdl.com` and `@connect dl.nsfwdl.com` only: requests go to
   NSFWDL and nowhere else.
-- **Nothing is sent until you click.** Hovering the player or thumbnails, or browsing
-  sends nothing. When you open the panel, the video's public page link goes
-  to nsfwdl.com to list its formats; choosing one starts the job and
-  follows its status. The `/userscript` marker (`/userscript/bulk` for queued
+- **Nothing is sent until you start.** Hovering the player or thumbnails, or
+  browsing without an active download, sends nothing. Opening the panel sends
+  the video's public page link to nsfwdl.com to list its formats; choosing one
+  starts the job and follows its status. When an active download is already in
+  progress and you move to another page on the same site, resuming it
+  automatically polls `/api/download/<id>/status` on nsfwdl.com without
+  another click. The `/userscript` marker (`/userscript/bulk` for queued
   videos) lets NSFWDL count downloads from the script and estimate how many
   people use it each day, even if they only ask for formats. NSFWDL counts
   people once per day using a daily code based on their IP address, device
@@ -144,9 +155,14 @@ script picks it up by itself (since 2.7.1).
   It is not derived from anything about you and not linked to an account or
   your IP.
 - Apart from that random value, the script stores only its settings, whether you minimized the button, how
-  many files it saved (for one rating reminder) and, unless you turn it off,
-  the IDs of the videos you saved (to mark them), with
-  `GM_getValue`/`GM_setValue`. None of it is ever sent anywhere.
+  many files it saved (for one rating reminder), active in-progress downloads
+  briefly (`activeJobs`: download ID, source video URL, title, file link,
+  quality and progress so navigating on the same site can resume them, plus
+  completed IDs briefly in `finishedActiveJobs`; finished and expired entries
+  are removed when done or on the next visit to a supported site) and,
+  unless you turn it off, the IDs of the videos you saved (to mark them),
+  with `GM_getValue`/`GM_setValue`. None of it is sent elsewhere (`activeJobs`
+  only provides the download ID when polling nsfwdl.com to resume).
 - `@grant GM_notification` shows a notification when a download finishes
   while the tab is in the background. Nothing else.
 - No analytics, ads or tracking code in the script. The interface is built

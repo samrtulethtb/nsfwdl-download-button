@@ -4,13 +4,35 @@ Press **Download** on a video, pick a real quality with its file size, and
 the MP4 goes straight to your browser's downloads. One click, no new tab, no
 copying links, no pop-ups — on desktop and on phones.
 
+- **Real qualities & real sizes** (exact or `~` estimated, up to 4K).
+- **Live server progress** & **cross-page resume** — active downloads stay
+  tracked if you reload or open another page on the same site; closing the
+  tab still warns while a file is unsaved.
+- **Hover buttons & bulk select** — download right from the player,
+  thumbnails, or queue multiple videos at once on desktop.
+
 **📱 Also available as an app:**
 [NSFWDL for Android](https://nsfwdl.com/apps#android) ·
 [NSFWDL for Windows (beta)](https://nsfwdl.com/apps#windows). Free, no
 account. The userscript keeps working as before.
 
+## 📸 Screenshots
+
+![Quality picker panel showing 4K, 1080p, 720p and 480p options with file sizes](https://raw.githubusercontent.com/samrtulethtb/nsfwdl-download-button/main/screenshots/panel-qualities.png)
+
+![Live progress panel showing Preparing percentage and Saved confirmation](https://raw.githubusercontent.com/samrtulethtb/nsfwdl-download-button/main/screenshots/panel-progress.png)
+
+![Bulk Select videos mode with selected, downloaded and available thumbnails](https://raw.githubusercontent.com/samrtulethtb/nsfwdl-download-button/main/screenshots/bulk-select.png)
+
 **🆕 What's new**
 
+- **2.14.0** — **Cross-page download resume** (active downloads stay tracked
+  when you move to another page on the same site), **faster panel opening**
+  (skips an extra route request on known hosts and trims background DOM scans),
+  and smoother progress updates that keep Settings/Supporter input focused.
+  Also fixes bulk `Resume` after a browser block, adds Supporter links when
+  hitting quality/size limits, and refreshes expired format lists automatically.
+- **2.13.3** — The download panel shows when Supporter fair use reduces speed, and Settings links to the current pass terms.
 - **2.13.2** — If your browser holds back a single download, the panel
   reopens so you can save the file. The download button and tab say
   “⬇ Save”, and interrupted status requests are retried.
@@ -19,6 +41,10 @@ account. The userscript keeps working as before.
 - **2.13.0** — NSFWDL is now also available as an **Android app** and a
   **Windows app (beta)**. On those devices the panel mentions the app in one
   line you can hide, and ⚙ Settings links to both.
+
+<details>
+<summary>Earlier releases (2.4–2.12)</summary>
+
 - **2.12.0** — Clearer recovery for slow and interrupted downloads: paused
   transfers show progress and how long the file stays ready for browser Resume,
   bulk batches no longer miscount unconfirmed transfers as saved or exceed the
@@ -42,20 +68,20 @@ account. The userscript keeps working as before.
 - **2.6.4** — the daily limit now counts **per browser, not per IP address**.
   If you share a VPN or a mobile network with other people, they no longer
   use up your free downloads.
-- **2.6.3** — the Free daily limit went from 20 to **30 downloads**: 50% more
-  free. Unless you're a serious porn hoarder or a bot, that should cover a
-  normal day. 😂
+- **2.6.3** — the Free daily limit went up to cover everyday browsing.
 - **2.6** — xHamster Shorts, the first clip of the feed included.
 - **2.5** — a ⬇ Download button right on the player you're watching.
 - **2.4** — a warning before you leave a page whose file isn't saved yet; the
   listing in 39 languages.
 
-## 🌐 Supported sites (20)
+</details>
+
+## 🌐 Supported sites (22)
 
 Each link opens that site's downloader page on nsfwdl.com — the backend
 works without the script too.
 
-- **[PornHub](https://nsfwdl.com/pornhub-downloader)** — videos and Shorties
+- **[PornHub](https://nsfwdl.com/pornhub-downloader)** — videos, Shorties, clips and GIFs
 - **[xHamster](https://nsfwdl.com/xhamster-downloader)** — videos and Shorts,
   plus its mirror domains
 - **[XVideos](https://nsfwdl.com/xvideos-downloader)** ·
@@ -148,7 +174,7 @@ heavy bulk downloading can consume substantial resources and affect
 availability for everyone else. Reasonable daily limits help keep the
 service useful and sustainable.
 
-- **Free:** up to **30 downloads per day** in each browser.
+- **Free:** daily and regional limits apply (see https://nsfwdl.com/terms#supporter-passes).
 - **Supporter:** up to **300 downloads per day** and downloads of files over
   500 MB — up to about 2 GB.
 
@@ -162,10 +188,10 @@ service running.
 
 ## 🆓 Free vs Supporter
 
-- **Free — no account, no sign-up:** 30 downloads a day, 3 downloading at a
+- **Free — no account, no sign-up:** daily and regional limits apply, 3 downloading at a
   time, files up to about **500 MB**, normal processing. When you're near
   the daily cap, the panel shows how many are left and links to the optional
-  [Supporter key](https://nsfwdl.com/supporter) if you want more room.
+  [Supporter key](https://nsfwdl.com/supporter) (card, PayPal or crypto) if you want more room.
 - **Supporter — a one-time pass (15, 30 or 60 days):** 300 downloads a day,
   4 at a time in the script, files up to about **2 GB**, and priority when
   the shared server is busy. No subscription or account is created.
@@ -191,13 +217,15 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
   `nsfwdl.com` and `dl.nsfwdl.com`, the two hosts that serve formats and
   files. No analytics, ads or tracking code, and the
   [source is readable and unminified](https://github.com/samrtulethtb/nsfwdl-download-button) (MIT).
-- **Nothing is requested until you open the panel.** Browsing, or hovering
-  the player and thumbnails, sends nothing. When you open the panel, the
-  video's public page link goes to nsfwdl.com to list its real formats;
-  choosing one starts the job and the panel follows its status. The
-  `/userscript` marker (`/userscript/bulk` for queued videos) lets NSFWDL count
-  downloads from the script and estimate how many people use it each day,
-  even if they only ask for formats. NSFWDL counts people once per day using
+- **Nothing is requested until you start.** Browsing without an active
+  download, or hovering the player and thumbnails, sends nothing. Opening the
+  panel sends the video's public page link to nsfwdl.com to list formats;
+  choosing one starts the job and follows its status. When a download is
+  already active and you move to another page on the same site, resuming it
+  automatically polls `/api/download/<id>/status` on nsfwdl.com without
+  another click. The `/userscript` marker (`/userscript/bulk` for queued
+  videos) lets NSFWDL count downloads from the script and estimate how many
+  people use it each day, even if they only ask for formats. NSFWDL counts people once per day using
   a daily code based on their IP address, device type and browser family.
 - **Optional Supporter key.** Userscript managers don't send nsfwdl.com
   cookies, so a key you enter is exchanged once on nsfwdl.com for a session
@@ -209,9 +237,13 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
   script makes one random value, keeps it in your userscript manager and
   sends it only to nsfwdl.com, in an `X-NSFWDL-Client` header. It isn't
   derived from anything about you and isn't linked to an account or your IP.
-- **Local-only storage.** Your settings, how you minimized the button and —
-  unless you turn it off — the list of videos you saved stay in your
-  userscript manager and are never sent anywhere.
+- **Local-only storage.** Your settings, how you minimized the button,
+  how many files were saved, active in-progress downloads kept briefly
+  (`activeJobs`: download ID, source video URL, title, file link, quality and
+  progress so another page on the same site can resume them, plus completed
+  IDs briefly in `finishedActiveJobs`; finished and expired entries are
+  removed when done or on the next visit to a supported site) and — unless you
+  turn it off — the list of videos you saved stay in your userscript manager.
 
 ## ⚠️ Good to know
 
