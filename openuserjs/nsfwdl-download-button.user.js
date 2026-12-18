@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.14.0
+// @version      2.14.1
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 10 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 10 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 10 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -162,6 +162,7 @@
 // @connect      nsfwdl.com
 // @connect      dl.nsfwdl.com
 // @antifeature  membership Free downloads have daily, quality and file-size limits that vary by region. Locked formats require a paid NSFWDL Supporter key (entered in Settings).
+// @antifeature  tracking Sends the script version, a /userscript page marker and a random browser ID (counts users once a day) to nsfwdl.com with its requests. No personal details.
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
@@ -178,7 +179,8 @@
 //   lets NSFWDL count downloads from the script and estimate how many people
 //   use it each day, even if they only ask for formats. NSFWDL counts people
 //   once per day using a daily code based on their IP address, device type
-//   and browser family.
+//   and browser family. Requests also include the installed script version
+//   when available; the marker and version are declared as tracking above.
 // - Supporter key (optional, Settings): many userscript managers don't send
 //   your nsfwdl.com cookies, so the key you enter is exchanged once on
 //   nsfwdl.com for a session token. The script keeps the token in your
@@ -193,15 +195,15 @@
 //   manager and sends it only to nsfwdl.com, in an X-NSFWDL-Client header.
 //   It is not linked to you, an account or your IP.
 // - The script stores only its settings, that random value, whether you
-//   minimized the button, active in-progress downloads briefly (activeJobs:
-//   download ID, source video URL, title, file link, quality and progress, so
-//   navigating to another page on the same site can resume them without
-//   another click by polling /api/download/<id>/status; finished IDs are
-//   noted briefly in finishedActiveJobs; expired entries are cleared when
-//   finished or on the next visit to a supported site) and, unless you turn
-//   it off, a list of the videos you saved with it, to mark them as
-//   downloaded (GM_setValue; only the random value is ever sent, as above).
-//   No analytics, ads or tracking code.
+//   minimized the button, waiting and in-progress downloads briefly
+//   (activeJobs: source video URL, title, selected format or bulk preset,
+//   download ID, file link and progress when available; another page on the
+//   same site restarts waiting jobs and polls confirmed jobs; finished IDs
+//   are noted briefly in finishedActiveJobs; expired entries are cleared
+//   when finished or on the next visit to a supported site) and, unless you
+//   turn it off, a list of videos you saved, to mark them as downloaded.
+//   Stored job details are used only for requests to NSFWDL. No third-party
+//   analytics or ads.
 // - Without GM_xmlhttpRequest (some managers), the button falls back to
 //   opening the video in NSFWDL in a new tab, as version 1 did.
 (function () {
@@ -260,7 +262,7 @@
     {id: "porntop", name: "PornTop", route: "/porntop-downloader", hosts: ['porntop.com'], hostPatterns: [], video: /^\/video\//},
     {id: "redtube", name: "RedTube", route: "/redtube-downloader", hosts: ['redtube.com'], hostPatterns: [], video: /^\/\d+/},
     {id: "youporn", name: "YouPorn", route: "/youporn-downloader", hosts: ['youporn.com'], hostPatterns: [], video: /^\/watch\/\d+/},
-    {id: "tnaflix", name: "TNAFlix", route: "/tnaflix-downloader", hosts: ['tnaflix.com'], hostPatterns: [], video: /\/video\d+/},
+    {id: "tnaflix", name: "TNAFlix", route: "/tnaflix-downloader", hosts: ['tnaflix.com'], hostPatterns: [], video: /\/video\d+(?:$|\/)/},
     {id: "porntrex", name: "Porntrex", route: "/porntrex-downloader", hosts: ['porntrex.com'], hostPatterns: [], video: /^\/video\/\d+/},
     {id: "noodlemagazine", name: "NoodleMagazine", route: "/noodlemagazine-downloader", hosts: ['noodlemagazine.com'], hostPatterns: [], video: /^\/watch\//},
     {id: "txxx", name: "TXXX", route: "/txxx-downloader", hosts: ['txxx.com', 'txxx.tube', 'upornia.com', 'upornia.tube', 'vjav.com', 'vjav.tube', 'hclips.com', 'hdzog.com', 'hdzog.tube', 'hotmovs.com', 'hotmovs.tube', 'inporn.com', 'privatehomeclips.com', 'tubepornclassic.com', 'voyeurhit.com', 'voyeurhit.tube', 'vxxx.com', 'abxxx.com'], hostPatterns: [], video: /^\/(?:videos?\/\d+|video-\d+)/},
@@ -283,7 +285,7 @@
   }
 
   function isVideoPage(site, url) {
-    return Boolean(site) && site.video.test(url.pathname + url.search);
+    return Boolean(site) && site.video.test(site.id === "tnaflix" ? url.pathname : url.pathname + url.search);
   }
 
   // xHamster for a video page on one of its mirror domains; null otherwise.
@@ -765,20 +767,31 @@
   const ACTIVE_JOB_TTL_MS = 35 * 60 * 1000;
   const ACTIVE_JOB_HEARTBEAT_MS = 5000;
   const ACTIVE_JOB_STALE_MS = 65000;
-  const ACTIVE_JOB_MAX = 12;
+  const FINISHED_SINGLE_JOB_MAX = 12;
   const FINISHED_JOB_TTL_MS = 60 * 60 * 1000;
   const FINISHED_JOB_MAX = 50;
-  const ACTIVE_JOB_PHASES = Object.freeze(["queued", "preparing", "saving", "receiving", "stalled", "paused"]);
+  const ACTIVE_JOB_PHASES = Object.freeze(["waiting", "queued", "preparing", "saving", "receiving", "stalled", "paused"]);
 
   function serializeActiveJob(job, siteId, tabId, now) {
     const ts = now !== undefined ? now : Date.now();
     if (!job || !siteId || !ACTIVE_JOB_PHASES.includes(job.phase)) return null;
-    const id = /^[A-Za-z0-9_-]{20,128}$/.test(String(job.id || "")) ? job.id : "";
+    const waiting = job.phase === "waiting";
+    const key = waiting ? job.queueId : job.id;
+    const id = /^[A-Za-z0-9_-]{20,128}$/.test(String(key || "")) ? key : "";
     const fileUrl = safeDownloadUrl(job.fileUrl);
-    if (!id || !fileUrl) return null;
+    if (!id || (waiting ? !job.target?.url : !fileUrl)) return null;
     return {
       id,
       fileUrl,
+      bulk: Boolean(job.bulk),
+      preset: job.preset || "",
+      choice: waiting && job.choice ? job.choice : null,
+      choiceAt: Number(job.choiceAt) || 0,
+      queuedAt: Number(job.queuedAt) || ts,
+      notBefore: Number(job.notBefore) || 0,
+      attempts: Number(job.attempts) || 0,
+      slotWaitSince: Number(job.slotWaitSince) || 0,
+      busyWait: Boolean(job.busyWait),
       siteId: String(siteId),
       url: job.target && typeof job.target.url === "string" ? job.target.url : "",
       title: typeof job.title === "string" ? job.title.slice(0, 200) : "Video",
@@ -824,7 +837,10 @@
       if (!entry || typeof entry !== "object") continue;
       const id = /^[A-Za-z0-9_-]{20,128}$/.test(String(entry.id || "")) ? entry.id : "";
       const fileUrl = safeDownloadUrl(entry.fileUrl);
-      if (!id || !fileUrl || seen.has(id)) continue;
+      if (!id || seen.has(id)) continue;
+      if (entry.phase === "waiting") {
+        if (typeof entry.url !== "string" || !entry.url || (!entry.bulk && !entry.choice?.ref && !entry.label)) continue;
+      } else if (!fileUrl) continue;
       if (finishedMap && Object.prototype.hasOwnProperty.call(finishedMap, id)) continue;
       const savedAt = Number(entry.savedAt) || 0;
       const hb = Number(entry.heartbeatAt) || 0;
@@ -837,7 +853,7 @@
       kept.push(Object.assign({}, entry, {id, fileUrl}));
     }
     kept.sort((a, b) => Math.max(Number(b.heartbeatAt) || 0, Number(b.savedAt) || 0) - Math.max(Number(a.heartbeatAt) || 0, Number(a.savedAt) || 0));
-    return kept.slice(0, ACTIVE_JOB_MAX);
+    return kept;
   }
 
   function adoptableActiveJobs(list, siteId, existingIds, tabId, now) {
@@ -852,7 +868,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, videoKeyFromUrl, needsRouteLookup, isVideoPage, targetUrl, videoLinkTarget, videoLinkInfo, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, TARGET_MAX_AGE_MS, ACTIVE_JOB_TTL_MS, ACTIVE_JOB_HEARTBEAT_MS, ACTIVE_JOB_STALE_MS, ACTIVE_JOB_MAX, FINISHED_JOB_TTL_MS, FINISHED_JOB_MAX, serializeActiveJob, pruneFinishedActiveJobs, pruneActiveJobs, adoptableActiveJobs, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
+    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, videoKeyFromUrl, needsRouteLookup, isVideoPage, targetUrl, videoLinkTarget, videoLinkInfo, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, TARGET_MAX_AGE_MS, ACTIVE_JOB_TTL_MS, ACTIVE_JOB_HEARTBEAT_MS, ACTIVE_JOB_STALE_MS, FINISHED_SINGLE_JOB_MAX, FINISHED_JOB_TTL_MS, FINISHED_JOB_MAX, serializeActiveJob, pruneFinishedActiveJobs, pruneActiveJobs, adoptableActiveJobs, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
     return;
   }
 
@@ -1362,9 +1378,22 @@
 
   // The file response is "Content-Disposition: attachment", so following the
   // link saves the file and leaves this page in place.
+  // "handoff=userscript" asks the server to answer a failed hand-off with
+  // 204 (this page stays) instead of a redirect to the NSFWDL homepage.
+  function markHandoff(fileUrl) {
+    try {
+      const marked = new URL(fileUrl);
+      marked.searchParams.set("handoff", "userscript");
+      return marked.href;
+    } catch (_) {
+      return fileUrl;
+    }
+  }
+
   function saveFile(fileUrl) {
     noteHandOver();
-    const anchor = el("a", {href: fileUrl, rel: "noopener noreferrer"});
+    const href = markHandoff(fileUrl);
+    const anchor = el("a", {href, rel: "noopener noreferrer"});
     anchor.referrerPolicy = "no-referrer";
     anchor.style.display = "none";
     document.documentElement.append(anchor);
@@ -1452,11 +1481,8 @@
   const FINISHED = ["saved", "unconfirmed", "failed"];
   // Phases that hold a slot (see MAX_PARALLEL); "waiting" ones don't yet.
   const RUNNING = ["starting", "queued", "preparing", "saving", "receiving", "stalled"];
-  // Phases whose file has not reached the browser yet. The jobs live in this
-  // page: leaving it drops them, and NSFWDL keeps a prepared file nobody
-  // fetches until it expires. 112 userscript files went that way in the 4
-  // days to 2026-10-11, 75 of them followed within 2 minutes by a download
-  // of another video (the visitor had moved on to the next page).
+  // Phases whose file has not reached the browser yet. Waiting and confirmed
+  // jobs can be restored; an in-flight start has no server ID to resume.
   const UNSAVED = ["waiting", "starting", "queued", "preparing", "saving", "stalled", "paused"];
 
   function noteMaintenance(win) {
@@ -1646,8 +1672,20 @@
       state.target.loading
       || (state.target.choices && Date.now() - (state.target.loadedAt || 0) < TARGET_MAX_AGE_MS)
     );
-    if (!freshTarget) loadFormats(url, Boolean(options && options.oneClick));
-    else refreshSupporterEntitlement();
+    const oneClick = Boolean(options && options.oneClick);
+    if (!freshTarget) loadFormats(url, oneClick);
+    else {
+      const target = state.target;
+      if (target.loading) {
+        if (oneClick) target.oneClick = true;
+      } else if (oneClick) {
+        refreshSupporterEntitlement().then(() => {
+          if (state.target !== target) return;
+          const preferred = pickPreferred(target.choices, settings.quality);
+          if (preferred) startJob(preferred, target);
+        });
+      } else refreshSupporterEntitlement();
+    }
     openPanel();
   }
 
@@ -1666,7 +1704,7 @@
 
   async function loadFormats(url, oneClick) {
     const token = ++state.token;
-    state.target = {url, info: null, choices: null, error: null, loading: true, loadedAt: 0};
+    state.target = {url, info: null, choices: null, error: null, loading: true, loadedAt: 0, oneClick};
     render();
     try {
       await checkSupporter();
@@ -1674,8 +1712,8 @@
       const data = await extractForUrl(url, PAGE_PATH);
       if (token !== state.token) return;
       const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
+      const preferred = state.target.oneClick ? pickPreferred(choices, settings.quality) : null;
       state.target = {url, info: data, choices, error: null, loading: false, sizeRefusal: null, loadedAt: Date.now()};
-      const preferred = oneClick ? pickPreferred(choices, settings.quality) : null;
       if (preferred) startJob(preferred);
       else render();
     } catch (error) {
@@ -1813,7 +1851,7 @@
         const restartUnconfirmed = job.phase === "unconfirmed";
         const again = el("a", {
           class: "btn " + (primarySave ? "btn-primary" : "btn-ghost"),
-          href: job.fileUrl + "?via=tap",
+          href: markHandoff(job.fileUrl + "?via=tap"),
           rel: "noopener noreferrer",
           text: label,
           onclick: restartUnconfirmed ? () => {
@@ -1847,7 +1885,7 @@
     if (!state.jobs.length) return [];
     const single = state.jobs.filter((job) => !job.bulk);
     const section = el("div", {class: "section"}, [bulkSummary(), single.length ? el("h4", {text: "Your downloads"}) : null, ...single.slice().reverse().map(jobRow)]);
-    if (hasUnsavedJobs()) section.append(el("p", {class: "note keep-open", text: "Keep this tab open until your files finish saving (closing the tab stops active jobs; navigating to another page on this site resumes them automatically, or open other videos in a new tab)."}));
+    if (hasUnsavedJobs()) section.append(el("p", {class: "note keep-open", text: "Keep this tab open until your files finish saving. Waiting and confirmed downloads resume on another page of this site, but a download still starting may be lost. Open other videos in a new tab while it starts."}));
     if (state.dailyLeft !== null && state.dailyLeft !== undefined && !supporterActive()) {
       section.append(el("p", {class: "note"}, [
         (state.dailyLeft === 1 ? "1 free download" : state.dailyLeft + " free downloads") + " left today. A ",
@@ -2091,9 +2129,11 @@
   }
 
   let activeHeartbeatTimer = 0;
+  let pageReleased = false;
   function syncStoredActiveJobs(options) {
     if (!inPage) return;
     const releasing = Boolean(options && options.releasing);
+    if (pageReleased && !releasing) return;
     const now = Date.now();
     const finishedMap = readFinishedActiveJobs(now);
     const stored = pruneActiveJobs(readValue("activeJobs", []), now, finishedMap);
@@ -2106,8 +2146,18 @@
     }
     const localMap = new Map();
     for (const job of state.jobs) {
+      if (job.phase === "waiting" && !job.queueId) {
+        job.queueId = "queue-" + TAB_ID + "-" + String(job.uid).padStart(16, "0");
+        job.queuedAt = now;
+      }
       const serialized = serializeActiveJob(job, site.id, TAB_ID, now);
       if (!serialized || foreignFresh.has(serialized.id)) continue;
+      if (job.bulk) {
+        serialized.bulkPaused = state.bulk.paused;
+        serialized.bulkPauseReason = state.bulk.pauseReason;
+        serialized.bulkNotice = state.bulk.notice;
+        serialized.bulkHoldUntil = state.bulk.holdUntil;
+      }
       if (releasing) {
         serialized.heartbeatAt = 0;
         serialized.savedAt = now;
@@ -2180,7 +2230,7 @@
       // A slot may have freed up, or a paused job needs a wake timer for its release.
       if (!jobHoldsSlot(job) || changes.phase === "paused") pump();
     }
-    if (job.id) syncStoredActiveJobs();
+    syncStoredActiveJobs();
     render({fromJob: true, progressOnly: !changes.phase || changes.phase === before, job});
   }
 
@@ -2188,6 +2238,7 @@
   let pumpTimer = 0;
   function pump() {
     clearTimeout(pumpTimer);
+    if (pageReleased) return;
     const nowStart = Date.now();
     const limit = supporterActive() ? MAX_PARALLEL : FREE_PARALLEL;
     let running = state.jobs.filter((job) => jobHoldsSlot(job, nowStart)).length;
@@ -2255,11 +2306,12 @@
       phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
     };
     state.jobs.push(job);
-    const single = state.jobs.filter((item) => !item.bulk);
-    if (single.length > 12) {
-      const keep = new Set(single.slice(-12));
-      state.jobs = state.jobs.filter((item) => item.bulk || keep.has(item) || activeJobs().includes(item));
+    const finished = state.jobs.filter((item) => !item.bulk && FINISHED.includes(item.phase));
+    if (finished.length > FINISHED_SINGLE_JOB_MAX) {
+      const keep = new Set(finished.slice(-FINISHED_SINGLE_JOB_MAX));
+      state.jobs = state.jobs.filter((item) => item.bulk || keep.has(item) || !FINISHED.includes(item.phase));
     }
+    syncStoredActiveJobs();
     if (!state.open) { state.open = true; renderDock(); }
     pump();
     render();
@@ -2288,11 +2340,12 @@
     const choices = normalizeFormats(data, supporterActive(), supporterLimitBytes);
     job.target.choices = choices;
     job.target.info = data;
-    const choice = pickPreferred(choices, state.bulk.preset);
+    const preset = job.preset || state.bulk.preset;
+    const choice = pickPreferred(choices, preset);
     if (!choice) throw Object.assign(new Error("No downloadable format was found for this video."), {transient: false});
     const title = typeof data.title === "string" && data.title.trim() ? data.title.trim().slice(0, 200) : job.title;
-    const note = skippedUnknownFormat(choices, choice, state.bulk.preset) || "";
-    Object.assign(job, {choice, choiceAt: Date.now(), title, label: choice.label, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact, note});
+    const note = skippedUnknownFormat(choices, choice, preset) || "";
+    Object.assign(job, {choice, choiceAt: Date.now(), title, label: choice.label, height: choice.height || 0, fps: choice.fps || 0, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact, note});
   }
 
   // Single restored job retrying without a cached format_ref: re-extracts
@@ -2314,7 +2367,7 @@
       ? (unlocked.find((c) => c.height === h && (!fps || c.fps === fps))
         || unlocked.find((c) => c.height === h)
         || unlocked.find((c) => c.height > 0 && c.height <= h))
-      : (pickPreferred(choices, "best") || unlocked[unlocked.length - 1]);
+      : (unlocked.find((c) => c.label === job.label && (!fps || c.fps === fps)) || pickPreferred(choices, "best") || unlocked[unlocked.length - 1]);
     if (!choice) throw Object.assign(new Error("No unlocked format was found for this video."), {transient: false});
     const title = typeof data.title === "string" && data.title.trim() ? data.title.trim().slice(0, 200) : job.title;
     Object.assign(job, {choice, title, label: choice.label, height: choice.height || 0, fps: choice.fps || 0, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact});
@@ -2350,6 +2403,9 @@
     job.phase = "starting";   // holds its slot from this moment
     job.notBefore = 0;
     job.busyWait = false;
+    // Once a start is in flight, its server ID is unknown. Remove its
+    // waiting entry before the request so another page cannot start it again.
+    syncStoredActiveJobs();
     render({fromJob: true});
     try {
       if (job.bulk && job.choice && Date.now() - (job.choiceAt || 0) > BULK_REF_MAX_AGE_MS) job.choice = null;
@@ -2681,7 +2737,13 @@
       pickObserver.observe(document.body, {childList: true, subtree: true});
     }
     openPanel();
+    await loadBulkConfig();
+  }
+
+  async function loadBulkConfig() {
+    const b = state.bulk;
     if (b.config && Date.now() - b.configAt < 60000) return;
+    if (b.loading) return;
     b.loading = true;
     render();
     try {
@@ -2745,13 +2807,14 @@
     for (const url of urls) {
       state.jobs.push({
         uid: nextJobUid++,
-        bulk: true, choice: null, choiceAt: 0, target: {url}, title: titles.get(url) || "Video from this page", label: "", sizeBytes: null, sizeExact: false,
+        bulk: true, preset: b.preset, choice: null, choiceAt: 0, target: {url}, title: titles.get(url) || "Video from this page", label: "", sizeBytes: null, sizeExact: false,
         phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
       });
     }
     if (b.config && b.config.left !== null) b.config.left = Math.max(0, b.config.left - urls.length);
     Object.assign(b, {paused: false, pauseReason: "", notice: "", failStreak: 0, announced: false});
     stopSelecting(true);
+    syncStoredActiveJobs();
     state.view = "pick";
     state.open = true;
     renderDock();
@@ -2763,6 +2826,7 @@
     const b = state.bulk;
     if (b.paused && b.pauseReason === reason) return;
     Object.assign(b, {paused: true, pauseReason: reason, notice: text});
+    syncStoredActiveJobs();
     if (reason !== "user") notify(text);
     renderDock();
     render(fromJob ? {fromJob: true} : undefined);
@@ -2775,14 +2839,30 @@
         resaveReadyJob(job);
       }
     }
+    syncStoredActiveJobs();
+    if (!state.bulk.config?.parallel && !state.bulk.loading) {
+      state.bulk.configAt = 0;
+      resumeBulkQueue();
+    }
     pump();
     renderDock();
+    render();
+  }
+
+  async function resumeBulkQueue() {
+    await loadBulkConfig();
+    if (!state.bulk.config?.parallel) {
+      pauseBulk("config", state.bulk.error || "Bulk downloads are unavailable. Resume to try again.");
+      return;
+    }
+    pump();
     render();
   }
 
   function cancelBulk() {
     state.jobs = state.jobs.filter((job) => !(job.bulk && job.phase === "waiting"));
     Object.assign(state.bulk, {paused: false, pauseReason: "", notice: "", configAt: 0});
+    syncStoredActiveJobs();
     renderDock();
     render();
   }
@@ -3253,6 +3333,7 @@
       return;
     }
     if (status.state === "failed") {
+      if (status.error_kind === "rate_limited_active_downloads" && requeue(job, 15)) return;
       job.bytesSent = sent;
       job.totalBytes = total;
       job.resumableUntil = resumableUntil;
@@ -3291,13 +3372,13 @@
   }
 
   function restoreActiveJobs() {
-    if (!inPage) return;
+    if (!inPage || pageReleased) return;
     const now = Date.now();
     const raw = readValue("activeJobs", []);
     const finishedMap = readFinishedActiveJobs(now);
     const pruned = pruneActiveJobs(raw, now, finishedMap);
     if (!Array.isArray(raw) || pruned.length !== raw.length) writeValue("activeJobs", pruned);
-    const existingIds = new Set(state.jobs.map((job) => job.id).filter(Boolean));
+    const existingIds = new Set(state.jobs.map((job) => job.id || job.queueId).filter(Boolean));
     const entries = adoptableActiveJobs(pruned, site.id, existingIds, TAB_ID, now);
     let soonestExpiry = 0;
     for (const entry of pruned) {
@@ -3314,13 +3395,20 @@
     }
     if (!entries.length) return;
     const added = [];
-    for (const entry of entries) {
+    for (const entry of entries.sort((a, b) => (a.queuedAt || a.savedAt) - (b.queuedAt || b.savedAt))) {
+      const waiting = entry.phase === "waiting";
       const job = {
         uid: nextJobUid++,
         restored: true,
-        id: entry.id,
+        id: waiting ? null : entry.id,
+        queueId: waiting ? entry.id : null,
+        queuedAt: entry.queuedAt || entry.savedAt,
+        bulk: Boolean(entry.bulk),
+        preset: entry.preset,
         fileUrl: entry.fileUrl,
-        choice: null,
+        choice: waiting ? entry.choice || null : null,
+        choiceAt: entry.choiceAt || 0,
+        busyWait: Boolean(entry.busyWait),
         target: entry.url ? {url: entry.url} : null,
         title: entry.title || site.name + " video",
         label: entry.label || "",
@@ -3331,9 +3419,9 @@
         sizeExact: entry.sizeExact,
         phase: entry.phase,
         ahead: 0,
-        attempts: 0,
-        slotWaitSince: 0,
-        notBefore: 0,
+        attempts: entry.attempts || 0,
+        slotWaitSince: entry.slotWaitSince || 0,
+        notBefore: entry.notBefore || 0,
         bytesPrepared: entry.bytesPrepared || 0,
         bytesSent: entry.bytesSent || 0,
         totalBytes: entry.totalBytes,
@@ -3346,6 +3434,10 @@
         retry: Boolean(entry.url),
         supporter: false,
       };
+      if (job.bulk) {
+        if (entry.bulkPaused) Object.assign(state.bulk, {paused: true, pauseReason: entry.bulkPauseReason || "user", notice: entry.bulkNotice || "Paused. Resume to continue."});
+        state.bulk.holdUntil = Math.max(state.bulk.holdUntil, Number(entry.bulkHoldUntil) || 0);
+      }
       state.jobs.push(job);
       added.push(job);
     }
@@ -3353,7 +3445,9 @@
     ensureWidget();
     renderDock();
     render();
-    for (const job of added) resumeRestoredJob(job);
+    for (const job of added) if (job.id) resumeRestoredJob(job);
+    if (added.some((job) => job.bulk && job.phase === "waiting") && !state.bulk.config) resumeBulkQueue();
+    pump();
   }
 
   let lastHref = "";
@@ -3393,8 +3487,10 @@
   }
   scheduleSync();
   window.addEventListener("pagehide", () => {
+    pageReleased = true;
+    clearTimeout(pumpTimer);
     for (const job of state.jobs) {
-      if (job.id && !FINISHED.includes(job.phase)) job.runToken = (job.runToken || 0) + 1;
+      if (!FINISHED.includes(job.phase)) job.runToken = (job.runToken || 0) + 1;
     }
     syncStoredActiveJobs({releasing: true});
   });
@@ -3403,9 +3499,14 @@
     const now = Date.now();
     const finished = readFinishedActiveJobs(now);
     const toResume = [];
-    let removedAny = false;
+    const stored = pruneActiveJobs(readValue("activeJobs", []), now, finished);
     for (const job of [...state.jobs]) {
-      if (!job.id || FINISHED.includes(job.phase)) continue;
+      if (FINISHED.includes(job.phase)) continue;
+      if (job.phase === "starting" || (job.phase === "waiting" && !stored.some((entry) => entry.id === job.queueId && entry.tabId === TAB_ID))) {
+        removeJob(job);
+        continue;
+      }
+      if (!job.id) continue;
       if (Object.prototype.hasOwnProperty.call(finished, job.id)) {
         if (finished[job.id].outcome === "saved") {
           job.counted = true;
@@ -3413,23 +3514,24 @@
         } else {
           job.runToken = (job.runToken || 0) + 1;
           removeJob(job);
-          removedAny = true;
         }
       } else if (isJobOwnedByOtherTab(job.id, now)) {
         job.runToken = (job.runToken || 0) + 1;
         removeJob(job);
-        removedAny = true;
       } else {
         job.runToken = (job.runToken || 0) + 1;
         toResume.push(job);
       }
     }
+    // Reconcile every job before the queue can start again. A completed
+    // job may free a slot while an old waiting entry is being discarded.
+    pageReleased = false;
     syncStoredActiveJobs();
-    if (removedAny) pump();
+    restoreActiveJobs();
+    pump();
     renderDock();
     render();
     for (const job of toResume) resumeRestoredJob(job);
-    restoreActiveJobs();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;

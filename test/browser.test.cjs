@@ -14,6 +14,7 @@ const {chromium} = require("playwright");
 const SCRIPT = fs.readFileSync(path.join(__dirname, "..", "nsfwdl-download-button.user.js"), "utf8");
 let passed = 0;
 let failed = 0;
+const markedFileLinks = [];
 
 function check(name, condition, detail) {
   if (condition) { console.log("[PASS] " + name); passed += 1; }
@@ -122,6 +123,12 @@ async function setup(browser, {viewport, pageHtml, api, hasTouch, userAgent}) {
     const request = route.request();
     const url = new URL(request.url());
     if (url.hostname === "nsfwdl.com" || url.hostname === "dl.nsfwdl.com") {
+      // File links carry "handoff=userscript" (204 on a failed hand-off);
+      // the mocks match them by path, so record them without it.
+      if (url.pathname.startsWith("/d/")) {
+        markedFileLinks.push(url.searchParams.get("handoff") === "userscript");
+        url.searchParams.delete("handoff");
+      }
       calls.push(url.pathname + url.search);
       if (request.postData()) bodies.push(JSON.parse(request.postData()));
       return api(route, url, calls);
@@ -274,6 +281,198 @@ async function main() {
       await widget(page, ".job").waitFor({timeout: 8000});
       const started = bodies.find((b) => b.format_ref);
       check("one click starts the preferred quality", started && started.format_ref === "ref-720-aaaaaaaaaaaaaaaa", started);
+      await context.close();
+    }
+
+    // 2.14.1: cached targets and a one-click intent while a manual retry loads.
+    {
+      let releaseExtract;
+      let extractStarted;
+      const loading = new Promise((resolve) => { extractStarted = resolve; });
+      let extracts = 0;
+      const {handler} = multiApi();
+      const {context, page, calls, bodies} = await setup(browser, {api: async (route, url, seen) => {
+        if (url.pathname === "/api/extract") {
+          extracts += 1;
+          if (extracts === 1) return json(route, {message: "Try again", transient: true}, 503);
+          await new Promise((resolve) => { releaseExtract = resolve; extractStarted(); });
+        }
+        return handler(route, url, seen);
+      }});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=oneclick");
+      await inject(page, {store: {settings: {quality: "720"}}});
+      await widget(page, ".dock .btn-primary").click();
+      const retryRequest = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/extract", {timeout: 8000});
+      await widget(page, "button").filter({hasText: "Try again"}).click();
+      await retryRequest;
+      await loading;
+      await widget(page, "[aria-label=Close]").click();
+      await widget(page, ".dock .btn-primary").click();
+      const firstStart = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/download", {timeout: 8000}).catch(() => null);
+      releaseExtract();
+      await firstStart;
+      await page.waitForTimeout(150);
+      check("2.14.1: one-click during loading starts the preferred format", bodies.some((b) => b.format_ref === "ref-720-aaaaaaaaaaaaaaaa"));
+      await widget(page, "[aria-label=Close]").click();
+      await widget(page, ".dock .btn-primary").click();
+      await page.waitForTimeout(300);
+      check("2.14.1: cached one-click does not duplicate a running job", calls.filter((c) => c === "/api/download").length === 1);
+      // A different preference can start another quality directly from cache.
+      await widget(page, "text=⚙ Settings").click();
+      await widget(page, "select[aria-label='Preferred quality']").selectOption("smallest");
+      await widget(page, "[aria-label=Close]").click();
+      const cachedStart = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/download", {timeout: 8000}).catch(() => null);
+      await widget(page, ".dock .btn-primary").click();
+      await cachedStart;
+      await page.waitForTimeout(150);
+      check("2.14.1: cached one-click starts the newly preferred format without extracting", extracts === 2 && bodies.some((b) => b.format_ref === "ref-240-aaaaaaaaaaaaaaaa"));
+      await context.close();
+    }
+
+    // 2.14.1: a failed cross-site handoff leaves the tab and shows a retry.
+    // An expired token cannot prove the file failed, so it remains unconfirmed.
+    for (const expired of [false, true]) {
+      let fetched = false;
+      const {context, page} = await setup(browser, {api: async (route, url) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") return json(route, {download_id: DOWNLOAD_ID, state: "ready", download_url: `https://dl.nsfwdl.com/d/${DOWNLOAD_ID}`});
+        if (url.pathname === `/d/${DOWNLOAD_ID}`) {
+          fetched = true;
+          return route.fulfill({status: 204});
+        }
+        if (url.pathname.endsWith("/status")) return fetched
+          ? (expired ? json(route, {error_kind: "invalid_download_ref"}, 404)
+            : json(route, {state: "failed", error_kind: "upstream_download_failed", handoff: "waiting"}))
+          : json(route, {state: "ready", handoff: "waiting"});
+        return json(route, {});
+      }});
+      const original = "https://www.pornhub.com/view_video.php?viewkey=handofffail";
+      await page.goto(original);
+      await inject(page, {store: {settings: {quality: "720"}}});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".job .line").first().waitFor();
+      const retry = widget(page, ".job button").filter({hasText: expired ? "Start over" : "Try again"});
+      await retry.waitFor({timeout: 8000}).catch(() => {});
+      check(`2.14.1: ${expired ? "expired" : "failed"} handoff keeps the video tab`, fetched && page.url() === original);
+      const line = await widget(page, ".job .line").first().textContent();
+      check(`2.14.1: ${expired ? "expired" : "failed"} handoff has a retry row`, await retry.count() === 1 && (expired ? /Download not confirmed/.test(line) : /couldn't deliver/.test(line)));
+      await context.close();
+    }
+
+    // 2.14.1: more than twelve active jobs survive navigation, and a
+    // start whose response has not arrived is never submitted again.
+    {
+      const {handler, gate} = multiApi({formats: SIX_FORMATS});
+      let heldStart;
+      const {context, page, calls, bodies} = await setup(browser, {api: async (route, url, seen) => {
+        if (url.pathname === "/api/download" && seen.filter((c) => c === "/api/download").length === 3) {
+          await new Promise((resolve) => { heldStart = resolve; });
+          // Simulate an interrupted request, with no server ID to restore.
+          return route.abort().catch(() => {});
+        }
+        return handler(route, url, seen);
+      }});
+      page.on("dialog", (dialog) => dialog.accept());
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=queue-a");
+      await inject(page);
+      for (const key of ["queue-a", "queue-b", "queue-c"]) {
+        if (key !== "queue-a") {
+          await widget(page, "[aria-label=Close]").click();
+          await page.evaluate((k) => history.pushState({}, "", "/view_video.php?viewkey=" + k), key);
+          await page.waitForTimeout(1200);
+        }
+        await widget(page, ".dock .btn-primary").click();
+        await widget(page, ".card").first().waitFor();
+        for (const card of await widget(page, ".card").all()) await card.click();
+      }
+      await page.waitForTimeout(500);
+      const before = await page.evaluate(() => window.__gmStore.activeJobs || []);
+      check("2.14.1: all 15 waiting jobs and 2 confirmed jobs persist above the old cap", before.filter((j) => j.phase === "waiting").length === 15 && before.length === 17, before.length);
+      check("2.14.1: leave warning mentions a start can be lost", /still starting may be lost/.test(await widget(page, ".keep-open").textContent()));
+      await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+      const shared = await page.evaluate(() => window.__gmStore);
+      await page.goto("https://www.pornhub.com/other-page");
+      if (heldStart) heldStart();
+      await inject(page, {store: shared});
+      await widget(page, ".dock .btn-primary").click();
+      await page.waitForTimeout(1000);
+      check("2.14.1: only one restored waiting job can start with two confirmed jobs running", calls.filter((c) => c === "/api/download").length === 4);
+      check("2.14.1: first restored job uses the original queued quality", bodies.filter((b) => b.format_ref)[3]?.format_ref === "ref-720".padEnd(24, "a"));
+      gate.open = true;
+      await page.waitForFunction(() => window.__gmStore.activeJobs?.length === 0, null, {timeout: 65000});
+      check("2.14.1: all queued and confirmed jobs finish, without resubmitting the interrupted start", calls.filter((c) => c === "/api/download").length === 18 && await page.evaluate(() => window.__gmStore.savedCount) === 17);
+      await context.close();
+    }
+
+    // A cached page must not restart a waiting job adopted by another page.
+    {
+      const {handler} = multiApi({formats: SIX_FORMATS});
+      const {context, page, calls} = await setup(browser, {api: handler});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=bfcache-queue");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").first().waitFor();
+      for (const card of (await widget(page, ".card").all()).slice(0, 4)) await card.click();
+      await page.waitForTimeout(500);
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("pagehide"));
+        const entries = window.__gmStore.activeJobs;
+        const finished = entries.find((j) => j.phase !== "waiting");
+        window.__gmStore.finishedActiveJobs = {[finished.id]: {at: Date.now(), outcome: "saved"}};
+        window.__gmStore.activeJobs = entries.filter((j) => j.phase !== "waiting" && j.id !== finished.id);
+        window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+      });
+      await page.waitForTimeout(500);
+      check("2.14.1: bfcache return never restarts a queue entry already adopted elsewhere", calls.filter((c) => c === "/api/download").length === 3 && await widget(page, ".job").count() === 3);
+      await context.close();
+    }
+
+    // 2.14.1: paused bulk queue keeps the preset and the server's one-slot limit.
+    {
+      const {handler, gate, stats} = bulkApi({status: {tier: "free", bulk: {parallel: 1, max_items: 5, start_gap_ms: 500}}});
+      const {context, page, bodies} = await setup(browser, {api: handler, pageHtml: BULK_LISTING});
+      page.on("dialog", (dialog) => dialog.accept());
+      await page.goto("https://www.pornhub.com/video");
+      await inject(page, {store: {settings: {quality: "720"}}});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page").click();
+      await widget(page, "text=Download 5 videos").click();
+      await page.waitForTimeout(600);
+      await widget(page, "button").filter({hasText: /^Pause$/}).click();
+      await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+      const shared = await page.evaluate(() => window.__gmStore);
+      check("2.14.1: waiting bulk jobs persist their preset and paused state", shared.activeJobs?.filter((j) => j.phase === "waiting" && j.bulk && j.preset === "720" && j.bulkPaused).length === 4);
+      await page.goto("https://www.pornhub.com/other-page");
+      shared.settings.quality = "smallest";
+      await inject(page, {store: shared});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "button").filter({hasText: /^Resume$/}).click();
+      await page.waitForTimeout(600);
+      check("2.14.1: restored bulk queue respects the existing one-job limit", stats.downloads === 1);
+      gate.open = true;
+      // A job between "waiting" and its server id ("starting") is not stored,
+      // so an empty activeJobs alone can come before the last start.
+      for (let waited = 0; stats.downloads < 5 && waited < 40000; waited += 200) await page.waitForTimeout(200);
+      await page.waitForFunction(() => window.__gmStore.activeJobs?.length === 0, null, {timeout: 40000});
+      check("2.14.1: bulk queue finishes using its original preset", stats.downloads === 5 && bodies.filter((b) => b.format_ref).every((b) => b.format_ref === "ref-720-aaaaaaaaaaaaaaaa"));
+      await context.close();
+    }
+
+    // Restoring an old queue must obey a disabled bulk limit and cancellation.
+    {
+      const {handler, stats} = bulkApi({status: {tier: "free", bulk: {parallel: 0, max_items: 5, start_gap_ms: 500}}});
+      const {context, page} = await setup(browser, {api: handler});
+      await page.goto("https://www.pornhub.com/other-page");
+      await inject(page, {store: {activeJobs: [{
+        id: "queue-oldtab-000000000001", phase: "waiting", bulk: true, preset: "720", siteId: "pornhub",
+        url: "https://www.pornhub.com/view_video.php?viewkey=queued", title: "Queued clip",
+        savedAt: Date.now(), heartbeatAt: 0, tabId: "old-tab",
+      }]}});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Bulk downloads are unavailable").waitFor({timeout: 8000});
+      check("2.14.1: disabled bulk queue stays paused", stats.downloads === 0);
+      await widget(page, "text=Cancel the rest").click();
+      check("2.14.1: cancellation removes waiting entries from storage", await page.evaluate(() => window.__gmStore.activeJobs.length === 0));
       await context.close();
     }
 
@@ -485,7 +684,7 @@ async function main() {
       await widget(page, ".dock .btn-primary").click();
       await save.click();
       check(width + " px: manual save uses the existing file", await page.evaluate((count) =>
-        window.__fileClicks.length === count + 1 && window.__fileClicks.at(-1) === "?via=tap", count));
+        window.__fileClicks.length === count + 1 && window.__fileClicks.at(-1) === "?via=tap&handoff=userscript", count));
       handoff = "delivered";
       await page.waitForFunction(() => !document.title.startsWith("⬇ Save"));
       check(width + " px: save labels clear once the file is delivered",
@@ -1876,6 +2075,7 @@ async function main() {
   } finally {
     await browser.close();
   }
+  check("2.14.1: every file link asks for the 204 hand-off (handoff=userscript)", markedFileLinks.length > 0 && markedFileLinks.every(Boolean), markedFileLinks.filter((m) => !m).length);
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }

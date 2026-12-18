@@ -40,9 +40,10 @@ browser compatibility, installation instructions and the supported-site list.
   save link. A short notice also warns 30 minutes before the daily network
   refresh while a download is running or paused. You can close the panel while
   it runs: the button shows the progress.
-- **Cross-page download resume.** Active downloads are briefly remembered
-  while you browse to another page on the same site, so the dock keeps
-  tracking preparation and lets you save as soon as the file is ready.
+- **Cross-page download resume.** Waiting and confirmed downloads are briefly
+  remembered while you browse to another page on the same site, so the dock
+  restarts the queue and keeps tracking preparation. Wait for a download to
+  finish starting before leaving: an interrupted start may be lost.
 - **Buttons on the player and on thumbnails** (desktop). Point at the video
   you're watching and press ⬇ Download right on the player; hover a video on
   a listing, search or profile page and press ⬇ NSFWDL without opening it.
@@ -133,8 +134,10 @@ script picks it up by itself (since 2.7.1).
   starts the job and follows its status. When an active download is already in
   progress and you move to another page on the same site, resuming it
   automatically polls `/api/download/<id>/status` on nsfwdl.com without
-  another click. The `/userscript` marker (`/userscript/bulk` for queued
-  videos) lets NSFWDL count downloads from the script and estimate how many
+  another click, and starts any waiting jobs when a slot is free. The
+  `/userscript` marker (`/userscript/bulk` for queued videos) and installed
+  script version (when available) are disclosed as `@antifeature tracking`.
+  These fields let NSFWDL count downloads from the script and estimate how many
   people use it each day, even if they only ask for formats. NSFWDL counts
   people once per day using a daily code based on their IP address, device
   type and browser family.
@@ -156,21 +159,33 @@ script picks it up by itself (since 2.7.1).
   your IP.
 - Apart from that random value, the script stores only its settings, whether you minimized the button, how
   many files it saved (for one rating reminder), active in-progress downloads
-  briefly (`activeJobs`: download ID, source video URL, title, file link,
-  quality and progress so navigating on the same site can resume them, plus
+  and waiting downloads briefly (`activeJobs`: source video URL, title,
+  chosen format or bulk preset, download ID, file link and progress when
+  available so navigating on the same site can resume them, plus
   completed IDs briefly in `finishedActiveJobs`; finished and expired entries
   are removed when done or on the next visit to a supported site) and,
   unless you turn it off, the IDs of the videos you saved (to mark them),
-  with `GM_getValue`/`GM_setValue`. None of it is sent elsewhere (`activeJobs`
-  only provides the download ID when polling nsfwdl.com to resume).
+  with `GM_getValue`/`GM_setValue`. Stored job details are used only to
+  restart waiting jobs and poll confirmed downloads on nsfwdl.com.
 - `@grant GM_notification` shows a notification when a download finishes
   while the tab is in the background. Nothing else.
-- No analytics, ads or tracking code in the script. The interface is built
+- No third-party analytics or ads in the script. The interface is built
   from text nodes only (no `innerHTML`), inside a Shadow DOM.
 - Links use `noopener`, `noreferrer` and `referrerPolicy="no-referrer"`.
 
 The script doesn't bypass logins, private videos or paywalls. Download only
 videos you are allowed to save.
+
+## Changelog
+
+### 2.14.1
+
+- One-click downloads work even when qualities are already loaded or loading.
+- Failed file links keep the video page open and show a retry option.
+- TNAFlix search pages are no longer mistaken for video pages.
+- Waiting downloads resume on the next page, including bulk queues; large
+  queues retain all active downloads.
+- The script declares the download statistics fields in its tracking disclosure.
 
 ## Development (in the NSFWDL repository)
 

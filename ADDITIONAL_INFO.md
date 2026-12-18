@@ -26,6 +26,9 @@ account. The userscript keeps working as before.
 
 **🆕 What's new**
 
+- **2.14.1** — One-click downloads work with cached qualities, failed file
+  links keep the video page open, and waiting downloads resume across pages.
+  Fixes TNAFlix search-page detection and adds a download statistics disclosure.
 - **2.14.0** — **Cross-page download resume** (active downloads stay tracked
   when you move to another page on the same site), **faster panel opening**
   (skips an extra route request on known hosts and trims background DOM scans),
@@ -215,7 +218,7 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
 
 - **It talks only to NSFWDL.** The script's `@connect` list is exactly
   `nsfwdl.com` and `dl.nsfwdl.com`, the two hosts that serve formats and
-  files. No analytics, ads or tracking code, and the
+  files. No third-party analytics or ads, and the
   [source is readable and unminified](https://github.com/samrtulethtb/nsfwdl-download-button) (MIT).
 - **Nothing is requested until you start.** Browsing without an active
   download, or hovering the player and thumbnails, sends nothing. Opening the
@@ -223,8 +226,11 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
   choosing one starts the job and follows its status. When a download is
   already active and you move to another page on the same site, resuming it
   automatically polls `/api/download/<id>/status` on nsfwdl.com without
-  another click. The `/userscript` marker (`/userscript/bulk` for queued
-  videos) lets NSFWDL count downloads from the script and estimate how many
+  another click, and starts waiting jobs when a slot is free. A start whose
+  response has not arrived may be lost if you leave the page. The
+  `/userscript` marker (`/userscript/bulk` for queued videos) and installed
+  script version (when available) are disclosed as `@antifeature tracking`.
+  These fields let NSFWDL count downloads from the script and estimate how many
   people use it each day, even if they only ask for formats. NSFWDL counts people once per day using
   a daily code based on their IP address, device type and browser family.
 - **Optional Supporter key.** Userscript managers don't send nsfwdl.com
@@ -238,9 +244,10 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
   sends it only to nsfwdl.com, in an `X-NSFWDL-Client` header. It isn't
   derived from anything about you and isn't linked to an account or your IP.
 - **Local-only storage.** Your settings, how you minimized the button,
-  how many files were saved, active in-progress downloads kept briefly
-  (`activeJobs`: download ID, source video URL, title, file link, quality and
-  progress so another page on the same site can resume them, plus completed
+  how many files were saved, waiting and in-progress downloads kept briefly
+  (`activeJobs`: source video URL, title, chosen format or bulk preset,
+  download ID, file link and progress when available so another page on the
+  same site can resume them, plus completed
   IDs briefly in `finishedActiveJobs`; finished and expired entries are
   removed when done or on the next visit to a supported site) and — unless you
   turn it off — the list of videos you saved stay in your userscript manager.
