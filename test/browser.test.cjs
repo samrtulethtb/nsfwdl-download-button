@@ -55,6 +55,38 @@ const EXTRACT = {
   ],
 };
 
+const CHECKOUT_OFFERS = {
+  standard: [
+    {days: 15, price: "$3", price_cents: 300, url: "https://ko-fi.com/s/std15", plan: "standard", provider: "ko-fi"},
+    {days: 60, price: "$10", price_cents: 1000, url: "https://ko-fi.com/s/std60", plan: "standard", provider: "ko-fi"},
+  ],
+  plus: [
+    {days: 30, price: "$9", price_cents: 900, url: "https://ko-fi.com/s/plus30", plan: "plus", provider: "ko-fi"},
+    {days: 60, price: "$15", price_cents: 1500, url: "https://ko-fi.com/s/plus60", plan: "plus", provider: "ko-fi"},
+  ],
+  fair_use_standard: "Fair use: 30 GB a day at full speed, then 3 MB/s.",
+  fair_use_plus: "Fair use: 60 GB a day at full speed, then 3 MB/s.",
+  supporter_url: "https://nsfwdl.com/supporter",
+};
+
+async function checkPassPanel(page, scope, plan, reason) {
+  const panel = widget(page, scope);
+  const plus = plan === "plus";
+  const links = await panel.locator('a[href^="https://ko-fi.com/s/"]').evaluateAll((nodes) => nodes.map((node) => ({
+    url: node.href, label: node.textContent, target: node.target, rel: node.rel,
+  })));
+  check(`${reason}: ${plan} pair has correct price, duration and safe new-tab attributes`,
+    JSON.stringify(links) === JSON.stringify(CHECKOUT_OFFERS[plan].map((item) => ({
+      url: item.url, label: `${plus ? "Plus " : ""}${item.price} / ${item.days} days`, target: "_blank", rel: "noopener noreferrer",
+    }))), links);
+  const href = `https://nsfwdl.com/supporter?from=${reason}${plus ? "#activation-form" : ""}`;
+  check(`${reason}: attributed claim link and fair use`, await panel.locator(`a[href="${href}"]`).count() === 1
+    && (await panel.textContent()).includes(CHECKOUT_OFFERS[`fair_use_${plan}`]));
+  check(`${reason}: claim instructions${plus ? " and new pass terms" : " and Plus availability"}`,
+    /claim and activate your key on nsfwdl\.com/.test(await panel.textContent())
+    && (plus ? /new pass at the listed price/ : /Plus passes with higher limits/).test(await panel.textContent()));
+}
+
 function json(route, body, status) {
   return route.fulfill({status: status || 200, contentType: "application/json", body: JSON.stringify(body)});
 }
@@ -788,26 +820,20 @@ async function main() {
       await context.close();
     }
 
-    // 11. Supporter key: entered in Settings, exchanged for a session token
-    // that unlocks the large formats and travels in its own header.
+    // 11. Supporter key: entered on nsfwdl.com (2.15.0); the session token kept
+    // for the script unlocks the large formats and travels in its own header.
     {
       const TOKEN = "session-token-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-      const KEY = "NSFW-DLAB-CD12-EF34";
       const EXPIRES = Math.floor(Date.now() / 1000) + 15 * 86400;
       const seen = [];
       const base = defaultApi();
       const api = async (route, url, calls) => {
         const header = route.request().headers()["x-nsfwdl-supporter"] || "";
         seen.push({path: url.pathname, header});
-        if (url.pathname === "/api/supporter/activate") {
-          const body = JSON.parse(route.request().postData());
-          if (body.key !== KEY) return json(route, {error_kind: "supporter_key_invalid", message: "This supporter key is invalid.", transient: false}, 401);
-          return json(route, {tier: "supporter", expires_at: EXPIRES, session_token: body.client === "userscript" ? TOKEN : undefined});
-        }
         if (url.pathname === "/api/supporter/status") {
           if (header === TOKEN) return json(route, {tier: "supporter", expires_at: EXPIRES});
           if (header) return json(route, {error_kind: "supporter_session_expired", message: "This supporter session has expired.", transient: false}, 401);
-          return json(route, {tier: "free", expires_at: null});
+          return json(route, {tier: "free", expires_at: null, offers: CHECKOUT_OFFERS});
         }
         if (url.pathname === "/api/supporter/logout") return json(route, {tier: "free", expires_at: null});
         return base(route, url, calls);
@@ -818,29 +844,29 @@ async function main() {
       await widget(page, ".dock .btn-primary").click();
       await widget(page, ".card").first().waitFor();
       check("free: the 4K format is locked", await widget(page, ".card.locked").count() === 1);
-      check("free: no session check without a stored token", !seen.some((c) => c.path === "/api/supporter/status"));
+      check("free: public offer status requested without a session token", seen.some((c) => c.path === "/api/supporter/status" && !c.header));
+      await checkPassPanel(page, ".pass-offers", "standard", "userscript-quality");
       await widget(page, "text=Enter it in Settings").click();
-      await widget(page, ".keyform input").fill("NSFW-DLZZ-ZZZZ-ZZZZ");
-      await widget(page, ".keyform button").click();
-      await widget(page, "text=This supporter key is invalid.").waitFor({timeout: 5000});
-      check("a wrong key shows the server's message", true);
-      check("a wrong key stores nothing", await page.evaluate(() => !window.__gmStore.supporter));
-      await widget(page, ".keyform input").fill(KEY);
-      await widget(page, ".keyform button").click();
+      check("2.15: no key field on a video site, only a link to nsfwdl.com", await widget(page, ".panel input:not([type=checkbox])").count() === 0);
+      const keyLink = widget(page, "a", ).filter({hasText: "Enter your key on nsfwdl.com"});
+      check("2.15: the link opens the activation form", await keyLink.getAttribute("href") === "https://nsfwdl.com/supporter?from=userscript#activation-form");
+      const [tab] = await Promise.all([context.waitForEvent("page"), keyLink.click()]);
+      await tab.close();
+      // The Supporter page stored the script's session (see "connects" below).
+      await page.evaluate(([token, expiresAt]) => { window.__gmStore.supporter = {token, expiresAt}; document.dispatchEvent(new Event("visibilitychange")); }, [TOKEN, EXPIRES]);
       await widget(page, "text=Supporter active until").waitFor({timeout: 5000});
-      check("activation asks for a userscript session", bodies.some((b) => b.key === KEY && b.client === "userscript"));
-      const stored = await page.evaluate(() => window.__gmStore.supporter);
-      check("only the session token is stored, never the key", stored && stored.token === TOKEN && !JSON.stringify(stored).includes(KEY), stored);
+      check("2.15: coming back unlocks the open panel", true);
+      const mark = seen.length;
       await widget(page, "text=⚙ Settings").click();
       check("the 4K format is unlocked", await widget(page, ".card.locked").count() === 0);
       await widget(page, ".card", {hasText: "2160p"}).first().click();
       await page.waitForTimeout(400);
       check("the 4K download carries the session header", seen.some((c) => c.path === "/api/download" && c.header === TOKEN), seen.filter((c) => c.path === "/api/download"));
-      const afterActivation = seen.slice(seen.findLastIndex((c) => c.path === "/api/supporter/activate") + 1).filter((c) => c.path.startsWith("/api/"));
+      const afterActivation = seen.slice(mark).filter((c) => c.path.startsWith("/api/"));
       check("every API call after activation carries it", afterActivation.length > 0 && afterActivation.every((c) => c.header === TOKEN), afterActivation);
       await widget(page, "text=⚙ Settings").click();
       await widget(page, "text=Remove from this browser").click();
-      await widget(page, ".keyform input").waitFor({timeout: 5000});
+      await widget(page, "text=Enter your key on nsfwdl.com").waitFor({timeout: 5000});
       check("removing logs the session out on nsfwdl.com", seen.some((c) => c.path === "/api/supporter/logout" && c.header === TOKEN));
       check("and forgets it locally", await page.evaluate(() => !window.__gmStore.supporter));
       check("no page errors in the Supporter flow", errors.length === 0, errors);
@@ -899,7 +925,7 @@ async function main() {
       check("site link: the download carries the linked session", linkSeen.some((c) => c.path === "/api/download" && c.header === LINKED), linkSeen.filter((c) => c.path === "/api/download"));
       await widget(linked.page, "text=⚙ Settings").click();
       await widget(linked.page, "text=Remove from this browser").click();
-      await widget(linked.page, ".keyform input").waitFor({timeout: 5000});
+      await widget(linked.page, "text=Enter your key on nsfwdl.com").waitFor({timeout: 5000});
       check("site link: Remove turns it off", await linked.page.evaluate(() => window.__gmStore.siteLink === false && !window.__gmStore.supporter));
       const before = linkSeen.filter((c) => c.path === "/api/supporter/link").length;
       await linked.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
@@ -925,7 +951,7 @@ async function main() {
       const starts = [];
       const api = async (route, url, calls) => {
         const header = route.request().headers()["x-nsfwdl-supporter"] || "";
-        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", size_limit_bytes: 500_000_000});
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", plan: "supporter", size_limit_bytes: 500_000_000, offers: CHECKOUT_OFFERS});
         if (url.pathname === "/api/route") return json(route, {route: "/pornhub-downloader", source: "pornhub", mode: "validated"});
         if (url.pathname === "/api/extract") return json(route, {title: "Large clip", formats: [
           {format_ref: "size-4k-estimate", quality_label: "2160p", height: 2160, estimated_size_bytes: 480_000_000, size_kind: "estimated", access: "supporter", has_video: true},
@@ -954,6 +980,7 @@ async function main() {
       await widget(page, ".card").filter({hasText: "2160p"}).click();
       await widget(page, "text=Download 1080p instead").waitFor({timeout: 8000});
       check("actual Supporter size refusal offers a smaller format", starts.length === 1 && starts[0] === "size-4k-estimate", starts);
+      await checkPassPanel(page, ".job .pass-offers", "plus", "userscript-plus");
       await widget(page, ".job .row button").filter({hasText: "Download 1080p instead"}).click();
       await page.waitForFunction(() => {
         const root = document.querySelector("#nsfwdl-download-widget").shadowRoot;
@@ -1117,7 +1144,7 @@ async function main() {
     // 16. Bulk select, Free: one at a time, cut to the downloads left today,
     // with a quiet Supporter note.
     {
-      const {handler, gate, stats} = bulkApi({status: {tier: "free", bulk: {parallel: 1, max_items: 5, start_gap_ms: 300}, downloads_left_today: 3}});
+      const {handler, gate, stats} = bulkApi({status: {tier: "free", bulk: {parallel: 1, max_items: 5, start_gap_ms: 300}, downloads_left_today: 3, offers: CHECKOUT_OFFERS}});
       const {context, page, errors} = await setup(browser, {api: handler, pageHtml: BULK_LISTING});
       await page.goto("https://www.pornhub.com/video?o=mr");
       await inject(page);
@@ -1126,6 +1153,7 @@ async function main() {
       check("bulk Free: the batch is cut to the downloads left today", await widget(page, "text=Download 3 videos").count() === 1);
       check("bulk Free: it says why", (await widget(page, ".body").textContent()).includes("left of today's downloads"));
       check("bulk Free: Supporter note links with its own source", await widget(page, "a[href*='from=userscript-bulk']").count() === 1);
+      await checkPassPanel(page, ".pass-offers", "standard", "userscript-bulk");
       await widget(page, "text=Download 3 videos").click();
       await page.waitForTimeout(2000);
       check("bulk Free: one at a time", stats.downloads === 1, stats);
@@ -1683,16 +1711,17 @@ async function main() {
       const sameJobNode = await page.evaluate(() => document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".job") === window.__jobRowNode);
       check("2.14 B2: progress poll updates job row in-place without rebuilding DOM", sameJobNode);
       await widget(page, "text=⚙ Settings").click();
-      const keyInput = widget(page, ".keyform input");
-      await keyInput.focus();
-      await keyInput.fill("NSFW-DLAB-PARTIAL");
+      const choice = widget(page, ".setting select").first();
+      await choice.selectOption("720");
+      await choice.focus();
+      await page.evaluate(() => { window.__select = document.querySelector("#nsfwdl-download-widget").shadowRoot.activeElement; });
       await page.waitForTimeout(2600); // spans at least one 2 s poll
       const survived = await page.evaluate(() => {
         const sr = document.querySelector("#nsfwdl-download-widget").shadowRoot;
-        const inp = sr.querySelector(".keyform input");
-        return {val: inp ? inp.value : "", focused: sr.activeElement === inp};
+        const node = sr.querySelector(".setting select");
+        return {val: node ? node.value : "", focused: Boolean(node) && sr.activeElement === node && node === window.__select};
       });
-      check("2.14 B2: Settings key input keeps text and focus during active download polls", survived.val === "NSFW-DLAB-PARTIAL" && survived.focused, survived);
+      check("2.14 B2: Settings fields keep their value and focus during active download polls", survived.val === "720" && survived.focused, survived);
       check("2.14 B2: no page errors", errors.length === 0, errors);
       await context.close();
     }
@@ -1830,7 +1859,7 @@ async function main() {
       check("2.14 B6: 4K unlocked on very first extract", await widget(page, ".card.locked").count() === 0);
       await widget(page, "text=⚙ Settings").click();
       await widget(page, "text=Remove from this browser").click();
-      await widget(page, ".keyform input").waitFor({timeout: 5000});
+      await widget(page, "text=Enter your key on nsfwdl.com").waitFor({timeout: 5000});
       await widget(page, "text=⚙ Settings").click();
       await widget(page, ".card.locked").waitFor({timeout: 5000});
       check("2.14 B6: returning after Remove reloads Free formats with lock restored", extractHeaders.length === 2 && extractHeaders[1] === "" && await widget(page, ".card.locked").count() === 1, extractHeaders);
@@ -1994,6 +2023,7 @@ async function main() {
       let polls = 0;
       const fuId = "fairusejob".padEnd(24, "f");
       const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", plan: "supporter", offers: CHECKOUT_OFFERS});
         if (url.pathname === "/api/extract") return json(route, EXTRACT);
         if (url.pathname === "/api/download") return json(route, {download_id: fuId, state: "ready", mode: "prepared_temp_artifact", download_url: `https://dl.nsfwdl.com/d/${fuId}`});
         if (url.pathname === `/api/download/${fuId}/status`) {
@@ -2007,25 +2037,26 @@ async function main() {
       };
       const {context, page, errors} = await setup(browser, {api});
       await page.goto("https://www.pornhub.com/view_video.php?viewkey=fucheck");
-      await inject(page);
+      await inject(page, {store: SUPPORTER_STORE});
       await widget(page, ".dock .btn-primary").click();
       await widget(page, ".card").first().waitFor();
       await widget(page, ".card").filter({hasText: "720p"}).click();
       await page.waitForFunction(() => polls >= 1, null, {timeout: 6000}).catch(() => {});
       await widget(page, "text=⚙ Settings").click();
-      const input = widget(page, ".keyform input");
-      await input.fill("NSFW-KEEP");
+      const input = widget(page, ".setting select").first();
+      await input.selectOption("720");
       await input.focus();
       await page.waitForFunction(() => /Saved/.test(document.querySelector("#nsfwdl-download-widget")?.shadowRoot?.querySelector(".dock")?.textContent || ""), null, {timeout: 12000});
       const stillFocusedAndVal = await page.evaluate(() => {
         const sr = document.querySelector("#nsfwdl-download-widget").shadowRoot;
-        const inp = sr.querySelector(".keyform input");
-        return inp && inp.value === "NSFW-KEEP" && sr.activeElement === inp;
+        const node = sr.querySelector(".setting select");
+        return Boolean(node) && node.value === "720" && sr.activeElement === node;
       });
       check("2.14 audit: Settings input stays focused across fairUseNotice + phase transitions", stillFocusedAndVal);
       await widget(page, "text=⚙ Settings").click();
       await widget(page, ".job-note").filter({hasText: "Fair use cap active"}).waitFor({timeout: 4000});
       check("2.14 audit: mid-transfer fair_use_notice is displayed in job row", await widget(page, ".job-note").filter({hasText: "Fair use cap active"}).count() === 1);
+      await checkPassPanel(page, ".job .pass-offers", "plus", "userscript-plus");
       // Simulate bfcache pagehide -> pageshow when already finished: savedCount stays 1
       await page.evaluate((id) => {
         window.dispatchEvent(new Event("pagehide"));
@@ -2070,6 +2101,389 @@ async function main() {
         .then(() => check("2.14 audit: fast SPA navigation drops listing bulk button quickly", true),
           () => check("2.14 audit: fast SPA navigation drops listing bulk button quickly", false));
       check("2.14 audit: dynamic mark & SPA listing test no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 32. 2.15.0: two files ready at once. A second link followed before the
+    // first one's headers arrive cancels it in the browser.
+    {
+      const ids = [1, 2].map((n) => ("turn" + n).padEnd(24, "t"));
+      const fetchedAt = {};
+      const answeredAt = {};
+      const api = async (route, url) => {
+        const polled = url.pathname.match(/^\/api\/download\/([^/]+)\/status$/);
+        if (polled) return json(route, {download_id: polled[1], state: "ready", handoff: answeredAt[polled[1]] ? "delivered" : "waiting", bytes_sent: 0});
+        if (url.pathname.startsWith("/d/")) {
+          const id = url.pathname.slice(3);
+          fetchedAt[id] = Date.now();
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          answeredAt[id] = Date.now();
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": `attachment; filename="${id}.mp4"`}, body: "x"}).catch(() => {});
+        }
+        return json(route, {});
+      };
+      const {context, page, errors} = await setup(browser, {api});
+      const files = [];
+      page.on("download", (download) => files.push(download.suggestedFilename()));
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=turns");
+      await inject(page, {store: {activeJobs: ids.map((id, n) => ({id, fileUrl: "https://dl.nsfwdl.com/d/" + id, siteId: "pornhub", url: "https://www.pornhub.com/view_video.php?viewkey=r" + n, title: "Ready " + n, phase: "preparing", handoffStarted: false, savedAt: Date.now(), heartbeatAt: 0, tabId: "old"}))}});
+      for (let i = 0; i < 60 && files.length < 2; i += 1) await page.waitForTimeout(250);
+      check("2.15: both files reach the browser when two are ready at once", files.length === 2, files);
+      check("2.15: the second link waits for the first answer", Math.max(...Object.values(fetchedAt)) >= Math.min(...Object.values(answeredAt)), {fetchedAt, answeredAt});
+      check("2.15: hand-off turns, no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 33. 2.15.0: files the browser held back are saved again one after another.
+    {
+      const at = [];
+      const api = async (route, url) => {
+        const polled = url.pathname.match(/^\/api\/download\/([^/]+)\/status$/);
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "free", downloads_left_today: 20, bulk: {parallel: 2, max_items: 5, start_gap_ms: 500}});
+        if (polled) return json(route, {download_id: polled[1], state: "ready", handoff: at.some((x) => x.id === polled[1]) ? "receiving" : "stalled", bytes_sent: at.some((x) => x.id === polled[1]) ? 10 : 0, total_bytes: 100});
+        if (url.pathname.startsWith("/d/")) {
+          at.push({id: url.pathname.slice(3), t: Date.now()});
+          return route.fulfill({status: 200, headers: {"Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="v.mp4"'}, body: "x"});
+        }
+        return json(route, {});
+      };
+      const held = [1, 2].map((n) => ({id: ("held" + n).padEnd(24, "h"), fileUrl: "https://dl.nsfwdl.com/d/" + ("held" + n).padEnd(24, "h"), bulk: true, bulkPaused: true, bulkPauseReason: "stalled", siteId: "pornhub", url: "https://www.pornhub.com/view_video.php?viewkey=h" + n, title: "Held " + n, phase: "stalled", handoffStarted: true, savedAt: Date.now(), heartbeatAt: 0, tabId: "old"}));
+      const {context, page} = await setup(browser, {api});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=held");
+      await inject(page, {store: {activeJobs: held}});
+      await page.waitForTimeout(600);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "button").filter({hasText: /^Resume$/}).click();
+      for (let i = 0; i < 40 && at.length < 2; i += 1) await page.waitForTimeout(200);
+      check("2.15: Resume saves every held file, not all in one moment", at.length === 2 && at[1].t - at[0].t >= 1000, at);
+      await context.close();
+    }
+
+    // 34. 2.15.0: leaving while a queued video's formats are being read.
+    {
+      const stats = {extracts: 0, starts: 0};
+      const id = "readlater".padEnd(24, "r");
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "free", downloads_left_today: 20, bulk: {parallel: 1, max_items: 5, start_gap_ms: 500}});
+        if (url.pathname === "/api/extract") {
+          stats.extracts += 1;
+          if (stats.extracts === 1) await new Promise((resolve) => setTimeout(resolve, 5000));
+          return json(route, EXTRACT).catch(() => {});
+        }
+        if (url.pathname === "/api/download") { stats.starts += 1; return json(route, {download_id: id, state: "preparing", download_url: `https://dl.nsfwdl.com/d/${id}`}); }
+        return json(route, {download_id: id, state: "preparing", handoff: "waiting"});
+      };
+      const {context, page, errors} = await setup(browser, {api, pageHtml: BULK_LISTING});
+      page.on("dialog", (dialog) => dialog.accept().catch(() => {}));
+      await page.goto("https://www.pornhub.com/video");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await page.locator("#t1").click();
+      await widget(page, "text=Download 1 video").click();
+      for (let i = 0; i < 20 && !stats.extracts; i += 1) await page.waitForTimeout(100);
+      const kept = await page.evaluate(() => { window.dispatchEvent(new Event("pagehide")); return window.__gmStore.activeJobs; });
+      check("2.15: a video still reading its formats is kept as waiting", kept.length === 1 && kept[0].phase === "waiting" && stats.starts === 0, kept);
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=next");
+      await inject(page, {store: {activeJobs: kept}});
+      for (let i = 0; i < 40 && !stats.starts; i += 1) await page.waitForTimeout(150);
+      await page.waitForTimeout(500);
+      check("2.15: the next page starts it, once", stats.starts === 1 && stats.extracts === 2, stats);
+      check("2.15: reading-formats restore, no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 35. 2.15.0: scripts of the video page can't press the script's buttons.
+    {
+      const {context, page, calls} = await setup(browser, {api: defaultApi(), pageHtml: LISTING_PAGE});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=abc123");
+      await inject(page, {store: {settings: {quality: "720"}}});
+      await page.mouse.move(150, 150);
+      await page.waitForTimeout(200);
+      await page.evaluate(() => {
+        document.querySelector("#nsfwdl-download-widget").shadowRoot.querySelector(".dock .btn-primary").click();
+        document.querySelector("#nsfwdl-thumb-button").shadowRoot.querySelector("button").click();
+        document.dispatchEvent(new KeyboardEvent("keydown", {key: "D", code: "KeyD", altKey: true, shiftKey: true, bubbles: true}));
+      });
+      await page.waitForTimeout(500);
+      check("2.15: synthetic clicks and keys send nothing", calls.length === 0 && await widget(page, ".panel").isHidden(), calls);
+      await page.keyboard.press("Alt+Shift+D");
+      await page.waitForTimeout(500);
+      check("2.15: the real shortcut still works", calls.includes("/api/extract"), calls);
+      await context.close();
+    }
+
+    // 36. 2.15.0: two tabs pick up the same waiting video; only the owner starts it.
+    {
+      const stats = {starts: 0};
+      const api = async (route, url) => {
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") { stats.starts += 1; return json(route, {download_id: DOWNLOAD_ID, state: "preparing", download_url: `https://dl.nsfwdl.com/d/${DOWNLOAD_ID}`}); }
+        return json(route, {tier: "free", state: "preparing", handoff: "waiting"});
+      };
+      const entry = {id: "queue-closed-0000000000000001", phase: "waiting", bulk: false, label: "720p", height: 720, siteId: "pornhub", url: "https://www.pornhub.com/view_video.php?viewkey=q1", title: "Queued", queuedAt: Date.now(), savedAt: Date.now(), heartbeatAt: 0, tabId: "closed"};
+      for (const other of [true, false]) {
+        stats.starts = 0;
+        const {context, page} = await setup(browser, {api});
+        await page.goto("https://www.pornhub.com/view_video.php?viewkey=claim");
+        await page.addScriptTag({content: GM_POLYFILL({activeJobs: [entry]})});
+        await page.evaluate(([script, taken]) => {
+          const node = document.createElement("script");
+          node.textContent = script;
+          document.head.append(node);
+          // The other tab's claim lands just after this one's.
+          if (taken) window.__gmStore.activeJobs = window.__gmStore.activeJobs.map((item) => ({...item, tabId: "other", heartbeatAt: Date.now()}));
+        }, [SCRIPT, other]);
+        await page.waitForTimeout(1500);
+        check(other ? "2.15: a video another tab claimed is not started twice" : "2.15: an unclaimed waiting video starts", stats.starts === (other ? 0 : 1), stats);
+        await context.close();
+      }
+    }
+
+    // 37. 2.15.0: Supporter session across tabs: a late "expired" answer for
+    // the old session leaves the new one, and a removed one stays removed.
+    {
+      const EXPIRES = Math.floor(Date.now() / 1000) + 15 * 86400;
+      for (const removed of [false, true]) {
+        let release;
+        const held = new Promise((resolve) => { release = resolve; });
+        let asked = false;
+        const api = async (route, url) => {
+          const header = route.request().headers()["x-nsfwdl-supporter"] || "";
+          if (url.pathname === "/api/supporter/status" && header === "old-token") {
+            asked = true;
+            await held;
+            return removed ? json(route, {tier: "supporter", expires_at: EXPIRES}) : json(route, {error_kind: "supporter_session_expired", message: "Expired", transient: false}, 401);
+          }
+          if (url.pathname === "/api/supporter/status") return json(route, {tier: header === "new-token" ? "supporter" : "free", expires_at: EXPIRES});
+          if (url.pathname === "/api/supporter/link") return json(route, {tier: "free"});
+          if (url.pathname === "/api/extract") return json(route, EXTRACT);
+          return json(route, {});
+        };
+        const {context, page, errors} = await setup(browser, {api});
+        await page.goto("https://www.pornhub.com/view_video.php?viewkey=tabs");
+        await inject(page, {store: {supporter: {token: "old-token", expiresAt: EXPIRES}}});
+        await widget(page, ".dock .btn-primary").click();
+        for (let i = 0; i < 20 && !asked; i += 1) await page.waitForTimeout(50);
+        await page.evaluate(([gone, expiresAt]) => { window.__gmStore.supporter = gone ? null : {token: "new-token", expiresAt}; }, [removed, EXPIRES]);
+        release();
+        await widget(page, ".card").first().waitFor();
+        const stored = await page.evaluate(() => window.__gmStore.supporter);
+        if (removed) check("2.15: a session removed in another tab is not written back", !stored && await widget(page, ".card.locked").count() === 1, stored);
+        else check("2.15: a late expiry keeps the newer session and unlocks with it", stored?.token === "new-token" && await widget(page, ".card.locked").count() === 0, stored);
+        check("2.15: session race, no page errors", errors.length === 0, errors);
+        await context.close();
+      }
+    }
+
+    // 38. 2.15.0: nsfwdl.com/supporter connects the script once a pass is active there.
+    {
+      const EXPIRES = Math.floor(Date.now() / 1000) + 15 * 86400;
+      const supporterPage = '<!doctype html><body><form id="activation-form"><input id="supporter-key" type="password"></form><button id="supporter-logout" hidden>Log out</button></body>';
+      for (const off of [false, true]) {
+        const links = [];
+        const context = await browser.newContext();
+        await context.route("**/*", (route) => {
+          const request = route.request();
+          const url = new URL(request.url());
+          if (url.pathname === "/api/supporter/link") { links.push({body: request.postDataJSON(), headers: request.headers()}); return json(route, {tier: "supporter", expires_at: EXPIRES, session_token: "site-linked-token"}); }
+          if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", expires_at: EXPIRES, maintenance: {at: 4102444800, seconds: 60}});
+          return route.fulfill({contentType: "text/html", body: supporterPage});
+        });
+        const page = await context.newPage();
+        const errors = [];
+        page.on("pageerror", (error) => errors.push(String(error)));
+        await page.goto("https://nsfwdl.com/supporter");
+        await inject(page, {store: off ? {siteLink: false} : {}});
+        await page.fill("#supporter-key", "NSFW-DLAB-CD12-EF34");
+        await page.waitForTimeout(2300);
+        check("2.15: Supporter page: nothing is asked without an active pass, and no button is drawn", links.length === 0 && await page.locator("#nsfwdl-download-widget").count() === 0, links);
+        await page.evaluate(() => { document.getElementById("supporter-logout").hidden = false; });
+        await page.waitForTimeout(2600);
+        const stored = await page.evaluate(() => window.__gmStore);
+        if (off) check("2.15: Supporter page: stays off after Remove", links.length === 0 && !stored.supporter, links);
+        else {
+          check("2.15: Supporter page: an active pass gives the script its own session", links.length === 1 && links[0].body.client === "userscript" && stored.supporter?.token === "site-linked-token", {links, stored});
+          check("2.15: Supporter page: says so, and the key is not stored", /active in your NSFWDL userscript/.test(await page.locator("form + p").textContent()) && !JSON.stringify(stored).includes("NSFW-DLAB"));
+        }
+        check("2.15: Supporter page, no page errors", errors.length === 0, errors);
+        await context.close();
+      }
+    }
+
+    // 39. 2.15.0: managers with GM.getValue / GM.setValue only (Greasemonkey 4,
+    // Userscripts for Safari) keep the settings, the browser ID and the queue.
+    {
+      const ids = [];
+      const serve = defaultApi();
+      const {context, page, errors} = await setup(browser, {api: (route, url, calls) => {
+        ids.push(route.request().headers()["x-nsfwdl-client"]);
+        return serve(route, url, calls);
+      }});
+      const gm4 = (store) => GM_POLYFILL(store) + `
+        delete window.GM_getValue; delete window.GM_setValue;
+        window.GM = {xmlHttpRequest: window.GM_xmlhttpRequest,
+          getValue: async (k, d) => (k in window.__gmStore ? window.__gmStore[k] : d),
+          setValue: async (k, v) => { window.__gmStore[k] = v; }};`;
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=gm4");
+      await page.addScriptTag({content: gm4({settings: {quality: "720", position: "left"}})});
+      await page.addScriptTag({content: SCRIPT});
+      await page.waitForTimeout(300);
+      check("2.15: GM.* storage: saved settings are used", await page.evaluate(() => document.querySelector("#nsfwdl-download-widget").style.left === "16px"));
+      await widget(page, ".dock .btn-primary").click();
+      await page.waitForFunction(() => (window.__gmStore.activeJobs || []).length === 1, null, {timeout: 5000}).catch(() => {});
+      const store = await page.evaluate(() => window.__gmStore);
+      check("2.15: GM.* storage: one browser ID for every request, and kept", new Set(ids).size === 1 && ids[0] && store.client === ids[0], {n: new Set(ids).size, client: Boolean(store.client)});
+      check("2.15: GM.* storage: a running download is kept", (store.activeJobs || []).length === 1);
+      check("2.15: GM.* storage, no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 40. 2.15.0: a listing with 2,000 links: picking a video and a page that
+    // keeps changing don't read all the links again.
+    {
+      const big = '<!doctype html><html><body><ul id="l">' + Array.from({length: 1000}, (_, i) =>
+        `<li style="display:inline-block;width:250px;height:180px"><a href="/view_video.php?viewkey=n${i}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="display:block;width:240px;height:135px" alt="N${i}"></a><a href="/view_video.php?viewkey=n${i}">Title ${i}</a></li>`).join("") + '</ul><div id="clock"></div></body></html>';
+      const api = async (route) => json(route, {tier: "free", downloads_left_today: 20, bulk: {parallel: 1, max_items: 5, start_gap_ms: 500}});
+      const {context, page, errors} = await setup(browser, {api, pageHtml: big});
+      await page.goto("https://www.pornhub.com/video");
+      await inject(page);
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, "text=Select all on this page (1000)").waitFor();
+      await page.waitForTimeout(900);
+      await page.evaluate(() => {
+        window.__reads = 0;
+        const read = Element.prototype.getAttribute;
+        Element.prototype.getAttribute = function (name) { if (name === "href") window.__reads += 1; return read.call(this, name); };
+      });
+      await page.mouse.click(100, 60);
+      await page.waitForTimeout(100);
+      check("2.15: a pick reads its own link only (2,000 on the page)", await page.evaluate(() => window.__reads) <= 4 && await page.locator('[data-nsfwdl-pick="1"]').count() === 1, await page.evaluate(() => window.__reads));
+      await page.evaluate(async () => {
+        window.__reads = 0;
+        for (let i = 0; i < 5; i += 1) { const b = document.createElement("b"); b.textContent = i; document.getElementById("clock").replaceChildren(b); await new Promise((r) => setTimeout(r, 200)); }
+      });
+      await page.waitForTimeout(800);
+      check("2.15: a clock on the page triggers no new look at the links", await page.evaluate(() => window.__reads) <= 8, await page.evaluate(() => window.__reads));
+      await page.evaluate(() => { const li = document.querySelector("li").cloneNode(true); for (const a of li.querySelectorAll("a")) { a.setAttribute("href", "/view_video.php?viewkey=fresh"); } li.querySelector("img").removeAttribute("data-nsfwdl-pick"); document.getElementById("l").append(li); });
+      await widget(page, "text=Select all on this page (1001)").waitFor({timeout: 4000}).then(() => check("2.15: new thumbnails are still picked up", true), () => check("2.15: new thumbnails are still picked up", false));
+      await page.evaluate(() => { document.querySelectorAll("li")[5].querySelector("img").style.display = "none"; window.scrollBy(0, 300); });
+      await widget(page, "text=Select all on this page (1000)").waitFor({timeout: 4000}).then(() => check("2.15: a thumbnail hidden by the page is not selectable", true), () => check("2.15: a thumbnail hidden by the page is not selectable", false));
+      check("2.15: big listing, no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+    // A new Plus key activated on the Supporter page replaces an older valid Standard session.
+    for (const alreadyLinked of [false, true]) {
+      const standardExpiry = Math.floor(Date.now() / 1000) + 15 * 86400;
+      const plusExpiry = standardExpiry + 30 * 86400;
+      let newPass = false;
+      let links = 0;
+      const context = await browser.newContext();
+      await context.route("**/*", (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.pathname === "/api/supporter/status") {
+          const token = request.headers()["x-nsfwdl-supporter"];
+          const plus = token === "new-plus-token" || (!token && newPass);
+          return json(route, {tier: "supporter", plan: plus ? "plus" : "supporter", expires_at: plus ? plusExpiry : standardExpiry});
+        }
+        if (url.pathname === "/api/supporter/link") {
+          links += 1;
+          return json(route, {tier: "supporter", plan: "plus", expires_at: plusExpiry, session_token: "new-plus-token"});
+        }
+        return route.fulfill({contentType: "text/html", body: '<!doctype html><body><p id="supporter-status">Supporter active</p><p id="supporter-expiry">Standard expiry</p><form id="activation-form"><input id="supporter-key" type="password"></form><button id="supporter-logout">Log out</button></body>'});
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(String(error)));
+      await page.goto("https://nsfwdl.com/supporter");
+      await inject(page, {store: {supporter: {token: "old-standard-token", expiresAt: standardExpiry}}});
+      await page.locator("form + p").waitFor();
+      check("2.15: an already linked Standard pass needs no new session", links === 0);
+      newPass = true;
+      await page.evaluate(([linked, expiresAt]) => {
+        if (linked) window.__gmStore.supporter = {token: "new-plus-token", expiresAt};
+        document.getElementById("supporter-status").textContent = "Supporter Plus active";
+        document.getElementById("supporter-expiry").textContent = "New Plus expiry";
+      }, [alreadyLinked, plusExpiry]);
+      await page.waitForFunction(() => window.__gmStore.supporter?.token === "new-plus-token");
+      await page.waitForTimeout(2600);
+      check(alreadyLinked ? "2.15: a Plus session already linked elsewhere is reused" : "2.15: claiming Plus replaces the old Standard script session once",
+        links === (alreadyLinked ? 0 : 1) && await page.evaluate(() => window.__gmStore.supporter.expiresAt) === plusExpiry);
+      check("2.15: switching passes has no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 41. Direct checkout offers in failed jobs, old API fallback and unsafe URLs.
+    for (const [kind, reason, offers, plan, width] of [
+      ["rate_limited_daily_downloads", "userscript-cap", CHECKOUT_OFFERS, "free", 360],
+      ["file_too_large_free", "userscript-size", CHECKOUT_OFFERS, "free", 390],
+      ["supporter_required", "userscript-quality", CHECKOUT_OFFERS, "free", 430],
+      ["rate_limited_daily_downloads", "userscript-cap", undefined, "free", 360],
+      ["rate_limited_daily_downloads", "userscript-cap", {...CHECKOUT_OFFERS,
+        standard: [{...CHECKOUT_OFFERS.standard[0], url: "https://ko-fi.com.evil.example/s/std15"}, CHECKOUT_OFFERS.standard[1]],
+        supporter_url: "https://nsfwdl.com.evil.example/supporter"}, "free", 390],
+      ["file_too_large_supporter", "userscript-plus", CHECKOUT_OFFERS, "supporter", 430],
+      ["file_too_large_supporter", "userscript-plus", undefined, "supporter", 390],
+      ["file_too_large_supporter", "userscript-plus", CHECKOUT_OFFERS, "plus", 360],
+      ["file_too_large_supporter", "userscript-plus", {...CHECKOUT_OFFERS, plus: []}, "supporter", 390],
+    ]) {
+      const plusOff = Array.isArray(offers?.plus) && offers.plus.length === 0;
+      const legacyPlus = offers === undefined && plan === "supporter"
+        ? {provider: "ko-fi", supporter_limit_bytes: 2_000_000_000, plus_limit_bytes: 3_000_000_000, pass_cents: 900, pass_days: 30}
+        : undefined;
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: plan === "free" ? "free" : "supporter", plan, plus: plusOff ? null : legacyPlus, offers});
+        if (url.pathname === "/api/extract") return json(route, EXTRACT);
+        if (url.pathname === "/api/download") return json(route, {error_kind: kind, message: "Limit reached", transient: false}, 403);
+        return json(route, {tier: "free"});
+      };
+      const {context, page, errors} = await setup(browser, {api, viewport: {width, height: 900}});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=checkout-offers");
+      await inject(page, {store: plan === "free" ? undefined : SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".card").filter({hasText: "720p"}).click();
+      await widget(page, ".job .line.error").waitFor();
+      if (offers === CHECKOUT_OFFERS && plan !== "plus") {
+        await checkPassPanel(page, ".job .pass-offers", plan === "free" ? "standard" : "plus", reason);
+        check(`${width}px: pass buttons stay inside the panel`, await widget(page, ".job .pass-offers").evaluate((panel) => {
+          const box = panel.getBoundingClientRect();
+          return Array.from(panel.querySelectorAll(".btn")).every((button) => {
+            const rect = button.getBoundingClientRect();
+            return rect.left >= box.left && rect.right <= box.right + 1 && rect.height >= 44;
+          });
+        }));
+      } else {
+        const hideAll = plan === "plus" || plusOff;
+        const fallback = plan === "free" ? `https://nsfwdl.com/supporter?from=${reason}` : `https://nsfwdl.com/supporter?from=${reason}#activation-form`;
+        check(`${reason}: ${hideAll ? (plusOff ? "plus switch off" : "already Plus") : "missing or unsafe offers"} hides checkout buttons`, await widget(page, '.job a[href*="ko-fi"]').count() === 0);
+        check(`${reason}: ${hideAll ? "no" : "safe"} fallback claim link`, await widget(page, `.job a[href="${fallback}"]`).count() === (hideAll ? 0 : 1));
+        check("no unsafe checkout links in panel", await widget(page, '.panel a[href*="evil.example"]').count() === 0);
+      }
+      check("checkout offers: no page errors", errors.length === 0, errors);
+      await context.close();
+    }
+
+    // 42. Standard Supporter hitting an exact-size overPlanLimit format in pickSection gets Plus offers.
+    {
+      const bigExtract = {
+        ...EXTRACT,
+        formats: [
+          {...EXTRACT.formats[0], height: 2160, quality_label: "2160p", estimated_size_bytes: 2_600_000_000, size_kind: "exact", access: "supporter"},
+          {...EXTRACT.formats[1], estimated_size_bytes: 400_000_000, size_kind: "exact", access: "free"},
+        ],
+      };
+      const api = async (route, url) => {
+        if (url.pathname === "/api/supporter/status") return json(route, {tier: "supporter", plan: "standard", size_limit_bytes: 2_000_000_000, plus: {provider: "ko-fi", supporter_limit_bytes: 2_000_000_000, plus_limit_bytes: 3_000_000_000, pass_cents: 900, pass_days: 30}, offers: CHECKOUT_OFFERS});
+        if (url.pathname === "/api/extract") return json(route, bigExtract);
+        return json(route, {tier: "supporter"});
+      };
+      const {context, page, errors} = await setup(browser, {api, viewport: {width: 390, height: 900}});
+      await page.goto("https://www.pornhub.com/view_video.php?viewkey=over-plan-plus");
+      await inject(page, {store: SUPPORTER_STORE});
+      await widget(page, ".dock .btn-primary").click();
+      await widget(page, ".pass-offers").waitFor();
+      await checkPassPanel(page, ".pass-offers", "plus", "userscript-plus");
+      check("overPlanLimit Plus offer: no page errors", errors.length === 0, errors);
       await context.close();
     }
   } finally {

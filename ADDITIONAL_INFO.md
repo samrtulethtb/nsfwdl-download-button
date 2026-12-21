@@ -26,6 +26,14 @@ account. The userscript keeps working as before.
 
 **🆕 What's new**
 
+- **2.15.0** — Two files ready at the same moment are both saved. Waiting
+  downloads survive page changes even while their formats are being read,
+  never start twice, and selecting videos stays fast on endless listings.
+  Supporter keys are now entered on
+  nsfwdl.com instead of on video sites, and Greasemonkey and Userscripts for
+  Safari keep your settings and session. Limit panels offer direct Ko-fi
+  Standard ($3 / 15 days, $10 / 60 days) and Plus ($9 / 30 days, $15 / 60 days)
+  pass links, with fair-use terms and a link to claim your key on nsfwdl.com.
 - **2.14.1** — One-click downloads work with cached qualities, failed file
   links keep the video page open, and waiting downloads resume across pages.
   Fixes TNAFlix search-page detection and adds a download statistics disclosure.
@@ -193,16 +201,22 @@ service running.
 
 - **Free — no account, no sign-up:** daily and regional limits apply, 3 downloading at a
   time, files up to about **500 MB**, normal processing. When you're near
-  the daily cap, the panel shows how many are left and links to the optional
-  [Supporter key](https://nsfwdl.com/supporter) (card, PayPal or crypto) if you want more room.
+  the daily cap, the panel shows how many are left. Limit panels offer
+  [Supporter passes](https://nsfwdl.com/supporter), including the current
+  Ko-fi Standard pair ($3 / 15 days, $10 / 60 days) when available.
 - **Supporter — a one-time pass (15, 30 or 60 days):** 300 downloads a day,
   4 at a time in the script, files up to about **2 GB**, and priority when
   the shared server is busy. No subscription or account is created.
-- Enter a key once in ⚙ Settings → Supporter key and the large qualities
-  unlock right in the panel. Only a session token is kept (never the key),
-  and it goes only to nsfwdl.com.
-- **Free quality:** 720p and lower are always free, 1080p is free for the
-  first 10 downloads of the day, and 4K needs Supporter.
+- Activate a key once on [nsfwdl.com/supporter](https://nsfwdl.com/supporter)
+  in the same browser (⚙ Settings → Supporter key opens it) and the large
+  qualities unlock right in the panel. Only a session token is kept (never
+  the key), and it goes only to nsfwdl.com.
+- **Supporter Plus:** a new pass with higher file-size and fair-use limits.
+  When available, Standard Supporters hitting a limit can open Ko-fi directly
+  for $9 / 30 days or $15 / 60 days. Claim and activate the key on nsfwdl.com
+  after paying. The panel shows current fair-use terms.
+- **Free quality:** available qualities and daily allowances vary by region.
+  Locked qualities show the reason in the panel.
 
 ## 🛠 Prefer to run downloads yourself?
 
@@ -217,13 +231,14 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
 ## 🔒 Privacy and permissions
 
 - **It talks only to NSFWDL.** The script's `@connect` list is exactly
-  `nsfwdl.com` and `dl.nsfwdl.com`, the two hosts that serve formats and
-  files. No third-party analytics or ads, and the
+  `nsfwdl.com` and `dl.nsfwdl.com`, the hosts that serve formats and
+  files; your browser may fetch a file from `dl2.nsfwdl.com`. Optional Ko-fi
+  checkout links open the payment page in a new tab. The
   [source is readable and unminified](https://github.com/samrtulethtb/nsfwdl-download-button) (MIT).
 - **Nothing is requested until you start.** Browsing without an active
   download, or hovering the player and thumbnails, sends nothing. Opening the
-  panel sends the video's public page link to nsfwdl.com to list formats;
-  choosing one starts the job and follows its status. When a download is
+  panel sends the video's public page link to nsfwdl.com to list formats and
+  checks current limits and pass offers; choosing a format starts the job and follows its status. When a download is
   already active and you move to another page on the same site, resuming it
   automatically polls `/api/download/<id>/status` on nsfwdl.com without
   another click, and starts waiting jobs when a slot is free. A start whose
@@ -233,10 +248,11 @@ behavior can differ from NSFWDL's. Great if you enjoy that control.
   These fields let NSFWDL count downloads from the script and estimate how many
   people use it each day, even if they only ask for formats. NSFWDL counts people once per day using
   a daily code based on their IP address, device type and browser family.
-- **Optional Supporter key.** Userscript managers don't send nsfwdl.com
-  cookies, so a key you enter is exchanged once on nsfwdl.com for a session
-  token. Only the token is stored (never the key), and it is sent only to
-  nsfwdl.com, in an `X-NSFWDL-Supporter` header. "Remove from this browser"
+- **Optional Supporter key.** You enter it on nsfwdl.com, never on a video
+  site. The script also runs on `https://nsfwdl.com/supporter` for this: once
+  a pass is active there, it asks nsfwdl.com for a session token of its own.
+  It never reads the key. The token is stored in your userscript manager and
+  sent only to nsfwdl.com, in an `X-NSFWDL-Supporter` header. "Remove from this browser"
   ends the session.
 - **A random browser ID for the daily count.** So that people sharing a VPN
   or mobile-network address don't use up each other's free downloads, the

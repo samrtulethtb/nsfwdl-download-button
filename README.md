@@ -80,7 +80,7 @@ browser compatibility, installation instructions and the supported-site list.
 - Falls back to opening the video in NSFWDL in a new tab when your
   userscript manager doesn't provide `GM_xmlhttpRequest`.
 
-## Supported sites
+## Supported sites (22)
 
 Each link opens that site's downloader on nsfwdl.com, which works without
 the script too.
@@ -114,25 +114,32 @@ list: [supported sites](https://nsfwdl.com/supported-sites).
 
 ## Free and Supporter
 
-Downloads are free within the [current daily and regional limits](https://nsfwdl.com/terms#supporter-passes). 720p and lower are always
-free, and 1080p is free for the first 10 downloads of the day. More a day (300), more 1080p, qualities above 1440p and files over 500 MB need a paid
+Downloads are free within the [current daily and regional limits](https://nsfwdl.com/terms#supporter-passes).
+Higher qualities, larger files and more downloads per day may require a paid
 [NSFWDL Supporter key](https://nsfwdl.com/supporter) (card, PayPal or crypto); the panel
-shows those qualities with a 🔒, says why, and never starts them for a free session. This is
-declared as `@antifeature payment`. Have a key? Enter it once in the panel's
-⚙ Settings → Supporter key, and the locked qualities unlock in the script.
-Activated it on nsfwdl.com in the same browser? With most managers the
-script picks it up by itself (since 2.7.1).
+shows locked qualities with a 🔒 and explains the limit. This is
+declared as `@antifeature payment`. Have a key? Activate it once on
+[nsfwdl.com/supporter](https://nsfwdl.com/supporter) in the same browser
+(⚙ Settings → Supporter key opens that page); the script connects itself there
+and the locked qualities unlock on the video sites.
+
+When available, the limit panels offer Standard passes on Ko-fi ($3 / 15 days
+and $10 / 60 days). Standard Supporters hitting a size or fair-use limit can
+choose a new Plus pass ($9 / 30 days or $15 / 60 days). The panel shows the
+current fair-use terms and a link to claim and activate the key after paying.
 
 ## Privacy and permissions
 
 - `@grant GM_xmlhttpRequest` (+ `GM.xmlHttpRequest`) with
   `@connect nsfwdl.com` and `@connect dl.nsfwdl.com` only: requests go to
-  NSFWDL and nowhere else.
+  NSFWDL. Your browser fetches the files from
+  `dl.nsfwdl.com`, which may send it on to `dl2.nsfwdl.com`. Optional Ko-fi
+  checkout links open the payment page in a new tab.
 - **Nothing is sent until you start.** Hovering the player or thumbnails, or
   browsing without an active download, sends nothing. Opening the panel sends
-  the video's public page link to nsfwdl.com to list its formats; choosing one
-  starts the job and follows its status. When an active download is already in
-  progress and you move to another page on the same site, resuming it
+  the video's public page link to nsfwdl.com to list its formats and checks
+  current limits and pass offers; choosing a format starts the job and follows
+  its status. When an active download is already in progress and you move to another page on the same site, resuming it
   automatically polls `/api/download/<id>/status` on nsfwdl.com without
   another click, and starts any waiting jobs when a slot is free. The
   `/userscript` marker (`/userscript/bulk` for queued videos) and installed
@@ -141,16 +148,18 @@ script picks it up by itself (since 2.7.1).
   people use it each day, even if they only ask for formats. NSFWDL counts
   people once per day using a daily code based on their IP address, device
   type and browser family.
-- Supporter key (optional): many userscript managers don't send nsfwdl.com
-  cookies, so a key entered in Settings is exchanged once on nsfwdl.com for
-  a session token. The script stores that token (never the key) in your
-  userscript manager and sends it only to nsfwdl.com, in an
+- Supporter key (optional): it is entered on nsfwdl.com only, because a video
+  site's own scripts could read a key typed into the panel. That is why the
+  script also runs on `https://nsfwdl.com/supporter`: it adds no button there,
+  and once the page shows an active pass it asks nsfwdl.com for a session of
+  its own (`POST /api/supporter/link`). It never reads the key. The session
+  token stays in your userscript manager and goes only to nsfwdl.com, in an
   `X-NSFWDL-Supporter` header. "Remove from this browser" ends the session.
 - If your manager does send nsfwdl.com cookies and you activated a key on nsfwdl.com in that browser, the script
-  asks nsfwdl.com for a session of its own (`POST /api/supporter/link`):
+  asks for that session from the panel too:
   only while it has none, at most every 20 seconds when you open the panel
   or come back to the tab. "Remove from this browser" also turns this off
-  until you enter a key in the script again.
+  until you press "Enter your key on nsfwdl.com" in Settings.
 - Free downloads per day count per browser, not per IP address, so people
   sharing a VPN or mobile-network address don't use up each other's. For
   that the script makes one random value, keeps it in your userscript
@@ -165,18 +174,34 @@ script picks it up by itself (since 2.7.1).
   completed IDs briefly in `finishedActiveJobs`; finished and expired entries
   are removed when done or on the next visit to a supported site) and,
   unless you turn it off, the IDs of the videos you saved (to mark them),
-  with `GM_getValue`/`GM_setValue`. Stored job details are used only to
+  with `GM_getValue`/`GM_setValue` (or `GM.getValue`/`GM.setValue`). Stored job details are used only to
   restart waiting jobs and poll confirmed downloads on nsfwdl.com.
 - `@grant GM_notification` shows a notification when a download finishes
   while the tab is in the background. Nothing else.
-- No third-party analytics or ads in the script. The interface is built
-  from text nodes only (no `innerHTML`), inside a Shadow DOM.
+- The interface is built from text nodes only (no `innerHTML`), inside a Shadow DOM.
 - Links use `noopener`, `noreferrer` and `referrerPolicy="no-referrer"`.
 
 The script doesn't bypass logins, private videos or paywalls. Download only
 videos you are allowed to save.
 
 ## Changelog
+
+### 2.15.0
+
+- Two files that are ready at the same moment are now both saved. Before, the
+  second one could cancel the first in the browser.
+- Leaving the page while a queued video's qualities are still being read no
+  longer loses that video.
+- Waiting downloads are never started twice when two tabs pick them up.
+- Selecting videos stays fast on long, endless listings.
+- Supporter keys are entered on nsfwdl.com, not on video sites, and the script
+  connects by itself there. A session you already have keeps working.
+- Limit panels link directly to the current Ko-fi Standard ($3 / 15 days,
+  $10 / 60 days) and Plus ($9 / 30 days, $15 / 60 days) passes, with fair-use
+  terms and a link to claim and activate your key on nsfwdl.com.
+- The page you are on can no longer press the script's download buttons.
+- Settings, Supporter session and downloads are now kept in Greasemonkey and
+  in Userscripts for Safari.
 
 ### 2.14.1
 
