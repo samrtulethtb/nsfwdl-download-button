@@ -40,7 +40,7 @@
 // @name:mr      NSFWDL – मोफत व्हिडिओ डाउनलोडर: PornHub, xHamster, XVideos, XNXX एका क्लिकमध्ये HD MP4 मध्ये
 // @name:ne      NSFWDL – निःशुल्क भिडियो डाउनलोडर: PornHub, xHamster, XVideos, XNXX एक क्लिकमा HD MP4 मा
 // @namespace    https://nsfwdl.com/
-// @version      2.15.0
+// @version      2.15.1
 // @description  Free, no sign-up. Download videos without leaving the page: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX and 10 more sites. Pick a real quality with its file size and the MP4 goes straight to your downloads. Download buttons on the player and on thumbnails, one-click saving in your preferred quality. Desktop, Android and iPhone. No pop-ups, no redirects.
 // @description:ro  Gratuit, fără cont. Descarcă video fără să părăsești pagina: PornHub (inclusiv Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX și încă 10 site-uri. Alegi o calitate reală cu mărimea fișierului, iar MP4-ul ajunge direct în descărcări. Butoane de descărcare pe player și pe miniaturi, salvare dintr-un click în calitatea preferată. Desktop, Android și iPhone. Fără pop-up-uri, fără redirecționări.
 // @description:es  Gratis, sin registro. Descarga vídeos sin salir de la página: PornHub (incl. Shorties), xHamster, XVideos, XNXX, RedGifs, Eporner, SpankBang, YouPorn, RedTube, Erome, ThisVid, TXXX y 10 sitios más. Elige una calidad real con su tamaño y el MP4 llega directo a tus descargas. Botones de descarga en el reproductor y en las miniaturas, guardado en un clic con tu calidad preferida. Escritorio, Android y iPhone. Sin pop-ups ni redirecciones.
@@ -164,16 +164,17 @@
 // @grant        GM.notification
 // @connect      nsfwdl.com
 // @connect      dl.nsfwdl.com
-// @antifeature  payment Free downloads have daily, quality and file-size limits that vary by region. Paid Supporter and Plus passes unlock higher limits and have fair-use speed limits; claim and activate your key on nsfwdl.com.
-// @antifeature  tracking Sends the script version, a /userscript page marker and a random browser ID (counts users once a day) to nsfwdl.com with its requests. No personal details.
+// @antifeature  payment Free downloads have daily, quality and file-size limits that vary by region. Paid Supporter and Plus passes unlock higher limits and have fair-use speed limits; choose a pass, pay and activate through nsfwdl.com.
+// @antifeature  tracking First-party usage measurement: sends the script version (when available) and /userscript page marker to nsfwdl.com, which estimates daily users using a keyed daily IP/device/browser code. Also sends a separate random browser ID for Free daily limits.
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
 
 // How it works (and what it sends):
 // - On a single-video page of a supported site (and on RedGifs feeds, for
-//   the clip on screen) it shows a small Download button. Nothing is
-//   requested until you open the panel. Then the current video's public
+//   the clip on screen) it shows a small Download button. With no active or
+//   waiting downloads or stored pass, requests start when you open the panel.
+//   Then the current video's public
 //   page link is sent to https://nsfwdl.com only, to list its
 //   real formats; /api/supporter/status checks limits and available passes. Choosing one starts the job on NSFWDL; the panel follows
 //   its status and hands the finished MP4 to your browser's downloads.
@@ -181,21 +182,24 @@
 //   dl2.nsfwdl.com, nowhere else. The "/userscript" marker
 //   ("/userscript/bulk" for queued videos) lets NSFWDL count downloads from the script and estimate how many people
 //   use it each day, even if they only ask for formats. NSFWDL counts people
-//   once per day using a daily code based on their IP address, device type
+//   once per day using a keyed daily code based on their IP address, device type
 //   and browser family. Requests also include the installed script version
 //   when available; the marker and version are declared as tracking above.
 // - Supporter key (optional): it is entered on https://nsfwdl.com/supporter,
 //   never on a video site, whose scripts could read it. On that page the
 //   script draws no button; once a pass is active there it asks nsfwdl.com
-//   for a session of its own, keeps that token in your userscript manager and
+//   for a session of its own if storage is supported and linking is enabled,
+//   keeps that token in your userscript manager and
 //   sends it only to nsfwdl.com, in an X-NSFWDL-Supporter header. If your
 //   manager sends the nsfwdl.com cookie, the panel can ask for that session
-//   too. The script never reads or stores the key. "Remove" ends the session.
+//   too. Returning to a video tab can refresh a stored pass's status even
+//   with the panel closed. The script never reads or stores the key. "Remove" ends the session
+//   and disables linking until you use the Settings key link again.
 // - Free downloads per day count per browser, not per IP address, so people
 //   sharing a VPN or mobile-network address don't use up each other's. For
 //   that the script makes one random value, keeps it in your userscript
 //   manager and sends it only to nsfwdl.com, in an X-NSFWDL-Client header.
-//   It is not linked to you, an account or your IP.
+//   The random value is separate from the daily usage estimate.
 // - The script stores only its settings, that random value, whether you
 //   minimized the button, waiting and in-progress downloads briefly
 //   (activeJobs: source video URL, title, selected format or bulk preset,
@@ -205,7 +209,8 @@
 //   when finished or on the next visit to a supported site) and, unless you
 //   turn it off, a list of videos you saved, to mark them as downloaded.
 //   Stored job details are used only for requests to NSFWDL. No third-party
-//   ads.
+//   ads or trackers in the script. Optional purchase links open NSFWDL’s
+//   pass page; payment and claim steps are explained there.
 // - Without GM_xmlhttpRequest (some managers), the button falls back to
 //   opening the video in NSFWDL in a new tab, as version 1 did.
 (async function () {
@@ -675,7 +680,7 @@
     return null;
   }
 
-  function sanitizeCheckoutOffers(offers) {
+  function sanitizeCheckoutOffers(offers, kofiCheckoutOnPage = true) {
     const pair = (plan, days) => {
       const items = Array.isArray(offers?.[plan]) ? offers[plan] : [];
       const valid = days.map((day) => items.find((item) => item?.days === day && item.plan === plan
@@ -684,19 +689,19 @@
       return valid.every(Boolean) ? valid.map(({days, price, price_cents, url, plan, provider}) => ({days, price, price_cents, url, plan, provider})) : [];
     };
     return {
-      standard: pair("standard", [15, 60]),
-      plus: pair("plus", [30, 60]),
+      standard: kofiCheckoutOnPage ? pair("standard", [15, 60]) : [],
+      plus: kofiCheckoutOnPage ? pair("plus", [30, 60]) : [],
       fair_use_standard: typeof offers?.fair_use_standard === "string" ? offers.fair_use_standard : "",
       fair_use_plus: typeof offers?.fair_use_plus === "string" ? offers.fair_use_plus : "",
       supporter_url: safeCheckoutUrl(offers?.supporter_url, "site") || NSFWDL + "/supporter",
     };
   }
 
-  function checkoutClaimUrl(offers, reason, activation = false) {
+  function checkoutClaimUrl(offers, reason) {
     const url = new URL(safeCheckoutUrl(offers?.supporter_url, "site") || NSFWDL + "/supporter");
     url.search = "";
     url.searchParams.set("from", reason);
-    url.hash = activation ? "activation-form" : "";
+    url.hash = "passes";
     return url.href;
   }
 
@@ -709,6 +714,31 @@
   function formatSize(choice) {
     if (!choice.sizeBytes) return "";
     return (choice.sizeExact ? "" : "~") + formatBytes(choice.sizeBytes);
+  }
+
+  // The status API describes offered Plus and Standard size limits. Without
+  // that information, let the buyer compare plans before choosing a pass.
+  function lockedOffer(choice, plus) {
+    const reason = choice.reason === "file_size" ? "userscript-size"
+      : ["quality", "hd_allowance"].includes(choice.reason) ? "userscript-quality" : "userscript";
+    const size = formatSize(choice) || "Size unknown";
+    const standardLimit = Number(plus?.supporter_limit_bytes);
+    const plusLimit = Number(plus?.plus_limit_bytes);
+    const limitsKnown = ["ko-fi", "stripe"].includes(plus?.provider) && standardLimit > 0 && plusLimit > standardLimit;
+    if (limitsKnown && choice.sizeBytes > 0 && choice.sizeBytes <= standardLimit) {
+      return {label: size + " · Supporter", reason, plan: "standard"};
+    }
+    if (limitsKnown && choice.sizeBytes > standardLimit && choice.sizeBytes <= plusLimit) {
+      return {label: size + (choice.sizeExact ? " · Plus required" : " · Plus may be needed"), reason, plan: choice.sizeExact ? "plus" : null};
+    }
+    return {label: size + " · Supporter · check pass limits", reason, plan: null};
+  }
+
+  function activeSlotOffer(jobs, paid) {
+    if (paid) return "";
+    if (jobs.some((job) => job.phase === "waiting" && job.slotWaitSince && job.activeSlotWait && !job.busyWait)) return "waiting";
+    if (jobs.some((job) => job.phase === "failed" && job.errorKind === "rate_limited_active_downloads" && !job.tierUnknown)) return "failed";
+    return "";
   }
 
   function formatDuration(seconds) {
@@ -835,6 +865,7 @@
       notBefore: Number(job.notBefore) || 0,
       attempts: Number(job.attempts) || 0,
       slotWaitSince: Number(job.slotWaitSince) || 0,
+      activeSlotWait: Boolean(job.activeSlotWait),
       busyWait: Boolean(job.busyWait),
       siteId: String(siteId),
       url: job.target && typeof job.target.url === "string" ? job.target.url : "",
@@ -912,7 +943,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, videoKeyFromUrl, needsRouteLookup, isVideoPage, targetUrl, videoLinkTarget, videoLinkInfo, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, safeCheckoutUrl, sanitizeCheckoutOffers, checkoutClaimUrl, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, TARGET_MAX_AGE_MS, ACTIVE_JOB_TTL_MS, ACTIVE_JOB_HEARTBEAT_MS, ACTIVE_JOB_STALE_MS, FINISHED_SINGLE_JOB_MAX, FINISHED_JOB_TTL_MS, FINISHED_JOB_MAX, serializeActiveJob, pruneFinishedActiveJobs, pruneActiveJobs, adoptableActiveJobs, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
+    module.exports = {SITES, FEEDS, xhamsterShortsUrl, currentVideoUrl, siteFor, siteForUrl, mirrorSite, videoKey, videoKeyFromUrl, needsRouteLookup, isVideoPage, targetUrl, videoLinkTarget, videoLinkInfo, normalizeFormats, pickPreferred, bestFittingFormat, skippedUnknownFormat, lockReasons, safeDownloadUrl, safeCheckoutUrl, sanitizeCheckoutOffers, checkoutClaimUrl, lockedOffer, activeSlotOffer, qualityBadge, jobView, formatDuration, formatLocalTime, isJobResumable, jobSlotReleaseAt, jobHoldsSlot, handoffShouldContinue, maintenanceNotice, pausedProgressText, bulkSummaryLine, pollBackoffMs, isExpiredPollError, isTransientPollError, resolveSupporterDailyLimit, slotRetrySeconds, SLOT_WAIT_MS, HANDOFF_DEADLINE_MS, MAINTENANCE_LEAD_MS, POLL_BACKOFF_CAP_MS, PAUSED_SLOT_GRACE_MS, MAX_PARALLEL, FREE_PARALLEL, TARGET_MAX_AGE_MS, ACTIVE_JOB_TTL_MS, ACTIVE_JOB_HEARTBEAT_MS, ACTIVE_JOB_STALE_MS, FINISHED_SINGLE_JOB_MAX, FINISHED_JOB_TTL_MS, FINISHED_JOB_MAX, serializeActiveJob, pruneFinishedActiveJobs, pruneActiveJobs, adoptableActiveJobs, bulkLimits, planBatch, bulkMayStart, BULK_PAGE_PATH};
     return;
   }
 
@@ -962,6 +993,7 @@
           const retryHeaderMatch = String(response.responseHeaders || "").match(/^retry-after:\s*(\d+)/im);
           const headerRetryAfter = retryHeaderMatch ? Number(retryHeaderMatch[1]) || 0 : 0;
           const retryAfter = Number(data.retry_after_seconds) || headerRetryAfter;
+          noteRefusedTier(data.error_kind, message);
           reject(Object.assign(new Error(message), {
             status,
             kind: typeof data.error_kind === "string" ? data.error_kind : "",
@@ -1063,6 +1095,12 @@
   let supporterCanUpgrade = false;
   let supporterPlan = "";
   let checkoutOffers = sanitizeCheckoutOffers(null);
+  let plusOffer = null;
+  let statusTierSupporter = false;
+  let paidRefusalAt = 0;
+  let tierAskedAt = 0;
+  let tierAnsweredAt = 0;
+  let tierCheck = null;
   const SUPPORTER_STATUS_TTL_MS = 30000;
   let supporterStatusRequest = null;
   let supporterStatusToken = "";
@@ -1086,6 +1124,65 @@
     return Boolean(supporterToken());
   }
 
+  // The manager may send a valid website cookie even when session linking
+  // is disabled. Use that only to decide on purchase prompts.
+  function offersAllowed() {
+    return !supporterActive() && !statusTierSupporter;
+  }
+
+  // A refusal names the tier it was made for, which is newer than any status
+  // asked before it.
+  function noteRefusedTier(kind, message) {
+    if (!/ on this Supporter pass\b/.test(message) && !["file_too_large_supporter", "file_exceeded_supporter_safety_ceiling"].includes(kind)) return;
+    paidRefusalAt = Date.now();
+    if (offersAllowed()) {
+      statusTierSupporter = true;
+      showTierChange();
+    }
+  }
+
+  // False: a newer question was already answered, this one is ignored.
+  function updatePublicOffers(status, askedAt) {
+    if (askedAt < tierAskedAt) return false;
+    tierAskedAt = askedAt;
+    const paid = status.tier === "supporter" || paidRefusalAt >= askedAt;
+    const changed = paid !== statusTierSupporter;
+    statusTierSupporter = paid;
+    tierAnsweredAt = Date.now();
+    checkoutOffers = sanitizeCheckoutOffers(status.offers, status.kofi_checkout_on_page !== false);
+    plusOffer = status.kofi_checkout_on_page === false && status.plus?.provider === "ko-fi" ? null : status.plus;
+    if (changed) showTierChange();
+    return true;
+  }
+
+  // Asks for the tier now; jobs refused together share one request. False
+  // without an answer: then nothing is offered.
+  function confirmFree() {
+    if (!offersAllowed()) return Promise.resolve(false);
+    tierCheck ||= (async () => {
+      const from = Date.now();
+      supporterChecked = false;
+      await fetchSupporterStatus();
+      return tierAnsweredAt >= from && offersAllowed();
+    })().finally(() => { tierCheck = null; });
+    return tierCheck;
+  }
+
+  // A refusal read from a download's status doesn't name the tier. The job
+  // goes back in line at once; the offer follows when the tier is known.
+  function requeuePolledRefusal(job, seconds = 15) {
+    job.tierUnknown = true;
+    const waits = requeue(job, seconds);
+    confirmFree().then((free) => {
+      if (!free || !state.jobs.includes(job)) return;
+      job.tierUnknown = false;
+      if (job.phase === "waiting" && job.slotWaitSince && !job.busyWait) job.activeSlotWait = true;
+      syncStoredActiveJobs();
+      render({fromJob: true});
+    });
+    return waits;
+  }
+
   // `token`: the session an answer was about. Another tab may have stored a
   // newer one meanwhile; that one stays.
   function forgetSupporter(token) {
@@ -1097,6 +1194,7 @@
     supporterFairUse = "";
     supporterCanUpgrade = false;
     supporterPlan = "";
+    statusTierSupporter = false;
     supporterChecked = false;
     supporterCheckedAt = 0;
     if (!supporter) writeValue("supporter", null);
@@ -1113,6 +1211,7 @@
     supporterChecked = true;
     supporterStatusToken = checkedToken;
     supporterStatusRequest = (async () => {
+      const askedAt = Date.now();
       try {
         const status = await api("GET", "/api/supporter/status", null, checkedToken ? 15000 : 4000);
         const storedNow = readSupporter();
@@ -1127,7 +1226,7 @@
           }
           return;
         }
-        checkoutOffers = sanitizeCheckoutOffers(status.offers);
+        updatePublicOffers(status, askedAt);
         if (!checkedToken) {
           supporterCheckedAt = Date.now();
           return;
@@ -1139,7 +1238,7 @@
           supporterDailyLimit = resolveSupporterDailyLimit(status);
           supporterPlan = status.plan === "plus" ? "plus" : "standard";
           supporterCanUpgrade = supporterPlan !== "plus" && (checkoutOffers.plus.length > 0
-            || Number(status.plus?.upgrade_cents) > 0 || status.plus?.provider === "ko-fi");
+            || Number(plusOffer?.upgrade_cents) > 0 || plusOffer?.provider === "ko-fi");
           supporterFairUse = status.supporter_daily_bytes > 0 && status.supporter_plus_daily_bytes > 0
             ? `Fair use ${status.supporter_daily_bytes / 1e9} GB/day (Plus ${status.supporter_plus_daily_bytes / 1e9} GB/day), then reduced speed.`
             : "";
@@ -1161,6 +1260,7 @@
           return;
         }
         checkoutOffers = sanitizeCheckoutOffers(null);
+        plusOffer = null;
         if (checkedToken && !error.transient) forgetSupporter(checkedToken);
         else supporterChecked = false;
       } finally {
@@ -1423,7 +1523,8 @@
     .card .badge { flex: none; padding: 1px 5px; border-radius: 6px; background: rgba(250,42,191,.16); color: #f9a8d4; font-size: 8.5px; font-weight: 800; white-space: nowrap; }
     .card.rec { border-color: rgba(167,139,250,.6); }
     .card.locked { border-style: dashed; background: rgba(245,158,11,.06); }
-    .card.locked .s { color: #fbbf24; }
+    .card.locked .card-top { flex-wrap: wrap; }
+    .card.locked .s { color: #fbbf24; overflow-wrap: anywhere; }
     .note { margin: 12px 0 0; font-size: 11px; color: #a99bc8; }
     .note a, .foot a { color: #c4b5fd; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(196,181,253,.14); font-size: 11px; color: #a99bc8; }
@@ -1512,19 +1613,17 @@
   function passOffers(plan, reason, fallbackLabel) {
     const plus = plan === "plus";
     const items = checkoutOffers[plan];
+    const href = checkoutClaimUrl(checkoutOffers, reason);
     if (!items.length) {
-      return el("p", {class: "note"}, [externalLink(checkoutClaimUrl(checkoutOffers, reason, plus), fallbackLabel)]);
+      return el("p", {class: "note"}, [externalLink(href, plus ? "See Plus options on NSFWDL" : fallbackLabel),
+        plus && plusOffer?.provider === "ko-fi" ? " Ko-fi Plus is a new pass." : null]);
     }
     return el("div", {class: "pass-offers"}, [
-      el("div", {class: "row"}, items.map((item, index) => externalLink(item.url,
-        `${plus ? "Plus " : ""}${item.price} / ${item.days} days`, "btn " + (index ? "btn-ghost" : "btn-primary")))),
+      el("p", {class: "note", text: (plus ? "Ko-fi Plus: " : "Ko-fi Supporter: ") + items.map((item) => `${item.price} / ${item.days} days`).join(" · ")}),
+      el("div", {class: "row"}, [externalLink(href, plus ? "See Plus passes on NSFWDL" : "Supporter options", "btn btn-primary")]),
       checkoutOffers["fair_use_" + plan] ? el("p", {class: "note", text: checkoutOffers["fair_use_" + plan]}) : null,
       !plus && checkoutOffers.plus.length ? el("p", {class: "note", text: "Plus passes with higher limits are also available."}) : null,
-      el("p", {class: "note", text: plus
-        ? "Ko-fi Plus is a new pass at the listed price. After paying, claim and activate your key on nsfwdl.com."
-        : "After paying, claim and activate your key on nsfwdl.com."}),
-      el("p", {class: "note"}, [externalLink(checkoutClaimUrl(checkoutOffers, reason, plus),
-        plus ? "Upgrade / claim on nsfwdl.com" : "All options & claim key on nsfwdl.com")]),
+      plus ? el("p", {class: "note", text: "Ko-fi Plus is a new pass at the listed price. Existing-pass upgrades, when available, are shown on NSFWDL."}) : null,
     ]);
   }
 
@@ -1940,6 +2039,7 @@
   }
 
   function choiceCard(choice) {
+    const offer = choice.locked ? lockedOffer(choice, plusOffer) : null;
     const sub = choice.sizeRefused
       ? "This file exceeded your plan limit"
       : choice.overPlanLimit
@@ -1949,14 +2049,18 @@
       : choice.supporterPlan && choice.unknownSize
         ? "Size unknown · may exceed your plan"
         : choice.locked
-      ? "🔒 Supporter"
+      ? "🔒 " + offer.label
       : [formatSize(choice), choice.fps ? choice.fps + " fps" : ""].filter(Boolean).join(" · ") || "MP4";
-    const label = choice.label + " MP4" + (choice.sizeBytes ? ", " + formatSize(choice) : "") + (choice.locked ? ", needs an NSFWDL Supporter key" : "");
+    const label = choice.label + " MP4" + (offer ? ", locked, " + offer.label.replace(/^~/, "estimated ") : choice.sizeBytes ? ", " + formatSize(choice) : "");
     return el("button", {
       class: "card" + (choice.locked ? " locked" : "") + (choice.overPlanLimit ? " over-limit" : "") + (choice.recommended && !choice.locked && !choice.overPlanLimit ? " rec" : ""),
       type: "button", "aria-label": label,
       disabled: choice.overPlanLimit || choice.sizeRefused,
-      onclick: () => (choice.locked ? window.open(NSFWDL + "/supporter?from=userscript", "_blank", "noopener,noreferrer") : startJob(choice)),
+      onclick: () => {
+        if (!choice.locked) startJob(choice);
+        else if (offersAllowed()) window.open(checkoutClaimUrl(checkoutOffers, offer.reason), "_blank", "noopener,noreferrer");
+        else { state.view = "settings"; render(); }   // has a pass on the site: link it here
+      },
     }, [el("span", {class: "card-top"}, [el("span", {class: "q", text: choice.label}), choice.badge ? el("span", {class: "badge", text: choice.badge}) : null]), el("span", {class: "s", text: sub})]);
   }
 
@@ -1996,9 +2100,15 @@
     if (choices.some((c) => c.locked)) {
       section.append(el("p", {class: "note"}, [
         "🔒 " + lockReasons(choices, target.info || {}) + " Have a key? ",
-        el("button", {class: "linkbtn", type: "button", text: "Enter it in Settings", onclick: () => { state.view = "settings"; render(); }}),
+        el("button", {class: "linkbtn", type: "button", text: "Open key settings", onclick: () => { state.view = "settings"; render(); }}),
       ]));
-      if (!supporterActive()) section.append(passOffers("standard", "userscript-quality", "Supporter options"));
+      if (offersAllowed()) {
+        const offers = choices.filter((choice) => choice.locked).map((choice) => lockedOffer(choice, plusOffer));
+        const reason = offers.every((offer) => offer.reason === offers[0].reason) ? offers[0].reason : "userscript";
+        const plan = offers.every((offer) => offer.plan === offers[0].plan) ? offers[0].plan : null;
+        section.append(plan ? passOffers(plan, reason, "Compare passes")
+          : el("p", {class: "note"}, [externalLink(checkoutClaimUrl(checkoutOffers, reason), "Compare passes and file limits")]));
+      }
     }
     return [section];
   }
@@ -2050,7 +2160,7 @@
       if (job.bulk) retryBulk([job]);
       else if (job.choice) { removeJob(job); startJob(job.choice, job.target); }
       else if (job.target && job.target.url) {
-        Object.assign(job, {phase: "waiting", id: null, fileUrl: null, error: "", errorKind: "", supporter: false, sizeAlternative: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, handoffStarted: false, resaveGraceUntil: 0, refRetried: false, slotWaitSince: 0, notBefore: 0});
+        Object.assign(job, {phase: "waiting", id: null, fileUrl: null, error: "", errorKind: "", supporter: false, sizeAlternative: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, handoffStarted: false, resaveGraceUntil: 0, refRetried: false, slotWaitSince: 0, activeSlotWait: false, notBefore: 0});
         syncStoredActiveJobs();
         pump();
         render();
@@ -2104,7 +2214,7 @@
     if (job.phase === "failed" && job.sizeAlternative) actions.append(el("button", {class: "btn btn-primary", type: "button", text: `Download ${job.sizeAlternative.label} instead`, onclick: () => startJob(job.sizeAlternative, job.target)}));
     if (job.phase === "failed" && job.errorKind === "expired_format_ref" && job.target) actions.append(el("button", {class: "btn btn-ghost", type: "button", text: "Refresh formats", onclick: () => loadFormats(job.target.url, false)}));
     if (actions.children.length) row.append(actions);
-    if (job.phase === "failed" && job.supporter && !supporterActive()) {
+    if (job.phase === "failed" && job.supporter && job.errorKind !== "rate_limited_active_downloads" && offersAllowed()) {
       row.append(passOffers("standard", job.supporterFrom || "userscript", "Supporter options"));
     }
     const supporterSizeFailure = job.phase === "failed" && ["file_too_large_supporter", "file_exceeded_supporter_safety_ceiling"].includes(job.errorKind);
@@ -2118,11 +2228,16 @@
     if (!state.jobs.length) return [];
     const single = state.jobs.filter((job) => !job.bulk);
     const section = el("div", {class: "section"}, [bulkSummary(), single.length ? el("h4", {text: "Your downloads"}) : null, ...single.slice().reverse().map(jobRow)]);
+    const slotOffer = activeSlotOffer(state.jobs, !offersAllowed());
+    if (slotOffer) section.prepend(el("p", {class: "note active-slot-offer", "data-slot-offer": slotOffer}, [
+      slotOffer === "waiting" ? "Waiting for a Free download slot. " : "The Free download slot is still unavailable. ",
+      externalLink(checkoutClaimUrl(checkoutOffers, "userscript-active"), "Supporter options"), " for higher parallel limits.",
+    ]));
     if (hasUnsavedJobs()) section.append(el("p", {class: "note keep-open", text: "Keep this tab open until your files finish saving. Waiting and confirmed downloads resume on another page of this site, but a download still starting may be lost. Open other videos in a new tab while it starts."}));
-    if (state.dailyLeft !== null && state.dailyLeft !== undefined && !supporterActive()) {
+    if (state.dailyLeft !== null && state.dailyLeft !== undefined && offersAllowed()) {
       section.append(el("p", {class: "note"}, [
         (state.dailyLeft === 1 ? "1 free download" : state.dailyLeft + " free downloads") + " left today. A ",
-        externalLink(NSFWDL + "/supporter?from=userscript", "Supporter key"), " (card, PayPal or crypto) raises it to " + (supporterDailyLimit || 300) + " a day.",
+        externalLink(checkoutClaimUrl(checkoutOffers, "userscript"), "Supporter key"), " raises it to " + (supporterDailyLimit || 300) + " a day.",
       ]));
     }
     const saved = Number(readValue("savedCount", 0)) || 0;
@@ -2207,7 +2322,7 @@
     return el("div", {class: "setting supporter"}, [
       el("span", {text: "Supporter key"}),
       el("div", {class: "row"}, [enter]),
-      el("small", {}, ["Unlocks higher daily limits, larger files, and 1080p and 4K when available. ", externalLink(NSFWDL + "/supporter?from=userscript", "Get a key"), ". The key is typed on nsfwdl.com only, never on this site; the script then gets its own session there. A key works in up to 3 browsers or devices at once."]),
+      el("small", {}, ["Unlocks higher daily limits, larger files, and 1080p and 4K when available. ", offersAllowed() ? externalLink(checkoutClaimUrl(checkoutOffers, "userscript"), "Get a key") : null, offersAllowed() ? ". " : "", "Enter keys only on nsfwdl.com. The script can connect when the pass is active there, if storage is supported and linking is enabled. A key works in up to 3 browsers or devices at once."]),
       terms,
       message,
     ]);
@@ -2221,16 +2336,24 @@
     }
   }
 
+  function showTierChange() {
+    if (onNsfwdl) return;   // no panel there
+    if (state.bulk.config) state.bulk.configAt = 0;
+    if (state.open && state.view === "bulk") loadBulkConfig();
+    else render();
+  }
+
   async function refreshSupporterEntitlement() {
     const previousToken = supporterToken();
     const previousLimit = supporterLimitBytes;
-    const previousOffers = JSON.stringify([checkoutOffers, supporterPlan, supporterCanUpgrade]);
+    const previousTier = statusTierSupporter;
+    const previousOffers = JSON.stringify([checkoutOffers, plusOffer, statusTierSupporter, supporterPlan, supporterCanUpgrade]);
     await checkSupporter();
     await siteLinkSettled();
     if (previousToken !== supporterToken() || previousLimit !== supporterLimitBytes) {
       resetTargetLocks();
       render();
-    } else if (previousOffers !== JSON.stringify([checkoutOffers, supporterPlan, supporterCanUpgrade]) && state.view !== "settings") {
+    } else if (previousOffers !== JSON.stringify([checkoutOffers, plusOffer, statusTierSupporter, supporterPlan, supporterCanUpgrade]) && (state.view !== "settings" || previousTier !== statusTierSupporter)) {
       render();
     }
   }
@@ -2286,7 +2409,9 @@
     if (!state.open) { panel.hidden = true; return; }
     updateMaintenanceBanner();
     if (opts && opts.fromJob && (state.view === "settings" || state.view === "bulk")) return;
-    if (opts && opts.fromJob && opts.progressOnly && state.view === "pick" && opts.job && updateJobRowInPlace(opts.job)) return;
+    if (opts && opts.fromJob && opts.progressOnly && state.view === "pick" && opts.job
+        && (panelContent.querySelector(".active-slot-offer")?.dataset.slotOffer || "") === activeSlotOffer(state.jobs, !offersAllowed())
+        && updateJobRowInPlace(opts.job)) return;
     const keepScroll = panelBody.scrollTop;
     if (state.view === "settings") {
       updateHeader("Settings", "Stored only in your userscript manager");
@@ -2508,7 +2633,7 @@
     const job = {
       uid: nextJobUid++,
       choice, target, title, label: choice.label, height: choice.height || 0, fps: choice.fps || 0, sizeBytes: choice.sizeBytes, sizeExact: choice.sizeExact, handoffStarted: false,
-      phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
+      phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, activeSlotWait: false, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
     };
     state.jobs.push(job);
     const finished = state.jobs.filter((item) => !item.bulk && FINISHED.includes(item.phase));
@@ -2525,13 +2650,13 @@
   // NSFWDL refused the file because this connection already reads its limit
   // of files at once: put the job back in line until a slot frees (see
   // SLOT_WAIT_MS).
-  function requeue(job, seconds) {
+  function requeue(job, seconds, activeSlotWait = false) {
     const now = Date.now();
     if (!job.slotWaitSince) job.slotWaitSince = now;
     if (now - job.slotWaitSince > SLOT_WAIT_MS) return false;
     job.attempts += 1;
     const slotLimit = job.busyWait ? job.slotLimit : (supporterActive() ? MAX_PARALLEL : FREE_PARALLEL);
-    updateJob(job, {phase: "waiting", slotLimit, notBefore: now + slotRetrySeconds(job.attempts, seconds) * 1000, id: null, fileUrl: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
+    updateJob(job, {phase: "waiting", activeSlotWait, slotLimit, notBefore: now + slotRetrySeconds(job.attempts, seconds) * 1000, id: null, fileUrl: null, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
     return true;
   }
 
@@ -2587,6 +2712,7 @@
       job.choice.sizeRefused = true;
       if (job.target) job.target.sizeRefusal = job.choice;
     }
+    if (error && !error.status) noteRefusedTier(error.kind, "");   // a failed status answer carries only the kind
     const permanentKind = ["file_too_large_free", "file_exceeded_free_safety_ceiling", "file_too_large_supporter", "file_exceeded_supporter_safety_ceiling", "geo_blocked", "media_unavailable", "paid_content"].includes(error && error.kind);
     updateJob(job, {
       phase: "failed",
@@ -2594,7 +2720,8 @@
       errorKind: error && error.kind,
       retry: Boolean((error && error.transient) || (job.restored && job.target && job.target.url && !permanentKind)),
       supporter: Boolean(error && error.supporter) || freeSizeFailure,
-      supporterFrom: error && error.kind === "rate_limited_daily_downloads" ? "userscript-cap"
+      supporterFrom: error && error.kind === "rate_limited_active_downloads" ? "userscript-active"
+        : error && error.kind === "rate_limited_daily_downloads" ? "userscript-cap"
         : error && ["supporter_required", "free_hd_allowance_used"].includes(error.kind) ? "userscript-quality"
         : "userscript-size",
       sizeAlternative,
@@ -2662,7 +2789,11 @@
     } catch (thrown) {
       if (job.runToken !== runToken) return;
       let error = thrown;
-      if (error && error.kind === "rate_limited_active_downloads" && requeue(job, error.retryAfter)) return;
+      if (error && error.kind === "rate_limited_active_downloads") {
+        // error.status: refused at the start, with a message that names the tier.
+        job.tierUnknown = false;
+        if (error.status ? requeue(job, error.retryAfter, offersAllowed()) : requeuePolledRefusal(job, error.retryAfter)) return;
+      }
       if (!job.bulk && error && error.kind === "expired_format_ref" && !job.refRetried && job.target && job.target.url) {
         job.refRetried = true;
         try {
@@ -2689,7 +2820,7 @@
             job.fps = refreshedChoice.fps || 0;
             job.sizeBytes = refreshedChoice.sizeBytes;
             job.sizeExact = refreshedChoice.sizeExact;
-            updateJob(job, {phase: "waiting", slotWaitSince: 0, notBefore: Date.now() + 50, id: null, fileUrl: null, handoffStarted: false, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
+            updateJob(job, {phase: "waiting", slotWaitSince: 0, activeSlotWait: false, notBefore: Date.now() + 50, id: null, fileUrl: null, handoffStarted: false, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0});
             pump();
             return;
           }
@@ -2823,7 +2954,7 @@
         return;
       }
       if (status.state === "failed") {
-        if (status.error_kind === "rate_limited_active_downloads" && requeue(job, 15)) return;
+        if (status.error_kind === "rate_limited_active_downloads" && requeuePolledRefusal(job)) return;
         job.bytesSent = sent;
         job.totalBytes = total;
         job.resumableUntil = resumableUntil;
@@ -3010,17 +3141,24 @@
     try {
       await checkSupporter(false);
       await siteLinkSettled();
+      const askedAt = Date.now();
       const status = await api("GET", "/api/supporter/status", null, 15000);
-      checkoutOffers = sanitizeCheckoutOffers(status.offers);
+      const newest = updatePublicOffers(status, askedAt);
       noteMaintenance(status.maintenance);
       b.config = bulkLimits(status);
-      b.configAt = Date.now();
+      // A newer answer or a paid refusal came in meanwhile: read again.
+      b.configAt = !newest || (paidRefusalAt >= askedAt && status.tier !== "supporter") ? 0 : Date.now();
     } catch (error) {
       b.error = (error && error.message) || "Can't reach NSFWDL. Check your connection.";
     }
     b.loading = false;
     render();
     renderDock();
+    if (b.config && !b.configAt && !b.error && !b.reread) {
+      b.reread = true;
+      await loadBulkConfig();
+      b.reread = false;
+    }
   }
 
   // quiet: called from closePanel, which renders the dock itself.
@@ -3074,7 +3212,7 @@
       state.jobs.push({
         uid: nextJobUid++,
         bulk: true, preset: b.preset, choice: null, choiceAt: 0, target: {url}, title: titles.get(url) || "Video from this page", label: "", sizeBytes: null, sizeExact: false,
-        phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
+        phase: "waiting", ahead: 0, attempts: 0, slotWaitSince: 0, activeSlotWait: false, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: 0, note: "", fileUrl: null, error: "", retry: false, supporter: false,
       });
     }
     if (b.config && b.config.left !== null) b.config.left = Math.max(0, b.config.left - urls.length);
@@ -3135,7 +3273,7 @@
 
   function retryBulk(jobs) {
     for (const job of jobs) {
-      Object.assign(job, {phase: "waiting", choice: null, choiceAt: 0, attempts: 0, slotWaitSince: 0, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: (job.runToken || 0) + 1, note: "", fileUrl: null, id: null, error: "", retry: false, supporter: false, busyWait: false, refRetried: false});
+      Object.assign(job, {phase: "waiting", choice: null, choiceAt: 0, attempts: 0, slotWaitSince: 0, activeSlotWait: false, notBefore: 0, bytesPrepared: 0, bytesSent: 0, totalBytes: null, resumableUntil: null, lastProgressAt: 0, runToken: (job.runToken || 0) + 1, note: "", fileUrl: null, id: null, error: "", retry: false, supporter: false, busyWait: false, refRetried: false});
     }
     Object.assign(state.bulk, {announced: false});
     resumeBulk();
@@ -3253,7 +3391,7 @@
         const byDay = cfg.left !== null && cfg.left < cfg.maxItems;
         section.append(el("p", {class: "note", text: "Only the first " + plan.take.length + " go in this batch: " + (byDay ? "that's what is left of today's downloads." : "a batch holds up to " + cfg.maxItems + " videos.")}));
       }
-      if (!supporterActive()) {
+      if (offersAllowed()) {
         section.append(el("p", {class: "note", text: "Free: " + cfg.maxItems + " videos per batch, one at a time. A Supporter key unlocks larger batches, parallel queue downloads, and higher daily limits."}));
         section.append(passOffers("standard", "userscript-bulk", "Supporter options"));
       }
@@ -3599,7 +3737,7 @@
       return;
     }
     if (status.state === "failed") {
-      if (status.error_kind === "rate_limited_active_downloads" && requeue(job, 15)) return;
+      if (status.error_kind === "rate_limited_active_downloads" && requeuePolledRefusal(job)) return;
       job.bytesSent = sent;
       job.totalBytes = total;
       job.resumableUntil = resumableUntil;
@@ -3676,6 +3814,7 @@
         choice: waiting ? entry.choice || null : null,
         choiceAt: entry.choiceAt || 0,
         busyWait: Boolean(entry.busyWait),
+        activeSlotWait: Boolean(entry.activeSlotWait),
         target: entry.url ? {url: entry.url} : null,
         title: entry.title || site.name + " video",
         label: entry.label || "",
@@ -3834,7 +3973,12 @@
       siteLinkAt = 0;
       if (state.open) {
         linkFromSite().then((linked) => {
-          if (!linked) return;
+          if (!linked) {
+            // Linking may be off: a pass bought meanwhile still ends the offers.
+            supporterChecked = false;
+            refreshSupporterEntitlement();
+            return;
+          }
           resetTargetLocks();
           if (state.bulk.config) state.bulk.configAt = 0;
           render();

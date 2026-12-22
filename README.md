@@ -116,56 +116,59 @@ list: [supported sites](https://nsfwdl.com/supported-sites).
 
 Downloads are free within the [current daily and regional limits](https://nsfwdl.com/terms#supporter-passes).
 Higher qualities, larger files and more downloads per day may require a paid
-[NSFWDL Supporter key](https://nsfwdl.com/supporter) (card, PayPal or crypto); the panel
+[NSFWDL Supporter key](https://nsfwdl.com/supporter#passes); the panel
 shows locked qualities with a 🔒 and explains the limit. This is
 declared as `@antifeature payment`. Have a key? Activate it once on
 [nsfwdl.com/supporter](https://nsfwdl.com/supporter) in the same browser
-(⚙ Settings → Supporter key opens that page); the script connects itself there
-and the locked qualities unlock on the video sites.
+(⚙ Settings → Supporter key opens that page). When the script connects,
+qualities covered by your pass unlock on the video sites.
 
-When available, the limit panels offer Standard passes on Ko-fi ($3 / 15 days
-and $10 / 60 days). Standard Supporters hitting a size or fair-use limit can
-choose a new Plus pass ($9 / 30 days or $15 / 60 days). The panel shows the
-current fair-use terms and a link to claim and activate the key after paying.
+When available, the limit panels show current Standard and Plus pass prices
+and fair-use terms from NSFWDL. Purchase links open the NSFWDL pass page,
+where you can compare file limits, choose an available payment method and
+follow the claim and activation steps. Ko-fi Plus purchases are new passes.
+Userscript 2.15+ usually links once a pass is active on nsfwdl.com if storage
+is supported and linking is enabled. If it does not, use Settings →
+Supporter key → Enter your key on nsfwdl.com.
 
 ## Privacy and permissions
 
 - `@grant GM_xmlhttpRequest` (+ `GM.xmlHttpRequest`) with
   `@connect nsfwdl.com` and `@connect dl.nsfwdl.com` only: requests go to
   NSFWDL. Your browser fetches the files from
-  `dl.nsfwdl.com`, which may send it on to `dl2.nsfwdl.com`. Optional Ko-fi
-  checkout links open the payment page in a new tab.
-- **Nothing is sent until you start.** Hovering the player or thumbnails, or
-  browsing without an active download, sends nothing. Opening the panel sends
+  `dl.nsfwdl.com`, which may send it on to `dl2.nsfwdl.com`. Optional purchase
+  links open the NSFWDL pass page in a new tab. The script contains no third-party ads or trackers.
+- **Requests during use.** Browsing video pages without active or waiting
+  downloads or a stored pass sends nothing until you open the panel. Opening the panel sends
   the video's public page link to nsfwdl.com to list its formats and checks
   current limits and pass offers; choosing a format starts the job and follows
   its status. When an active download is already in progress and you move to another page on the same site, resuming it
   automatically polls `/api/download/<id>/status` on nsfwdl.com without
   another click, and starts any waiting jobs when a slot is free. The
   `/userscript` marker (`/userscript/bulk` for queued videos) and installed
-  script version (when available) are disclosed as `@antifeature tracking`.
-  These fields let NSFWDL count downloads from the script and estimate how many
-  people use it each day, even if they only ask for formats. NSFWDL counts
-  people once per day using a daily code based on their IP address, device
-  type and browser family.
+  script version (when available), together with the separate random browser
+  ID for Free limits, are disclosed as `@antifeature tracking`.
+  NSFWDL uses the marker and version to measure script usage, even if people
+  only ask for formats, and estimates daily users using a keyed daily code
+  based on IP address, device type and browser family.
 - Supporter key (optional): it is entered on nsfwdl.com only, because a video
   site's own scripts could read a key typed into the panel. That is why the
   script also runs on `https://nsfwdl.com/supporter`: it adds no button there,
-  and once the page shows an active pass it asks nsfwdl.com for a session of
-  its own (`POST /api/supporter/link`). It never reads the key. The session
+  and once the page shows an active pass, with supported storage and linking
+  enabled, it asks nsfwdl.com for a session of its own (`POST /api/supporter/link`). It never reads the key. The session
   token stays in your userscript manager and goes only to nsfwdl.com, in an
   `X-NSFWDL-Supporter` header. "Remove from this browser" ends the session.
 - If your manager does send nsfwdl.com cookies and you activated a key on nsfwdl.com in that browser, the script
   asks for that session from the panel too:
   only while it has none, at most every 20 seconds when you open the panel
-  or come back to the tab. "Remove from this browser" also turns this off
+  or come back to the tab. Returning to a tab can also refresh a stored pass
+  even when the panel is closed. "Remove from this browser" also turns linking off
   until you press "Enter your key on nsfwdl.com" in Settings.
 - Free downloads per day count per browser, not per IP address, so people
   sharing a VPN or mobile-network address don't use up each other's. For
   that the script makes one random value, keeps it in your userscript
   manager and sends it only to nsfwdl.com, in an `X-NSFWDL-Client` header.
-  It is not derived from anything about you and not linked to an account or
-  your IP.
+  The random value is separate from the daily usage estimate.
 - Apart from that random value, the script stores only its settings, whether you minimized the button, how
   many files it saved (for one rating reminder), active in-progress downloads
   and waiting downloads briefly (`activeJobs`: source video URL, title,
@@ -185,6 +188,13 @@ The script doesn't bypass logins, private videos or paywalls. Download only
 videos you are allowed to save.
 
 ## Changelog
+
+### 2.15.1
+
+- Pass offers open NSFWDL’s checkout and claim page with the reason for the visit.
+- Locked formats show exact, estimated or unknown sizes and flag when Plus is required or may be needed.
+- A single link to Supporter options is shown when a Free job is waiting for an active slot or reaches its retry limit. Automatic retries continue as before.
+- Clarified optional pass linking and first-party usage measurement.
 
 ### 2.15.0
 

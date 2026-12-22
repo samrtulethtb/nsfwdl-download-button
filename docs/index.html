@@ -37,7 +37,7 @@
 <main>
   <span class="age">18+ · adults only</span>
   <h1>NSFWDL Video Downloader userscript</h1>
-  <p class="lead">A free, open-source userscript that puts a <strong>Download</strong> button on adult video pages. Pick a real quality with its real file size and the MP4 goes straight to your browser's downloads: no new tab, no copied links, no pop-ups. Version 2.15.0, MIT licensed.</p>
+  <p class="lead">A free, open-source userscript that puts a <strong>Download</strong> button on adult video pages. Pick a real quality with its real file size and the MP4 goes straight to your browser's downloads: no new tab, no copied links, no pop-ups. Version 2.15.1, MIT licensed.</p>
   <div class="cta">
     <a class="btn" href="https://sleazyfork.org/en/scripts/597630">Install from Sleazy Fork</a>
     <a class="btn ghost" href="https://github.com/samrtulethtb/nsfwdl-download-button">Source on GitHub</a>
@@ -97,10 +97,11 @@
   </ol>
 
   <h2>Privacy</h2>
-  <p>The script talks only to nsfwdl.com, and only after you open the panel or resume an active in-progress download across pages of the same site (polling <code>/api/download/&lt;id&gt;/status</code> without another click). It contains no analytics, ads or tracking code, and keeps its settings, brief active-download state (<code>activeJobs</code>: download ID, video URL, title, file link, quality and progress; removed when finished or expired on the next supported-site visit) and the list of videos you saved in your userscript manager. The code is readable and unminified.</p>
+  <p>Opening the panel sends the public video link to nsfwdl.com to list formats and check limits. Active or queued downloads can resume across pages of the same site, including status requests without another click. Optional Supporter linking and status checks also contact nsfwdl.com, including when you return to a video tab with the panel closed. Requests go to NSFWDL and its download hosts only. NSFWDL measures first-party usage using the script version (when available), the userscript page marker and a daily keyed IP/device/browser code. A separate random browser ID accounts for Free daily limits. The script has no third-party ads or trackers. Settings, brief active-download state, session tokens and saved-video marks are stored in your userscript manager. Session tokens are sent only to nsfwdl.com. The code is readable and unminified.</p>
+  <p>Optional purchase links in the script open NSFWDL’s pass page to choose a payment method and activate a pass. Enter activation keys only on nsfwdl.com.</p>
 
   <footer>
-    Free downloads with <a href="https://nsfwdl.com/terms#supporter-passes">daily and regional limits</a>. For higher limits, get an optional <a href="https://nsfwdl.com/supporter">NSFWDL Supporter key</a>. Download only videos you are allowed to save. ·
+    Free downloads with <a href="https://nsfwdl.com/terms#supporter-passes">daily and regional limits</a>. For higher limits, get an optional <a href="https://nsfwdl.com/supporter?from=userscript-promo#passes">NSFWDL Supporter key</a>. Download only videos you are allowed to save. ·
     <a href="https://nsfwdl.com/">nsfwdl.com</a> · <a href="https://gitlab.com/smartulet-group/nsfwdl-download-button">GitLab mirror</a>
   </footer>
 </main>
